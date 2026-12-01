@@ -158,3 +158,42 @@ def test_region_params(monkeypatch):
         region_params("live")
     with pytest.raises(ValueError):
         region_params("mock")
+
+
+def test_region_defaults_and_multiple_districts(monkeypatch):
+    from bookexp.holdings import region_param_sets
+
+    monkeypatch.setattr(holdings, "get_setting", lambda name, default="": default)
+    assert region_params("live") == {"region": "31", "dtl_region": "31020"}  # 매뉴얼 확인값 (T01a)
+    sets = region_param_sets({"region": "31", "dtl_region": "31021,31022,31023"})
+    assert [s["dtl_region"] for s in sets] == ["31021", "31022", "31023"]
+    assert region_param_sets({"region": "MOCK"}) == [{"region": "MOCK"}]
+
+
+def test_lookup_merges_district_codes():
+    from bookexp.models import Library
+
+    calls = []
+
+    class Fake:
+        def get(self, endpoint, params):
+            calls.append((endpoint, dict(params)))
+            if endpoint == "libSrchByBook":
+                code = {"31021": "A", "31023": "B"}.get(params.get("dtl_region"))
+                libs = [{"lib": {"libCode": code}}] if code else []
+                return {"response": {"numFound": len(libs), "libs": libs}}
+            return {"response": {"result": {"hasBook": "Y", "loanAvailable": "Y"}}}
+
+        def as_of(self):
+            from datetime import date
+            return date(2026, 12, 15)
+
+    libs = [Library(id=i, std_name=i, std_type="공공도서관", region="r", lat=37.39, lng=127.11, d4l_code=c, in_scope=True)
+            for i, c in (("sn-a", "A"), ("sn-b", "B"))]
+    from bookexp.models import Work, WorkDisplay
+    work = Work(work_id="w-1", title_norm="t", author_norm="a", isbns=["9790000000011"],
+                display=WorkDisplay(title="t", author="a"))
+    res = lookup_holdings(Fake(), [work], libs, (37.39, 127.11), 3.0,
+                          {"region": "31", "dtl_region": "31021,31022,31023"})
+    assert sorted(a.library_id for a in res.availability) == ["sn-a", "sn-b"]
+    assert sum(1 for e, _ in calls if e == "libSrchByBook") == 3

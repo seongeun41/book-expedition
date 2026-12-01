@@ -30,14 +30,28 @@ class HoldingsResult:
     calls_today: int
 
 
+DEFAULT_REGION = "31"  # 경기도
+DEFAULT_DTL_REGION = "31020"  # 성남시
+
+
+def region_param_sets(region: dict[str, str]) -> list[dict[str, str]]:
+    """dtl_region에 쉼표로 여러 코드가 있으면 코드마다 한 벌씩."""
+    dtl = region.get("dtl_region")
+    if not dtl or "," not in dtl:
+        return [region]
+    return [{**region, "dtl_region": code} for code in dtl.split(",") if code]
+
+
 def region_params(mode: str) -> dict[str, str]:
     """libSrchByBook 지역 파라미터. fixture면 목업 지역, live면 설정 `D4L_REGION`·`D4L_DTL_REGION`."""
     m = (mode or "").strip().lower()
     if m == "fixture":
         return {"region": MOCK_REGION}
     if m == "live":
-        region = get_setting("D4L_REGION").strip()
-        dtl_region = get_setting("D4L_DTL_REGION").strip()
+        # 기본값: 매뉴얼 65쪽에서 확인한 경기도 31 / 성남시 31020 (T01a). 31020이 성남 전체를 덮지 못하면
+        # .env에 D4L_DTL_REGION=31021,31022,31023 처럼 구 코드를 쉼표로 적는다 (조회 때 각각 불러 합침).
+        region = get_setting("D4L_REGION", DEFAULT_REGION).strip()
+        dtl_region = get_setting("D4L_DTL_REGION", DEFAULT_DTL_REGION).replace(" ", "")
         if not region or not dtl_region:
             raise D4LError("정보나루 지역 코드(D4L_REGION·D4L_DTL_REGION)가 설정되지 않았습니다")
         return {"region": region, "dtl_region": dtl_region}
@@ -152,7 +166,9 @@ def lookup_holdings(
     rows: list[Availability] = []
     if in_range:  # 범위 안 도서관이 없으면 호출하지 않는다
         for isbn in isbns:
-            codes = parse_lib_codes(counted.get("libSrchByBook", {"isbn": isbn, **region}))
+            codes: set[str] = set()
+            for params in region_param_sets(region):
+                codes |= set(parse_lib_codes(counted.get("libSrchByBook", {"isbn": isbn, **params})))
             for code in sorted(c for c in codes if c in in_range):
                 has, loan = parse_book_exist(counted.get("bookExist", {"isbn13": isbn, "libCode": code}))
                 for lib in in_range[code]:
