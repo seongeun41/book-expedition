@@ -10,3 +10,7 @@ tests/
 docs/
 data/raw/
 data/processed/cache/
+# D26: 도서관 홈페이지 시험 수집 결과는 배포하지 않는다 (약관)
+sources/snlib.yaml
+data/manual/closures/
+data/processed/closures/

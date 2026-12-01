@@ -22,7 +22,7 @@
 5. 시나리오를 실제 ISBN으로 바꾼다 (T10, D16-6): `tests/scenarios/s1~s5.json`의 책 제목을 성남 도서관에 실제로 있는 책으로.
 6. 실제 데이터로 시나리오 실행 + 일관성 보고서 (T20). 호출 수와 같은 날 재실행 0건을 확인한다.
    ```powershell
-   .venv\Scripts\python scripts\run_scenario.py --mode live --real-closures --repeat 5 --report docs\consistency_report_live.md
+   .venv\Scripts\python scripts\run_scenario.py --mode live --scenarios-dir tests\scenarios\live --persist-cache --repeat 3 --report docs\consistency_report_live.md
    ```
 
 ## B. 카카오 REST 키를 넣으면 (D12) — 12/4 빌더 오픈 때 카카오 도구 연결과 함께 진행 (사용자 결정 12/1)
@@ -32,16 +32,16 @@
 ```
 → `data/origins.json` (판교아지트·판교역·정자역·서현역·수내역·야탑역). 실제 모드는 이 파일의 좌표를 쓴다.
 
-## C. 매달 (휴관·자료실 시간 갱신, D22·D23)
+## C. 하루 1회 (자료실 시간·휴관일 갱신, 공공데이터만 — D23·D26)
 
 ```powershell
-.venv\Scripts\python scripts\crawl_snlib.py --month 2027-01
+.venv\Scripts\python scripts\refresh_data.py
 ```
-도서관 달력·공지·이용시간(snlib)과 경기데이터드림 자료실 시간을 모아 `sources/snlib.yaml`, `data/processed/library_hours.json`, `data/processed/closures/2027-01.json`을 만든다. 결과 표 `data/processed/closures/2027-01_review.md`와 `_crawl.md`의 "확인 필요"를 훑어본다.
+경기데이터드림 자료실 시간·휴관일(+ 경기 API에 없는 도서관은 정보나루 운영시간)로 `data/processed/library_hours.json`과 `library_hours_report.md`를 다시 만든다. 보고서의 `?`(공공데이터에 없음)와 마지막 대조 표를 훑어본다. 도서관 홈페이지(`crawl_snlib.py`)는 돌리지 않는다 (약관, D26).
 
 ## D. 촬영 직전 (응답 속도)
 
 같은 날 같은 요청은 캐시에서 바로 나온다. 촬영할 시나리오를 한 번 미리 돌려 하루 캐시를 채운다.
 ```powershell
-.venv\Scripts\python scripts\run_scenario.py s2 --mode live --real-closures --persist-cache
+.venv\Scripts\python scripts\run_scenario.py s2 --mode live --scenarios-dir tests\scenarios\live --persist-cache
 ```

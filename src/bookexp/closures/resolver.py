@@ -24,7 +24,8 @@ MIN_CONFIDENCE = 0.6
 DEFAULT_LOAN_WINDOW = ("09:00", "18:00")
 WARN_LOAN_HOURS = "자료실 운영시간 미확인, 09~18시로 가정"
 WARN_NO_NOTICE_SOURCE = "공지 미수집 도서관, 방문 전 확인"
-WARN_REGULAR_ONLY = "임시휴관·자료실 휴실 공지는 반영되지 않음 (정기 규칙만 적용)"
+WARN_REGULAR_ONLY = "임시 휴관 공지는 반영되지 않음 (공공데이터의 정기 휴관·자료실 휴실만 적용)"
+WARN_ROOMS_REST_UNKNOWN = "자료실 정기 휴실 요일이 공공데이터에 없음, 방문 전 도서관에 확인"
 
 
 class ClosureResolver(Protocol):
@@ -56,6 +57,11 @@ def _parse_span(span: str) -> tuple[int, int]:
     return hhmm_to_min(start), min(hhmm_to_min(end) if end != "24:00" else 24 * 60, 24 * 60 - 1)
 
 
+def _rooms_basis(lib: Library) -> str:
+    """휴실 사유 괄호 안: 출처 이름이 있으면 '경기데이터드림 자료실 휴관일', 없으면 '자료실 휴관일 안내'."""
+    return f"{lib.hours_source} 자료실 휴관일" if lib.hours_source else "자료실 휴관일 안내"
+
+
 def loan_window(lib: Library, d: date) -> tuple[tuple[str, str] | None, list[str], list[str]]:
     """(대출 창, 닫힘 이유, 경고). 창이 None이면 그 시간대엔 대출 불가."""
     slot = _slot(lib, d)
@@ -63,7 +69,7 @@ def loan_window(lib: Library, d: date) -> tuple[tuple[str, str] | None, list[str
     if lib.loan_hours is not None and _hours_value(lib.loan_hours, slot) is not None:
         value = _hours_value(lib.loan_hours, slot)
         if value == "closed":
-            return None, [f"자료실 {_slot_label(slot)} 휴실(자료실 휴관일 안내)"], warnings
+            return None, [f"자료실 {_slot_label(slot)} 휴실({_rooms_basis(lib)})"], warnings
         s, e = _parse_span(value)
         return (min_to_hhmm(s), min_to_hhmm(e)), [], warnings
 
@@ -95,7 +101,8 @@ def _event_label(ev: ClosureEvent) -> str:
 class Resolver:
     """정기 규칙 + 공지 이벤트. `coverage`는 공지를 확인한 (library_id, 'YYYY-MM') 집합.
 
-    `coverage=None`이면 공지 자료가 아예 없는 상태로 보고 경고를 단다.
+    `coverage=None`이면 공지 자료가 아예 없는 상태로 보고 경고를 단다. 같은 내용을 결과 전체에 한 번 붙이는
+    호출자(service의 OFFICIAL_NOTE)는 `warn_regular_only=False`로 도서관마다 반복되지 않게 한다.
     """
 
     def __init__(
@@ -103,6 +110,7 @@ class Resolver:
         events: Iterable[ClosureEvent] = (),
         coverage: Iterable[tuple[str, str]] | None = None,
         min_confidence: float = MIN_CONFIDENCE,
+        warn_regular_only: bool = True,
     ):
         self._events: dict[tuple[str, date], list[ClosureEvent]] = defaultdict(list)
         for ev in events:
@@ -111,6 +119,7 @@ class Resolver:
             evs.sort(key=lambda e: (e.scope, e.type, e.note, e.source_url or ""))
         self._coverage = None if coverage is None else set(coverage)
         self.min_confidence = min_confidence
+        self.warn_regular_only = warn_regular_only
 
     def status(self, lib: Library, d: date) -> DayStatus:
         reasons: list[str] = []
@@ -164,12 +173,15 @@ class Resolver:
         weekday_char = WEEKDAY_NAMES[d.weekday()]
         if not closed and not special and weekday_char in lib.rooms_closed_weekdays:
             closed = True
-            reasons.append(f"매주 {weekday_char}요일 자료실 휴실(자료실 휴관일 안내)")
+            reasons.append(f"매주 {weekday_char}요일 자료실 휴실({_rooms_basis(lib)})")
 
-        if not lib.notice_coverage:
+        if not lib.rooms_rest_known:
+            warnings.append(WARN_ROOMS_REST_UNKNOWN)
+        if self._coverage is None:
+            if self.warn_regular_only:
+                warnings.append(WARN_REGULAR_ONLY)
+        elif not lib.notice_coverage:
             warnings.append(WARN_NO_NOTICE_SOURCE)
-        elif self._coverage is None:
-            warnings.append(WARN_REGULAR_ONLY)
         elif (lib.id, f"{d:%Y-%m}") not in self._coverage:
             warnings.append(f"{d.month}월 휴관안내 미확인, 정기 규칙만 적용")
 

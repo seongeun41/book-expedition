@@ -209,6 +209,8 @@ class Library(BaseModel):
     std_as_of: str | None = None
     loan_hours: Hours | None = None
     rooms_closed_weekdays: list[str] = Field(default_factory=list)  # 매주 자료실 휴실 요일 (이용시간 안내)
+    rooms_rest_known: bool = True  # False: 출처에 매주 자료실 휴실 요일 칸이 없음 → 계획에 '방문 전 확인' 경고 (D26)
+    hours_source: str | None = None  # 자료실 시간·휴관일 출처 이름 (예: '경기데이터드림') — 휴실 사유에 붙인다
     in_scope: bool = False
     notice_coverage: bool = False
 

@@ -137,8 +137,8 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
     if ps.excluded:
         out += ["### 휴관·휴실로 뺀 도서관"]
         for e in sorted(ps.excluded, key=lambda x: x.library_id):
-            basis = f"근거: {e.source_url}" if e.source_url else "근거 링크 없음"
-            out.append(f"- {e.library_name}: {e.reason} ({basis})")
+            basis = f" (근거: {e.source_url})" if e.source_url else ""  # 공공데이터 사유는 문장에 출처가 들어 있다
+            out.append(f"- {e.library_name}: {e.reason}{basis}")
             if e.works_held:
                 held = ", ".join(_work_title(works, w) for w in e.works_held)
                 out.append(f"  - 이 도서관에 있던 해당 책: {held}")

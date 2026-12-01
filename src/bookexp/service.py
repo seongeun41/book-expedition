@@ -2,7 +2,10 @@
 
 모드(`D4L_MODE`)에 따라 데이터 파일을 고른다.
 - fixture: tests/fixtures/의 목업 마스터·공지·출발지 (개발·테스트 전용)
-- live   : data/processed/library_master.json(T03), data/processed/closures/*.json, data/origins.json
+- live   : data/processed/library_master.json(T03), data/processed/library_hours.json, data/origins.json
+  휴관·자료실 판정은 공공데이터만 쓴다 (D26): 표준데이터 정기 휴관 + 경기데이터드림 자료실 시간·휴관일
+  (+ 경기 API에 없는 도서관은 정보나루 자료실 시간). 도서관 홈페이지 달력·공지 대장은 기본으로 읽지 않는다
+  — 도서관 승낙을 받은 뒤 `closures_dir`로 넘길 때만 쓴다.
 live에서 파일이 없거나 정보나루가 실패하면 오류로 끝낸다 (목업으로 바꾸지 않음, D15).
 """
 from __future__ import annotations
@@ -10,14 +13,13 @@ from __future__ import annotations
 import json
 import pathlib
 
-import yaml
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Callable
 
 from .books import resolve_books
 from .closures.resolver import Resolver, load_closures
-from .config import DATA, FIXTURES, PROCESSED, ROOT, get_setting
+from .config import DATA, FIXTURES, PROCESSED, get_setting
 from .d4l import CachedD4LClient, make_client
 from .format import calendar_events, format_planset, summarize_for_memo
 from .holdings import lookup_holdings, region_params
@@ -29,44 +31,31 @@ from .solver import MAX_CANDIDATES, Solver
 @dataclass(frozen=True)
 class Paths:
     master: pathlib.Path
-    closures_dir: pathlib.Path
+    closures_dir: pathlib.Path | None  # None: 공지 대장 없이 공공데이터 정기 규칙만 (D26)
     origins: pathlib.Path
 
 
 PATHS = {
     "fixture": Paths(FIXTURES / "library_master.mock.json", FIXTURES / "closures", FIXTURES / "origins.mock.json"),
-    "live": Paths(PROCESSED / "library_master.json", PROCESSED / "closures", DATA / "origins.json"),
+    "live": Paths(PROCESSED / "library_master.json", None, DATA / "origins.json"),
 }
 
 
-SNLIB_YAML = ROOT / "sources" / "snlib.yaml"
 LIBRARY_HOURS = PROCESSED / "library_hours.json"
+SOURCE_NAMES = {"gg": "경기데이터드림", "d4l": "도서관 정보나루", "snlib": "성남시도서관 홈페이지"}
 
 
 def apply_hours(libraries: list[Library], path: pathlib.Path) -> list[Library]:
-    """data/processed/library_hours.json(경기데이터드림 + snlib 합본, D23)의 자료실 시간·매주 휴실 요일을 덧입힌다."""
+    """data/processed/library_hours.json(scripts/build_hours.py, D23·D26)의 자료실 시간·매주 휴실 요일을 덧입힌다."""
     conf = json.loads(path.read_text(encoding="utf-8")).get("libraries", {})
     out = []
     for lb in libraries:
         e = conf.get(lb.id)
         if e:
-            update: dict[str, Any] = {"rooms_closed_weekdays": list(e.get("rooms_closed_weekdays") or [])}
-            lh = e.get("loan_hours") or {}
-            if any(v is not None for v in lh.values()):
-                update["loan_hours"] = Hours(**lh)
-            lb = lb.model_copy(update=update)
-        out.append(lb)
-    return out
-
-
-def apply_snlib(libraries: list[Library], path: pathlib.Path) -> list[Library]:
-    """sources/snlib.yaml의 자료실 시간·매주 휴실 요일을 도서관에 덧입힌다 (D20·D22)."""
-    conf = {e["library_id"]: e for e in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("libraries", [])}
-    out = []
-    for lb in libraries:
-        e = conf.get(lb.id)
-        if e:
-            update: dict[str, Any] = {"rooms_closed_weekdays": list(e.get("rooms_closed_weekdays") or [])}
+            update: dict[str, Any] = {"rooms_closed_weekdays": list(e.get("rooms_closed_weekdays") or []),
+                                      "rooms_rest_known": bool(e.get("rooms_rest_known", True)),
+                                      "hours_source": "·".join(SOURCE_NAMES.get(s, s) for s in e.get("sources") or [])
+                                      or None}
             lh = e.get("loan_hours") or {}
             if any(v is not None for v in lh.values()):
                 update["loan_hours"] = Hours(**lh)
@@ -76,6 +65,15 @@ def apply_snlib(libraries: list[Library], path: pathlib.Path) -> list[Library]:
 
 
 LEDGER_NOTE = "휴관·휴실 정보: 성남시도서관 홈페이지 달력·휴관 공지 기준 (확인일 {checked}). 방문 전 도서관 공지를 확인하세요."
+OFFICIAL_NOTE = ("휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 기준{checked}. "
+                 "임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.")
+
+
+def hours_checked_date(path: pathlib.Path | None) -> str:
+    """library_hours.json의 확인일 (없으면 빈 문자열)."""
+    if path is None or not path.exists():
+        return ""
+    return json.loads(path.read_text(encoding="utf-8")).get("checked_at") or ""
 
 
 def latest_checked_date(paths: list[pathlib.Path]) -> date | None:
@@ -117,7 +115,6 @@ def load_runtime(
     cache_dir: pathlib.Path | None = None,
     router: Router | None = None,
     closures_dir: pathlib.Path | None = None,
-    snlib_yaml: pathlib.Path | None = SNLIB_YAML,
     hours_json: pathlib.Path | None = LIBRARY_HOURS,
 ) -> Runtime:
     mode = (mode or get_setting("D4L_MODE", "live")).lower()
@@ -130,10 +127,8 @@ def load_runtime(
     libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
     if hours_json is not None and hours_json.exists():
         libraries = apply_hours(libraries, hours_json)
-    elif snlib_yaml is not None and snlib_yaml.exists():
-        libraries = apply_snlib(libraries, snlib_yaml)
     cdir = closures_dir or paths.closures_dir
-    closure_files = sorted(p for p in cdir.glob("*.json")) if cdir.exists() else []
+    closure_files = sorted(p for p in cdir.glob("*.json")) if cdir is not None and cdir.exists() else []
     notes: list[str] = []
     if closure_files:
         events, coverage = load_closures(closure_files)
@@ -142,8 +137,9 @@ def load_runtime(
         if checked:
             notes.append(LEDGER_NOTE.format(checked=checked.isoformat()))
     else:
-        resolver = Resolver(coverage=None)
-        notes.append("공지 기반 휴관 정보가 없어 정기 휴관 규칙만 적용")
+        resolver = Resolver(coverage=None, warn_regular_only=False)  # 같은 내용을 OFFICIAL_NOTE로 한 번만
+        checked = hours_checked_date(hours_json)
+        notes.append(OFFICIAL_NOTE.format(checked=f" (확인일 {checked})" if checked else ""))
     origins = {}
     if paths.origins.exists():
         origins = json.loads(paths.origins.read_text(encoding="utf-8")).get("origins", {})

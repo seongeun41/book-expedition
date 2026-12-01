@@ -133,3 +133,20 @@ def test_http_options_from_env():
     ts = opts["transport_security"]
     assert ts.enable_dns_rebinding_protection and ts.allowed_hosts == ["bookexp.example.com"]
     assert "transport_security" not in server.http_options({})
+
+
+def test_live_runtime_uses_public_data_only():
+    """D26: live 모드는 홈페이지 휴관 대장을 기본으로 읽지 않는다 (도서관 승낙 뒤 closures_dir로만)."""
+    from bookexp.service import LIBRARY_HOURS, OFFICIAL_NOTE, PATHS, apply_hours
+
+    assert PATHS["live"].closures_dir is None
+    assert "경기데이터드림" in OFFICIAL_NOTE and "임시 휴관" in OFFICIAL_NOTE
+    if LIBRARY_HOURS.exists():  # 네트워크 없이 산출물 파일만 본다
+        from bookexp.models import Library
+
+        libs = [Library(id="sn-sn", std_name="수내도서관", std_type="공공도서관", region="경기도 성남시", lat=0, lng=0),
+                Library(id="sn-pg", std_name="판교도서관", std_type="공공도서관", region="경기도 성남시", lat=0, lng=0)]
+        got = {lb.id: lb for lb in apply_hours(libs, LIBRARY_HOURS)}
+        assert got["sn-pg"].rooms_closed_weekdays == ["금"] and got["sn-pg"].rooms_rest_known
+        assert got["sn-pg"].hours_source == "경기데이터드림" and got["sn-sn"].hours_source == "도서관 정보나루"
+        assert got["sn-sn"].rooms_rest_known is False and got["sn-sn"].loan_hours is not None

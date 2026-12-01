@@ -12,7 +12,7 @@ from bookexp.gg import GGError, fetch_libraries, library_hours, parse_recsroom_h
 from bookexp.models import KST
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_hours import merge, merge_slot  # noqa: E402
+from build_hours import d4l_operating, merge, merge_slot, parse_d4l_operating  # noqa: E402
 
 # 2026-12-01 응답의 자료실 시간 문장 형식 (도서관 이름 → (문장, 12월 평일, 12월 주말))
 CASES = {
@@ -85,6 +85,39 @@ def test_merge_union_and_missing_gg():
     assert m["sources"] == ["gg", "snlib"] and len(m["conflicts"]) == 1
     only_sn = merge(None, {**sn, "rooms_closed_weekdays": ["금"]}, 12)
     assert only_sn["sources"] == ["snlib"] and only_sn["rooms_closed_weekdays"] == ["금"]
+
+
+# ── 공공데이터만 (D26): 경기 API에 없는 도서관은 정보나루 operatingTime ─────────
+
+SUNAE = ("어린이자료실: 평일 09:00~18:00, 주말 09:00~18:00 / 종합자료실: 평일 09:00~22:00, 주말 09:00~18:00 / "
+         "일반열람실, 노트북실 : 07:00~23:00")
+
+
+def test_parse_d4l_operating_picks_loan_room():
+    assert parse_d4l_operating(SUNAE) == ("09:00-22:00", "09:00-18:00")
+    assert parse_d4l_operating(SUNAE, children=True) == ("09:00-18:00", "09:00-18:00")
+    assert parse_d4l_operating("종합자료실: 09:00~18:00") == ("09:00-18:00", "09:00-18:00")
+    assert parse_d4l_operating("일반열람실: 07:00~23:00") == (None, None)  # 열람실 시간은 대출 시간이 아니다
+    assert parse_d4l_operating("") == (None, None)
+
+
+def test_merge_official_only():
+    gg_row = {"RECSROOM_OPEN_TM_INFO": CASES["서현"][0], "RECSROOM_REST_DE_INFO": "매주 금요일 및 법정공휴일"}
+    m = merge(gg_row, None, 12)
+    assert m["sources"] == ["gg"] and m["rooms_closed_weekdays"] == ["금"] and m["rooms_rest_known"]
+    assert m["loan_hours"]["holiday"] == "closed" and not m["conflicts"]
+    d = merge(None, None, 12, {"operatingTime": SUNAE, "closed": "매월 둘째주, 넷째주 금요일"})
+    assert d["sources"] == ["d4l"] and d["rooms_closed_weekdays"] == []
+    assert d["rooms_rest_known"] is False  # 정보나루에는 매주 자료실 휴실 요일 칸이 없다
+    assert d["loan_hours"] == {"weekday": "09:00-22:00", "sat": "09:00-18:00", "sun": "09:00-18:00", "holiday": None}
+    assert merge(None, None, 12)["sources"] == []
+
+
+def test_d4l_operating_from_libsrch_payloads():
+    payload = {"response": {"libs": [{"lib": {"libCode": "141672", "libName": "성남시 수내도서관",
+                                              "operatingTime": SUNAE, "closed": "신정"}}]}}
+    assert d4l_operating([payload, {"response": {"libs": []}}]) == {"141672": {"operatingTime": SUNAE,
+                                                                                "closed": "신정"}}
 
 
 # ── 호출 ────────────────────────────────────────────────────────────

@@ -1,5 +1,9 @@
 """성남시도서관 홈페이지에서 자료실 시간과 월별 휴관을 모아 대장·설정을 채운다 (decisions.md D22).
 
+※ D26(2026-12-02): 홈페이지 약관(정보의 제3자 제공 금지) 때문에 런타임·데이터 갱신에서 쓰지 않는다.
+   도서관의 승낙을 받은 뒤에만 다시 돌린다. 그때 서비스에 넣으려면 load_runtime(closures_dir=…)과
+   build_hours.py --with-snlib를 쓴다.
+
 사용: .venv/Scripts/python scripts/crawl_snlib.py [--month 2026-12] [--no-build]
 
 하는 일 (18곳, 요청 간 1.2초, 하루 캐시 data/processed/cache/snlib/):
@@ -244,7 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     from build_closures import main as build_main  # 같은 폴더의 검증·변환기
     from build_hours import main as hours_main  # 경기데이터드림 + snlib 자료실 시간 합치기 (D23)
 
-    hours_main(["--month", args.month])
+    hours_main(["--month", args.month, "--with-snlib"])
 
     return build_main(["--month", args.month])
 

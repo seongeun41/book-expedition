@@ -81,6 +81,14 @@ def summarize(result: dict) -> str:
     return f"{plans} · 제외 {excluded} · 못 빌림 {missing}"
 
 
+def closure_label(args) -> str:
+    if args.real_closures:
+        return "홈페이지 대장(data/processed/closures) + 공공데이터"
+    if args.mode == "fixture":
+        return "목업 공지 + 정기 규칙"
+    return "공공데이터만 (표준데이터 정기 휴관 + 경기데이터드림 자료실 시간·휴관일, D26)"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
@@ -88,7 +96,8 @@ def main() -> int:
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--real-closures", action="store_true",
-                    help="휴관 정보를 목업 대신 수집한 data/processed/closures/*.json으로 (소장은 --mode 따라)")
+                    help="홈페이지 휴관 대장 data/processed/closures/*.json을 더한다 — 도서관 승낙 뒤 비교용 (D26). "
+                         "기본: fixture는 목업 공지, live는 공공데이터만")
     ap.add_argument("--persist-cache", action="store_true",
                     help="임시 폴더 대신 실제 하루 캐시(data/processed/cache)를 쓴다 — 촬영 전 캐시 채우기용")
     ap.add_argument("--report", type=pathlib.Path, help="일관성 보고서(markdown)를 이 경로에 쓴다 (T20)")
@@ -137,7 +146,7 @@ def main() -> int:
     if args.report:
         lines = [
             "# 일관성 반복 테스트 (T20)", "",
-            f"- 모드: 소장 `{args.mode}`, 휴관 {'수집 데이터(data/processed/closures)' if args.real_closures else '목업'}",
+            f"- 모드: 소장 `{args.mode}`, 휴관 {closure_label(args)}",
             f"- 시나리오: `{scenarios_dir.relative_to(ROOT).as_posix() if scenarios_dir.is_relative_to(ROOT) else scenarios_dir}`",
             f"- 반복: 시나리오마다 {args.repeat}회, 결과 JSON 전체를 비교", "",
             f"결과: {len(files) - failed}/{len(files)} 통과, 불일치 {sum('불일치' in r for r in rows)}건", "",

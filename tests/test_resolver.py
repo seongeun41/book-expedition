@@ -7,6 +7,7 @@ from bookexp.closures.resolver import (
     WARN_LOAN_HOURS,
     WARN_NO_NOTICE_SOURCE,
     WARN_REGULAR_ONLY,
+    WARN_ROOMS_REST_UNKNOWN,
     RegularOnlyResolver,
     Resolver,
     load_closures,
@@ -125,3 +126,21 @@ def test_deterministic():
                                         (date(2026, 12, 25), False), (date(2026, 12, 15), True)])
 def test_pangyo_december(day, open_):
     assert Resolver(EVENTS, COVERAGE).status(LIBS["sn-pg"], day).borrowable is open_
+
+
+def test_rooms_rest_unknown_warns_but_keeps_open():
+    """D26: 정보나루로만 자료실 시간을 채운 도서관은 매주 휴실 요일을 모르니 열림 + 확인 경고."""
+    sn = LIBS["sn-pg"].model_copy(update={"loan_hours": Hours(weekday="09:00-22:00", sat="09:00-18:00"),
+                                          "rooms_rest_known": False})
+    st = Resolver(coverage=None).status(sn, date(2026, 12, 16))
+    assert st.borrowable and WARN_ROOMS_REST_UNKNOWN in st.warnings and WARN_REGULAR_ONLY in st.warnings
+    assert WARN_ROOMS_REST_UNKNOWN not in Resolver(coverage=None).status(LIBS["sn-pg"], date(2026, 12, 16)).warnings
+
+
+def test_official_weekly_rooms_closure_without_notices():
+    """D26 핵심 장면: 공지 없이 경기데이터드림 '매주 금요일 자료실 휴관'만으로 12/18 판교 자료실 휴실."""
+    pg = LIBS["sn-pg"].model_copy(update={"rooms_closed_weekdays": ["금"], "hours_source": "경기데이터드림"})
+    st = Resolver(coverage=None).status(pg, date(2026, 12, 18))
+    assert not st.borrowable and st.reasons == ["매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)"]
+    quiet = Resolver(coverage=None, warn_regular_only=False).status(LIBS["sn-pg"], date(2026, 12, 16))
+    assert WARN_REGULAR_ONLY not in quiet.warnings

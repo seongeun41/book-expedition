@@ -1,9 +1,12 @@
 """제출 후 데이터만 갱신한다 (decisions.md D25 — 코드는 고치지 않는다). 하루 1회 실행.
 
-- 성남시도서관 달력·휴관 공지·이용시간(snlib, D22) + 경기데이터드림 자료실 시간(D23) → 대장 검증(V1~V7)
-  → data/processed/closures/{YYYY-MM}.json, data/processed/library_hours.json, sources/snlib.yaml
+공공데이터만 쓴다 (D26):
+- 경기데이터드림 공공도서관 현황(자료실 시간·휴관일) + 경기 API에 없는 도서관은 정보나루 자료실 시간
+  → data/processed/library_hours.json (scripts/build_hours.py)
+- 정기 휴관 규칙은 전국도서관표준데이터(library_master.json)에 있다 — 표준데이터가 바뀌면 build_std_seongnam.py부터 다시.
 - 정보나루 소장·대출 여부는 여기서 다루지 않는다: 요청 때 하루 캐시로 자동 갱신된다.
-- 실패하면 이전 파일을 그대로 둔다 (검증을 통과하지 못한 대장은 JSON을 쓰지 않음).
+- 실패하면 이전 파일을 그대로 둔다.
+- 도서관 홈페이지(snlib)는 수집하지 않는다 (약관, D26).
 
 사용: .venv/Scripts/python scripts/refresh_data.py [--month YYYY-MM]
 """
@@ -23,13 +26,13 @@ from bookexp.models import KST  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="데이터 갱신 (휴관·자료실 시간)")
+    ap = argparse.ArgumentParser(description="데이터 갱신 (자료실 시간·휴관일, 공공데이터)")
     ap.add_argument("--month", default=datetime.now(KST).strftime("%Y-%m"))
     args = ap.parse_args(argv)
-    import crawl_snlib
+    import build_hours
 
     print(f"[{datetime.now(KST):%Y-%m-%d %H:%M}] 데이터 갱신 {args.month}")
-    code = crawl_snlib.main(["--month", args.month])
+    code = build_hours.main(["--month", args.month])
     print("완료" if code == 0 else f"실패(종료 코드 {code}) — 이전 데이터 유지")
     return code
 
