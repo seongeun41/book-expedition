@@ -63,7 +63,7 @@ def loan_window(lib: Library, d: date) -> tuple[tuple[str, str] | None, list[str
     if lib.loan_hours is not None and _hours_value(lib.loan_hours, slot) is not None:
         value = _hours_value(lib.loan_hours, slot)
         if value == "closed":
-            return None, [f"자료실 {_slot_label(slot)} 휴실(이용시간 안내)"], warnings
+            return None, [f"자료실 {_slot_label(slot)} 휴실(자료실 휴관일 안내)"], warnings
         s, e = _parse_span(value)
         return (min_to_hhmm(s), min_to_hhmm(e)), [], warnings
 
@@ -164,7 +164,7 @@ class Resolver:
         weekday_char = WEEKDAY_NAMES[d.weekday()]
         if not closed and not special and weekday_char in lib.rooms_closed_weekdays:
             closed = True
-            reasons.append(f"매주 {weekday_char}요일 자료실 휴실(이용시간 안내)")
+            reasons.append(f"매주 {weekday_char}요일 자료실 휴실(자료실 휴관일 안내)")
 
         if not lib.notice_coverage:
             warnings.append(WARN_NO_NOTICE_SOURCE)

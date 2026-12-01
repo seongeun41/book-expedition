@@ -110,7 +110,8 @@ def main() -> int:
             now = datetime.fromisoformat(sc["now"])
             # 목업은 시나리오 시각으로 고정, 실제 모드는 오늘 날짜로 캐시·기준일을 잡는다
             clock = (lambda: now) if args.mode == "fixture" else None
-            cache = None if args.persist_cache else pathlib.Path(tmp) / "cache"
+            # 실제 모드는 항상 실제 하루 캐시 (임시 캐시면 같은 요청이 다시 나가 하루 한도 500건을 태운다)
+            cache = None if (args.persist_cache or args.mode != "fixture") else pathlib.Path(tmp) / "cache"
             outputs = []
             for _ in range(args.repeat):
                 closures = ROOT / "data" / "processed" / "closures" if args.real_closures else None

@@ -19,7 +19,7 @@ from .books import resolve_books
 from .closures.resolver import Resolver, load_closures
 from .config import DATA, FIXTURES, PROCESSED, ROOT, get_setting
 from .d4l import CachedD4LClient, make_client
-from .format import format_planset
+from .format import calendar_events, format_planset, summarize_for_memo
 from .holdings import lookup_holdings, region_params
 from .models import KST, BookQuery, DayStatus, Hours, Library, PlanSet, Work, normalize_request
 from .router import Router, StraightLineRouter, haversine_km
@@ -165,12 +165,15 @@ class PlanResult:
     planset: PlanSet
     works: dict[str, Work]
     text: str
+    share: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "text": self.text,
             "planset": self.planset.model_dump(mode="json"),
             "works": {k: w.model_dump(mode="json") for k, w in self.works.items()},
+            # 안마다 카카오 도구에 그대로 넘길 값: 나에게 보내기(200자 이내), 톡캘린더 일정(방문·반납 예정일)
+            "share": self.share,
         }
 
 
@@ -240,7 +243,9 @@ class TripService:
             for w in d.options:
                 works.setdefault(w.work_id, w)
         text = format_planset(ps, works, self.libs)  # 동명이서 선택지는 format_planset이 이미 넣는다
-        return PlanResult(planset=ps, works=works, text=text)
+        share = [{"plan_id": p.plan_id, "memo": summarize_for_memo(p, works, self.libs, req.date),
+                  "calendar_events": calendar_events(p, self.libs, req.date)} for p in ps.plans]
+        return PlanResult(planset=ps, works=works, text=text, share=share)
 
     def library_status(self, library_id: str, day: str | date) -> DayStatus:
         lib = self.libs.get(library_id)

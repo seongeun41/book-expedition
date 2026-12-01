@@ -104,7 +104,8 @@ def plan_library_trip(
 
     books: 제목 문자열 또는 {title, author?, isbn?}. origin: 프리셋 이름(예: "판교아지트") 또는
     {label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
-    반환: text(사용자에게 보여 줄 한국어 요약), planset(구조화 결과), works(작품 정보).
+    반환: text(사용자에게 보여 줄 한국어 요약), planset(구조화 결과), works(작품 정보),
+    share(안마다 memo = 카카오톡 나에게 보내기용 200자 요약, calendar_events = 톡캘린더 방문·반납 일정).
     """
     raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
                    transport, cards, must_visit, exclude)
@@ -161,10 +162,35 @@ def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
     return {"libraries": rows}
 
 
+def http_options(env: dict[str, str] | None = None) -> dict[str, Any]:
+    """배포용 streamable-http 설정 (환경 변수).
+
+    BOOKEXP_HOST(기본 127.0.0.1), PORT(기본 8765), BOOKEXP_ALLOWED_HOSTS(쉼표 목록, 주면 Host 헤더 검사),
+    BOOKEXP_STATELESS(기본 1: 세션 없이 요청마다 처리 — 로드밸런서·서버리스 뒤에서 안전).
+    """
+    import os
+
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    env = dict(os.environ) if env is None else env
+    opts: dict[str, Any] = {
+        "host": env.get("BOOKEXP_HOST", "127.0.0.1"),
+        "port": int(env.get("PORT", "8765")),
+        "stateless_http": env.get("BOOKEXP_STATELESS", "1") not in ("0", "false", "False"),
+    }
+    allowed = [h.strip() for h in env.get("BOOKEXP_ALLOWED_HOSTS", "").split(",") if h.strip()]
+    if allowed:
+        opts["transport_security"] = TransportSecuritySettings(
+            enable_dns_rebinding_protection=True, allowed_hosts=allowed,
+            allowed_origins=[f"https://{h.split(':')[0]}" for h in allowed])
+    return opts
+
+
 def main(argv: list[str] | None = None) -> None:
+    """`--http`: streamable-http (경로 /mcp), 설정은 `http_options`. 인자 없으면 stdio."""
     argv = sys.argv[1:] if argv is None else argv
     if "--http" in argv:
-        mcp.run("streamable-http", host="127.0.0.1", port=8765)
+        mcp.run("streamable-http", **http_options())
     else:
         mcp.run()
 
