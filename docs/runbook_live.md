@@ -25,7 +25,7 @@
    .venv\Scripts\python scripts\run_scenario.py --mode live --real-closures --repeat 5 --report docs\consistency_report_live.md
    ```
 
-## B. 카카오 REST 키를 넣으면 (D12)
+## B. 카카오 REST 키를 넣으면 (D12) — 12/4 빌더 오픈 때 카카오 도구 연결과 함께 진행 (사용자 결정 12/1)
 
 ```powershell
 .venv\Scripts\python scripts\build_origins.py
