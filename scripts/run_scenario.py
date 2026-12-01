@@ -71,6 +71,15 @@ async def run_one(sc: dict) -> dict:
     return res.structured_content if res.structured_content else json.loads(res.content[0].text)
 
 
+def summarize(result: dict) -> str:
+    ps = result["planset"]
+    plans = ", ".join(f"{p['plan_id']} {p['books_got']}권 {'→'.join(v['library_id'] for v in p['visits'])} "
+                      f"[{p['signature']}]" for p in ps["plans"]) or "안 없음"
+    excluded = ", ".join(e["library_id"] for e in ps["excluded"]) or "-"
+    missing = ", ".join(sorted({m["cause"] for m in ps["missing"]})) or "-"
+    return f"{plans} · 제외 {excluded} · 못 빌림 {missing}"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*")
@@ -79,25 +88,32 @@ def main() -> int:
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--real-closures", action="store_true",
                     help="휴관 정보를 목업 대신 수집한 data/processed/closures/*.json으로 (소장은 --mode 따라)")
+    ap.add_argument("--persist-cache", action="store_true",
+                    help="임시 폴더 대신 실제 하루 캐시(data/processed/cache)를 쓴다 — 촬영 전 캐시 채우기용")
+    ap.add_argument("--report", type=pathlib.Path, help="일관성 보고서(markdown)를 이 경로에 쓴다 (T20)")
     args = ap.parse_args()
     files = sorted(SCENARIOS.glob("s*.json"))
     if args.ids:
         files = [f for f in files if f.stem in args.ids]
     failed = 0
+    rows: list[str] = []
     with tempfile.TemporaryDirectory() as tmp:
         for f in files:
             sc = json.loads(f.read_text(encoding="utf-8"))
             now = datetime.fromisoformat(sc["now"])
+            # 목업은 시나리오 시각으로 고정, 실제 모드는 오늘 날짜로 캐시·기준일을 잡는다
+            clock = (lambda: now) if args.mode == "fixture" else None
+            cache = None if args.persist_cache else pathlib.Path(tmp) / "cache"
             outputs = []
             for _ in range(args.repeat):
                 closures = ROOT / "data" / "processed" / "closures" if args.real_closures else None
-                server.set_service(TripService(load_runtime(args.mode, clock=lambda: now, closures_dir=closures,
-                                                            cache_dir=pathlib.Path(tmp) / "cache")))
+                server.set_service(TripService(load_runtime(args.mode, clock=clock, closures_dir=closures,
+                                                            cache_dir=cache)))
                 outputs.append(asyncio.run(run_one(sc)))
             result = outputs[0]
             problems = check(sc, result)
-            same = all(json.dumps(o, sort_keys=True, ensure_ascii=False) ==
-                       json.dumps(result, sort_keys=True, ensure_ascii=False) for o in outputs)
+            dumps = [json.dumps(o, sort_keys=True, ensure_ascii=False) for o in outputs]
+            same = all(d == dumps[0] for d in dumps)
             if not same:
                 problems.append(f"{args.repeat}회 반복 결과가 다름")
             status = "통과" if not problems else "실패: " + "; ".join(problems)
@@ -106,7 +122,22 @@ def main() -> int:
             if args.show:
                 print("\n" + result["text"] + "\n")
             failed += bool(problems)
+            rows.append(f"| {sc['id']} | {sc['title']} | {'통과' if not problems else '실패'} | "
+                        f"{args.repeat}회 {'동일' if same else '불일치'} | {summarize(result)} | "
+                        f"{'; '.join(problems) or '-'} |")
     server.set_service(None)
+    if args.report:
+        lines = [
+            "# 일관성 반복 테스트 (T20)", "",
+            f"- 모드: 소장 `{args.mode}`, 휴관 {'수집 데이터(data/processed/closures)' if args.real_closures else '목업'}",
+            f"- 반복: 시나리오마다 {args.repeat}회, 결과 JSON 전체를 비교", "",
+            f"결과: {len(files) - failed}/{len(files)} 통과, 불일치 {sum('불일치' in r for r in rows)}건", "",
+            "| id | 시나리오 | 기대 행동 확인 | 반복 | 결과 요약 (안 권수 방문순서 [서명]) | 문제 |",
+            "|---|---|---|---|---|---|", *rows,
+        ]
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+        print(f"→ {args.report}")
     return 1 if failed else 0
 
 
