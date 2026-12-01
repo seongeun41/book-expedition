@@ -167,19 +167,29 @@ def test_slightly_different_names_still_match():
     assert "공공도서관 매칭 19/19" in report
 
 
-def test_over_300m_not_matched():
-    items = all_public(**{"sn-pg": {"shift_m": 350}, "sn-ct": {"shift_m": 250}})
+def test_unique_name_matches_even_if_far():
+    """정보나루 좌표는 주소가 같아도 수백 m~10 km 어긋나는 곳이 있어, 같은 이름이 하나뿐이면 거리와 무관하게 맞춘다."""
+    items = all_public(**{"sn-pg": {"shift_m": 10776}, "sn-ct": {"shift_m": 250}})
     result, _ = run(items)
-    assert result.missing_public == ["sn-pg"]
-    assert "sn-ct" in result.matches
-    pg = row(result, "sn-pg")
-    assert (pg["d4l_code"], pg["in_scope"], pg["notice_coverage"]) == (None, False, True)
-    assert reason(result.std_unmatched, "sn-pg") == "이름 일치 '판교도서관'(C_sn-pg)이나 거리 350 m > 300 m"
-    assert reason(result.d4l_unmatched, "C_sn-pg") == "이름 일치 표준데이터 '판교도서관'(sn-pg)이나 거리 350 m > 300 m"
-    report = bm.render_report(result, mode="live", as_of=AS_OF)
-    assert "## 예외 표 — 매칭 안 된 공공도서관 (1)" in report
-    assert "| sn-pg | 판교도서관 | 이름 일치 '판교도서관'(C_sn-pg)이나 거리 350 m > 300 m | false |" in report
-    assert "공공도서관 매칭 18/19" in report
+    assert result.missing_public == []
+    assert result.matches["sn-pg"].code == "C_sn-pg" and round(result.matches["sn-pg"].dist_m) == 10776
+    assert row(result, "sn-pg")["in_scope"] is True
+
+
+def test_duplicate_names_use_300m_rule():
+    """같은 이름이 정보나루에 여럿이면 300 m 안의 것만."""
+    pg = BY_ID["sn-pg"]
+    items = all_public(**{"sn-pg": {"shift_m": 900}}) + [
+        lib_item("C_pg_near", pg["std_name"], north(pg["lat"], 120), pg["lng"])]
+    result, _ = run(items)
+    assert result.matches["sn-pg"].code == "C_pg_near"
+
+
+def test_alias_name_matches():
+    edu = next(r for r in PUBLIC if r["std_name"] == "경기성남교육도서관")
+    items = all_public(**{edu["id"]: {"name": "경기도교육청성남도서관", "shift_m": 19971}})
+    result, _ = run(items)
+    assert result.missing_public == [] and edu["id"] in result.matches
 
 
 def test_small_library_matched_but_out_of_scope():
@@ -207,10 +217,9 @@ def test_missing_from_d4l_and_missing_coords():
     bj = BY_ID["sn-bj"]
     items = [i for i in items if i["lib"]["libCode"] != "C_sn-bj"] + [lib_item("C_sn-bj", bj["std_name"], "", "")]
     result, _ = run(items)
-    assert result.missing_public == ["sn-bj", "sn-wr"]
+    assert result.missing_public == ["sn-wr"]
     assert reason(result.std_unmatched, "sn-wr") == "정보나루 목록에 같은 이름도, 300 m 안 도서관도 없음"
-    assert reason(result.std_unmatched, "sn-bj") == "이름 일치 '복정도서관'(C_sn-bj)이나 정보나루 좌표 없음"
-    assert reason(result.d4l_unmatched, "C_sn-bj") == "정보나루 좌표 없음 (거리 확인 불가)"
+    assert result.matches["sn-bj"].code == "C_sn-bj"  # 좌표가 없어도 이름이 하나뿐이면 맞춘다
 
 
 def test_pangyo_daejang_reported_as_excluded():
@@ -329,7 +338,8 @@ def test_cli_fixture_run_writes_only_to_out(tmp_path):
 def test_cli_fixture_root_incomplete_exits_3(tmp_path):
     root = tmp_path / "fx"
     root.mkdir()
-    items = [from_std(r["id"], code=f"MOCK_{r['id']}", shift_m=400 if r["id"] == "sn-pg" else 0) for r in PUBLIC]
+    items = [from_std(r["id"], code=f"MOCK_{r['id']}", name="다른이름도서관" if r["id"] == "sn-pg" else None)
+             for r in PUBLIC]
     (root / "libSrch.json").write_text(
         json.dumps({"_mock": True, "entries": {"region=MOCK": payload(items)}}, ensure_ascii=False), encoding="utf-8"
     )

@@ -35,3 +35,8 @@
 - libSrch / libSrchByBook: 목업의 필드(libCode, libName, address, latitude, longitude, homepage, closed, operatingTime)는 모두 매뉴얼에 있음. 추가로 tel, fax 있음. libSrch에는 BookCount 있음.
 - libSrchByBook 목업은 `libs` 목록이고, 매뉴얼도 `libs > lib`로 일치.
 - 최상위 `response` 래퍼: 목업과 같은지 확인 못함 (위 참고).
+
+## 실제 조회로 확인 (2026-12-01, 키 활성 직후)
+
+- `libSrch` region=31 & dtl_region=31020(성남시) → **0건**. 성남 도서관은 구 코드로 등록돼 있다: 31021 수정구 5곳(경기도교육청성남·논골·복정·수정·위례), 31022 중원구 3곳(중원·중원어린이·해오름), 31023 분당구 11곳(고등·구미·무지개·분당·서현·수내·운중·중앙·책테마파크·판교·판교어린이) = 19곳. 판교대장도서관은 없음.
+- 따라서 `libSrchByBook`도 구 코드마다 불러 합친다 (`holdings.region_param_sets`).

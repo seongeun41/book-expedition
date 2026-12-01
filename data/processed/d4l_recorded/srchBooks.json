@@ -1,0 +1,101 @@
+{
+  "_mock": false,
+  "entries": {
+    "title=구름빵": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "addition_symbol": "74800",
+              "authors": "글·그림: 백희나;빛그림: 김향수",
+              "bookDtlUrl": "https://data4library.kr/bookV?seq=835963",
+              "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/014/731/01473196.jpg?type=m1&udate=20110816",
+              "bookname": "구름빵",
+              "class_nm": "문학 > 한국문학 > 소설",
+              "class_no": "813.6",
+              "isbn13": "9788953527058",
+              "loan_count": "86870",
+              "publication_year": "2006",
+              "publisher": "한솔교육",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "addition_symbol": "74800",
+              "authors": "GIMC|DPS",
+              "bookDtlUrl": "https://data4library.kr/bookV?seq=2373882",
+              "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/066/435/06643572.jpg?type=m1&udate=20170906",
+              "bookname": "구름빵 : 키 크는 빵 주세요",
+              "class_nm": "문학 > 한국문학 > 소설",
+              "class_no": "813.8",
+              "isbn13": "9788953581166",
+              "loan_count": "52382",
+              "publication_year": "2011",
+              "publisher": "한솔수북",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "addition_symbol": "74800",
+              "authors": "GIMC|DPS",
+              "bookDtlUrl": "https://data4library.kr/bookV?seq=2373878",
+              "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/066/435/06643571.jpg?type=m1&udate=20170906",
+              "bookname": "구름빵 : 엄마의 립스틱",
+              "class_nm": "문학 > 한국문학 > 소설",
+              "class_no": "813.8",
+              "isbn13": "9788953581180",
+              "loan_count": "50901",
+              "publication_year": "2011",
+              "publisher": "한솔수북",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "addition_symbol": "74800",
+              "authors": "글·그림: GIMC,김향수",
+              "bookDtlUrl": "https://data4library.kr/bookV?seq=2376980",
+              "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/067/774/06777401.jpg?type=m1&udate=20170906",
+              "bookname": "구름빵 뒤죽박죽 방 치우기 ",
+              "class_nm": "문학 > 한국문학 > 소설",
+              "class_no": "813.7",
+              "isbn13": "9788953582767",
+              "loan_count": "48668",
+              "publication_year": "2011",
+              "publisher": "한솔교육",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "addition_symbol": "74800",
+              "authors": "글·그림: GIMC,김향수",
+              "bookDtlUrl": "https://data4library.kr/bookV?seq=2373880",
+              "bookImageURL": "https://bookthumb-phinf.pstatic.net/cover/068/656/06865625.jpg?type=m1&udate=20160405",
+              "bookname": "구름빵 이빨 빠진 날 ",
+              "class_nm": "문학 > 한국문학 > 소설",
+              "class_no": "813.7",
+              "isbn13": "9788953584037",
+              "loan_count": "46911",
+              "publication_year": "2012",
+              "publisher": "한솔교육",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 64,
+        "request": {
+          "direction": "desc",
+          "exactMatch": false,
+          "format": "json",
+          "pageNo": 1,
+          "pageSize": 5,
+          "sort": "loan_count",
+          "title": "구름빵"
+        }
+      }
+    }
+  }
+}

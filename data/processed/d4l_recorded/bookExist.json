@@ -1,0 +1,70 @@
+{
+  "_mock": false,
+  "entries": {
+    "isbn13=9788953527058&libCode=141052": {
+      "response": {
+        "request": {
+          "format": "json",
+          "isbn13": "9788953527058",
+          "libCode": "141052"
+        },
+        "result": {
+          "hasBook": "N",
+          "loanAvailable": "N"
+        }
+      }
+    },
+    "isbn13=9788953527058&libCode=141142": {
+      "response": {
+        "request": {
+          "format": "json",
+          "isbn13": "9788953527058",
+          "libCode": "141142"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9788953527058&libCode=141484": {
+      "response": {
+        "request": {
+          "format": "json",
+          "isbn13": "9788953527058",
+          "libCode": "141484"
+        },
+        "result": {
+          "hasBook": "N",
+          "loanAvailable": "N"
+        }
+      }
+    },
+    "isbn13=9788953527058&libCode=141518": {
+      "response": {
+        "request": {
+          "format": "json",
+          "isbn13": "9788953527058",
+          "libCode": "141518"
+        },
+        "result": {
+          "hasBook": "N",
+          "loanAvailable": "N"
+        }
+      }
+    },
+    "isbn13=9788953527058&libCode=141601": {
+      "response": {
+        "request": {
+          "format": "json",
+          "isbn13": "9788953527058",
+          "libCode": "141601"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    }
+  }
+}

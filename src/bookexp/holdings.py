@@ -31,15 +31,25 @@ class HoldingsResult:
 
 
 DEFAULT_REGION = "31"  # 경기도
-DEFAULT_DTL_REGION = "31020"  # 성남시
+DEFAULT_DTL_REGION = "31021,31022,31023"  # 성남시 수정·중원·분당구 (도서관이 구 코드로 등록됨, 31020은 0건)
 
 
-def region_param_sets(region: dict[str, str]) -> list[dict[str, str]]:
-    """dtl_region에 쉼표로 여러 코드가 있으면 코드마다 한 벌씩."""
+DISTRICT_NAMES = {"31021": "수정구", "31022": "중원구", "31023": "분당구"}  # 정보나루 성남 구 코드
+
+
+def region_param_sets(region: dict[str, str], addresses: list[str] | None = None) -> list[dict[str, str]]:
+    """dtl_region에 쉼표로 여러 코드가 있으면 코드마다 한 벌씩.
+
+    `addresses`(반경 안 도서관 주소)를 주면 그 도서관들이 있는 구 코드만 남긴다 (호출 수 절약).
+    """
     dtl = region.get("dtl_region")
     if not dtl or "," not in dtl:
         return [region]
-    return [{**region, "dtl_region": code} for code in dtl.split(",") if code]
+    codes = [c for c in dtl.split(",") if c]
+    if addresses:
+        needed = [c for c in codes if DISTRICT_NAMES.get(c) and any(DISTRICT_NAMES[c] in a for a in addresses)]
+        codes = needed or codes
+    return [{**region, "dtl_region": code} for code in codes]
 
 
 def region_params(mode: str) -> dict[str, str]:
@@ -48,8 +58,8 @@ def region_params(mode: str) -> dict[str, str]:
     if m == "fixture":
         return {"region": MOCK_REGION}
     if m == "live":
-        # 기본값: 매뉴얼 65쪽에서 확인한 경기도 31 / 성남시 31020 (T01a). 31020이 성남 전체를 덮지 못하면
-        # .env에 D4L_DTL_REGION=31021,31022,31023 처럼 구 코드를 쉼표로 적는다 (조회 때 각각 불러 합침).
+        # 기본값: 경기도 31 / 성남시 구 코드 31021·31022·31023 (매뉴얼 65쪽, 2026-12-01 실제 조회로 확인).
+        # 쉼표로 여러 구 코드를 주면 조회 때 각각 불러 합친다.
         region = get_setting("D4L_REGION", DEFAULT_REGION).strip()
         dtl_region = get_setting("D4L_DTL_REGION", DEFAULT_DTL_REGION).replace(" ", "")
         if not region or not dtl_region:
@@ -165,9 +175,11 @@ def lookup_holdings(
 
     rows: list[Availability] = []
     if in_range:  # 범위 안 도서관이 없으면 호출하지 않는다
+        addresses = [lib.address for libs in in_range.values() for lib in libs]
+        param_sets = region_param_sets(region, addresses)
         for isbn in isbns:
             codes: set[str] = set()
-            for params in region_param_sets(region):
+            for params in param_sets:
                 codes |= set(parse_lib_codes(counted.get("libSrchByBook", {"isbn": isbn, **params})))
             for code in sorted(c for c in codes if c in in_range):
                 has, loan = parse_book_exist(counted.get("bookExist", {"isbn13": isbn, "libCode": code}))

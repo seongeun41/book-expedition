@@ -199,3 +199,16 @@ def test_make_client_modes(tmp_path):
     assert isinstance(c.inner, FixtureD4LClient)
     with pytest.raises(ValueError):
         make_client("mock", cache_dir=tmp_path)
+
+
+def test_http_logs_never_contain_key(caplog):
+    """httpx INFO 로그가 요청 URL(authKey 포함)을 찍지 않는다."""
+    import logging
+
+    import bookexp  # noqa: F401  (패키지 초기화에서 httpx 로그를 WARNING으로)
+
+    secret = "SECRET-KEY-LOGCHECK-987"
+    caplog.set_level(logging.INFO)
+    c = LiveD4LClient(secret, transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"response": {"docs": []}})))
+    c.get("srchBooks", {"title": "x"})
+    assert secret not in caplog.text

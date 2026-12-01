@@ -74,6 +74,8 @@ def norm_name(name: str | None) -> str:
 
 
 EXCLUDED = {norm_name("판교대장도서관"): "표준데이터에 없어 v1 제외 (D9)"}
+# 표준데이터 이름 → 정보나루 이름 (정규화해도 다른 곳만, 2026-12-01 실제 목록으로 확인)
+ALIASES = {norm_name("경기성남교육도서관"): norm_name("경기도교육청성남도서관")}
 
 
 # ── 정보나루 응답 ───────────────────────────────────────────────────
@@ -197,18 +199,21 @@ def _dist_m(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 
 def match(std_rows: list[dict], libs: list[D4LLib]) -> dict[str, Match]:
-    """이름 정규화 일치 and 300 m 이내인 쌍을 (거리, std id, libCode) 순으로 1:1 배정."""
+    """이름 정규화 일치 쌍을 (거리, std id, libCode) 순으로 1:1 배정.
+
+    정보나루 좌표는 주소가 같아도 수백 m~10 km 어긋나는 곳이 있다 (2026-12-01: 표준데이터·경기 API 좌표는
+    서로 10 m 안으로 맞는데 정보나루만 다름). 그래서 같은 이름이 정보나루에 하나뿐이면 거리와 무관하게 맞추고,
+    같은 이름이 여럿일 때만 300 m 조건으로 고른다. 거리는 보고서에 남긴다.
+    """
     pairs: list[tuple[float, str, str, str]] = []
     for row in std_rows:
         rc = _row_coords(row)
-        if rc is None:
-            continue
         rn = norm_name(row.get("std_name"))
-        for lib in libs:
-            if lib.coords is None or lib.name_norm != rn:
-                continue
-            d = _dist_m(rc, lib.coords)
-            if d <= MAX_DIST_M:
+        names = {rn, ALIASES.get(rn, rn)}  # 별칭은 대체가 아니라 추가 후보
+        same = [lib for lib in libs if lib.name_norm in names]
+        for lib in same:
+            d = _dist_m(rc, lib.coords) if rc and lib.coords else float("inf")
+            if len(same) == 1 or d <= MAX_DIST_M:
                 pairs.append((d, row["id"], lib.code, lib.name))
     pairs.sort()
     out: dict[str, Match] = {}
@@ -352,7 +357,9 @@ def render_report(result: MatchResult, *, mode: str, as_of: date) -> str:
         f"- 모드: `{mode}` ({origin})",
         f"- 정보나루 libSrch: {', '.join(f'`{q}`' for q in result.queries)} — 조회일 {as_of.isoformat()} (하루 캐시)",
         f"- 정보나루 도서관 {len(result.libs)}곳 (libCode 기준), 표준데이터 {len(rows)}행 (공공 {len(public)}, 작은도서관 {n_small})",
-        "- 매칭 기준: 이름 정규화(공백·괄호·'성남시립'·'시립'·앞머리 '성남시' 제거) 일치 **그리고** 좌표 300 m 이내, 1:1 (가까운 쌍 먼저)",
+        "- 매칭 기준: 이름 정규화(공백·괄호·'성남시립'·'시립'·앞머리 '성남시' 제거, 별칭 표) 일치, 1:1. "
+        "같은 이름이 정보나루에 여럿일 때만 좌표 300 m 조건. 정보나루 좌표 오차가 커서 거리는 참고로만 남기고, "
+        "계획에는 표준데이터 좌표를 쓴다 (경기데이터드림 좌표와 대부분 10 m 안으로 일치)",
         f"- **공공도서관 매칭 {len(public) - len(result.missing_public)}/{len(public)}** · "
         f"in_scope {len(in_scope)}곳 (그중 notice_coverage {len(covered)}곳)",
         "",

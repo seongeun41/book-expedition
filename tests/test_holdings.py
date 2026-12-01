@@ -164,7 +164,7 @@ def test_region_defaults_and_multiple_districts(monkeypatch):
     from bookexp.holdings import region_param_sets
 
     monkeypatch.setattr(holdings, "get_setting", lambda name, default="": default)
-    assert region_params("live") == {"region": "31", "dtl_region": "31020"}  # 매뉴얼 확인값 (T01a)
+    assert region_params("live") == {"region": "31", "dtl_region": "31021,31022,31023"}  # 성남 구 코드 (실조회 확인)
     sets = region_param_sets({"region": "31", "dtl_region": "31021,31022,31023"})
     assert [s["dtl_region"] for s in sets] == ["31021", "31022", "31023"]
     assert region_param_sets({"region": "MOCK"}) == [{"region": "MOCK"}]
@@ -197,3 +197,12 @@ def test_lookup_merges_district_codes():
                           {"region": "31", "dtl_region": "31021,31022,31023"})
     assert sorted(a.library_id for a in res.availability) == ["sn-a", "sn-b"]
     assert sum(1 for e, _ in calls if e == "libSrchByBook") == 3
+
+
+def test_region_sets_only_needed_districts():
+    from bookexp.holdings import region_param_sets
+
+    region = {"region": "31", "dtl_region": "31021,31022,31023"}
+    sets = region_param_sets(region, ["경기도 성남시 분당구 판교로 546", "경기도 성남시 분당구 불정로 110"])
+    assert [s["dtl_region"] for s in sets] == ["31023"]
+    assert len(region_param_sets(region, ["주소 모름"])) == 3  # 구를 모르면 전부
