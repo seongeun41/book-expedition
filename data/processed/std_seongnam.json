@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "sn-0ba29af5",
+    "d4l_code": null,
+    "std_name": "한솔",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 내정로 94 (정자동,한솔주공7단지)",
+    "operator": "한솔종합사회복지관",
+    "lat": 37.367389,
+    "lng": 127.115509,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-8022-1177",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-13d10c9c",
+    "d4l_code": null,
+    "std_name": "숲에사는달조각",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 희망로 374 (상대원동)",
+    "operator": "상대원제2복지회관",
+    "lat": 37.438932,
+    "lng": 127.158919,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "070-8852-8016",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-3662da65",
+    "d4l_code": null,
+    "std_name": "태평1동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 모란로 88 (태평1동)",
+    "operator": "주민센터",
+    "lat": 37.440764,
+    "lng": 127.126143,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-5993",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-4cba86be",
+    "d4l_code": null,
+    "std_name": "판교인생",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 판교역로 99",
+    "operator": "판교노인종합복지관",
+    "lat": 37.390227,
+    "lng": 127.108622,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-620-2817",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-17:00",
+      "sat": "09:00-14:00",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "17:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "14:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-56298e94",
+    "d4l_code": null,
+    "std_name": "은행2동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 은이로 21(은행2동)",
+    "operator": "주민센터",
+    "lat": 37.457035,
+    "lng": 127.166517,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-6718",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-616af35d",
+    "d4l_code": null,
+    "std_name": "LH다독",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 위례광장로 311, 1층",
+    "operator": "성남위례종합사회복지관",
+    "lat": 37.471226,
+    "lng": 127.143735,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-758-0703",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-722c39f8",
+    "d4l_code": null,
+    "std_name": "서현청소년",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 불정로386번길 38(서현동)",
+    "operator": "청소년육성재단",
+    "lat": 37.37217,
+    "lng": 127.139874,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-9456",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "10:00-20:00",
+      "sat": "10:00-18:00",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "10:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "10:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-7d528dbd",
+    "d4l_code": null,
+    "std_name": "중앙동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 광명로264번길 1(중앙동)",
+    "operator": "주민센터",
+    "lat": 37.442896,
+    "lng": 127.156297,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-6848",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-805e08e0",
+    "d4l_code": null,
+    "std_name": "수내1동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 내정로173번길 21 (수내동)",
+    "operator": "주민센터",
+    "lat": 37.375423,
+    "lng": 127.118042,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-7636",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-82dc970f",
+    "d4l_code": null,
+    "std_name": "중원청소년",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 둔촌대로 332 (하대원동)",
+    "operator": "청소년육성재단",
+    "lat": 37.429925,
+    "lng": 127.154991,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-9374",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "10:00-20:00",
+      "sat": "10:00-18:00",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "10:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "10:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "일+월+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-8a668253",
+    "d4l_code": null,
+    "std_name": "경기성남교육도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 공원로 370번길 26",
+    "operator": "경기도교육청",
+    "lat": 37.44663585,
+    "lng": 127.1500988,
+    "homepage": "https://lib.goe.go.kr/sn/",
+    "phone": "031-730-3500",
+    "site_family": null,
+    "site_path": null,
+    "loan_limit": 10,
+    "loan_days": 21,
+    "hours": {
+      "weekday": "09:00-22:00",
+      "sat": "09:00-22:00",
+      "holiday": "09:00-22:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "22:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "22:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "22:00"
+      }
+    },
+    "regular_rule": "매주월요일",
+    "rooms": {},
+    "std_as_of": "2026-08-03"
+  },
+  {
+    "id": "sn-98bd9af5",
+    "d4l_code": null,
+    "std_name": "정자역",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 성남대로 지하 333(정자동)",
+    "operator": "분당도서관",
+    "lat": 37.366185,
+    "lng": 127.108015,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-4853",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "11:00-20:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "11:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-a5914df1",
+    "d4l_code": null,
+    "std_name": "태평4동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 남문로 134(태평4동)",
+    "operator": "주민센터",
+    "lat": 37.447702,
+    "lng": 127.141485,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-5722",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-abb2c99b",
+    "d4l_code": null,
+    "std_name": "구미1동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 돌마로90번길 8(구미동)",
+    "operator": "주민센터",
+    "lat": 37.349267,
+    "lng": 127.111761,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-8418",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-b1d6bfd7",
+    "d4l_code": null,
+    "std_name": "하얀마을秀",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 금곡로25번길 10, 지하1층(구미동)",
+    "operator": "하얀마을복지회관",
+    "lat": 37.344538,
+    "lng": 127.112319,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-718-2779",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-bc98f890",
+    "d4l_code": null,
+    "std_name": "수진2동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 성남대로 1204 (수진동)",
+    "operator": "주민센터",
+    "lat": 37.437316,
+    "lng": 127.128747,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-5931",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-bd",
+    "d4l_code": null,
+    "std_name": "분당도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 불정로 110",
+    "operator": "경기도 성남시",
+    "lat": 37.358103,
+    "lng": 127.116568,
+    "homepage": "https://www.snlib.go.kr/bd",
+    "phone": "031-729-4800",
+    "site_family": "snlib",
+    "site_path": "bd",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 월+넷째 주 월+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-bj",
+    "d4l_code": null,
+    "std_name": "복정도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 복정로 118번길 7",
+    "operator": "경기도 성남시",
+    "lat": 37.463756,
+    "lng": 127.127865,
+    "homepage": "https://www.snlib.go.kr/bj",
+    "phone": "031-729-8710",
+    "site_family": "snlib",
+    "site_path": "bj",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 금+넷째 주 금+설 연휴+추석 연휴+신정",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-bt",
+    "d4l_code": null,
+    "std_name": "책테마파크도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 문정로 145(율동), 책테마파크도서관",
+    "operator": "경기도 성남시",
+    "lat": 37.383356,
+    "lng": 127.150002,
+    "homepage": "https://www.snlib.go.kr/bt",
+    "phone": "031-729-1765",
+    "site_family": "snlib",
+    "site_path": "bt",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "09:00-18:00",
+      "holiday": "09:00-18:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "18:00"
+      }
+    },
+    "regular_rule": "월+법정공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-c450dd7c",
+    "d4l_code": null,
+    "std_name": "야탑1동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 장미로86번길 18 (야탑동)",
+    "operator": "주민센터",
+    "lat": 37.412026,
+    "lng": 127.130235,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-7836",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-cdea0cb9",
+    "d4l_code": null,
+    "std_name": "도촌동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 도촌북로 28 (도촌동)",
+    "operator": "주민센터",
+    "lat": 37.416467,
+    "lng": 127.152786,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-6808",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-cjw",
+    "d4l_code": null,
+    "std_name": "중원어린이도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 산성대로 408",
+    "operator": "경기도 성남시",
+    "lat": 37.448098,
+    "lng": 127.158799,
+    "homepage": "https://www.snlib.go.kr/cjw",
+    "phone": "032-729-4352",
+    "site_family": "snlib",
+    "site_path": "cjw",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-20:00",
+      "sat": "09:00-18:00",
+      "holiday": "09:00-18:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "18:00"
+      }
+    },
+    "regular_rule": "월+법정공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-cpg",
+    "d4l_code": null,
+    "std_name": "판교어린이도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 판교역로 75(백현동)",
+    "operator": "경기도 성남시",
+    "lat": 37.387523,
+    "lng": 127.107664,
+    "homepage": "https://www.snlib.go.kr/cpg",
+    "phone": "031-729-8880",
+    "site_family": "snlib",
+    "site_path": "cpg",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 월+넷째 주 월+1월1일+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-ct",
+    "d4l_code": null,
+    "std_name": "중앙도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 판교로 546",
+    "operator": "경기도 성남시",
+    "lat": 37.404058,
+    "lng": 127.134792,
+    "homepage": "https://www.snlib.go.kr/ct",
+    "phone": "032-729-4500",
+    "site_family": "snlib",
+    "site_path": "ct",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-df46fc90",
+    "d4l_code": null,
+    "std_name": "상대원3동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 박석로 78 (상대원동)",
+    "operator": "주민센터",
+    "lat": 37.439674,
+    "lng": 127.165444,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-6883",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-e34cbc23",
+    "d4l_code": null,
+    "std_name": "태평3동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 남문로 54 (태평3동)",
+    "operator": "주민센터",
+    "lat": 37.445341,
+    "lng": 127.133073,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-5936",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-ec90fac5",
+    "d4l_code": null,
+    "std_name": "금광2동",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 광명로 345 (금광동)",
+    "operator": "주민센터",
+    "lat": 37.446264,
+    "lng": 127.164016,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-6859",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "closed",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "00:00",
+        "end": "00:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "토+일+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-f862d39a",
+    "d4l_code": null,
+    "std_name": "정자청소년",
+    "std_type": "작은도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 성남대로407번길 12(정자동)",
+    "operator": "청소년육성재단",
+    "lat": 37.372742,
+    "lng": 127.106323,
+    "homepage": "https://www.snlib.go.kr/small",
+    "phone": "031-729-9553",
+    "site_family": "snlib",
+    "site_path": "small",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "10:00-20:00",
+      "sat": "10:00-18:00",
+      "holiday": "closed",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "10:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "10:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "00:00",
+        "end": "00:00"
+      }
+    },
+    "regular_rule": "일+월+공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-gd",
+    "d4l_code": null,
+    "std_name": "고등도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 대왕판교로 980,고등행정복지센터 3층",
+    "operator": "경기도 성남시",
+    "lat": 37.427701,
+    "lng": 127.1023,
+    "homepage": "https://www.snlib.go.kr/gd",
+    "phone": "031-729-1731",
+    "site_family": "snlib",
+    "site_path": "gd",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-20:00",
+      "sat": "09:00-18:00",
+      "holiday": "09:00-18:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "20:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "18:00"
+      }
+    },
+    "regular_rule": "월+법정공휴일+설 연휴+추석 연휴+신정",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-gm",
+    "d4l_code": null,
+    "std_name": "구미도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 미금일로 105(구미동)",
+    "operator": "경기도 성남시",
+    "lat": 37.34553,
+    "lng": 127.107689,
+    "homepage": "https://www.snlib.go.kr/gm",
+    "phone": "031-729-4700",
+    "site_family": "snlib",
+    "site_path": "gm",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-hor",
+    "d4l_code": null,
+    "std_name": "해오름도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 희망로 403",
+    "operator": "경기도 성남시",
+    "lat": 37.441597,
+    "lng": 127.159448,
+    "homepage": "https://www.snlib.go.kr/hor",
+    "phone": "032-729-8770",
+    "site_family": "snlib",
+    "site_path": "hor",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-jw",
+    "d4l_code": null,
+    "std_name": "중원도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 중원구 원터로 17번길 46(성남동)",
+    "operator": "성남도시개발공사",
+    "lat": 37.430228,
+    "lng": 127.140164,
+    "homepage": "https://www.snlib.go.kr/jw",
+    "phone": "031-752-3913",
+    "site_family": "snlib",
+    "site_path": "jw",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-mjg",
+    "d4l_code": null,
+    "std_name": "무지개도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 구미로 111(구미동)",
+    "operator": "경기도 성남시",
+    "lat": 37.339621,
+    "lng": 127.120829,
+    "homepage": "https://www.snlib.go.kr/mjg",
+    "phone": "031-729-4770",
+    "site_family": "snlib",
+    "site_path": "mjg",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-22:00",
+      "sat": "09:00-22:00",
+      "holiday": "09:00-22:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "22:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "22:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "22:00"
+      }
+    },
+    "regular_rule": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-ng",
+    "d4l_code": null,
+    "std_name": "논골도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 논골로 23번길 2",
+    "operator": "경기도 성남시",
+    "lat": 37.456196,
+    "lng": 127.159974,
+    "homepage": "https://www.snlib.go.kr/ng",
+    "phone": "031-729-4440",
+    "site_family": "snlib",
+    "site_path": "ng",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-18:00",
+      "sat": "09:00-18:00",
+      "holiday": "09:00-18:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "18:00"
+      }
+    },
+    "regular_rule": "월+법정공휴일",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-pg",
+    "d4l_code": null,
+    "std_name": "판교도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+    "operator": "경기도 성남시",
+    "lat": 37.391898,
+    "lng": 127.090871,
+    "homepage": "https://www.snlib.go.kr/pg",
+    "phone": "031-729-4900",
+    "site_family": "snlib",
+    "site_path": "pg",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-sh",
+    "d4l_code": null,
+    "std_name": "서현도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 중앙공원로 77",
+    "operator": "경기도 성남시",
+    "lat": 37.383553,
+    "lng": 127.132432,
+    "homepage": "https://www.snlib.go.kr/sh",
+    "phone": "031-729-8700",
+    "site_family": "snlib",
+    "site_path": "sh",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-sj",
+    "d4l_code": null,
+    "std_name": "수정도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 수정로332번길 32",
+    "operator": "성남도시개발공사",
+    "lat": 37.45219,
+    "lng": 127.152973,
+    "homepage": "https://www.snlib.go.kr/sj",
+    "phone": "031-743-9600",
+    "site_family": "snlib",
+    "site_path": "sj",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 월+넷째 주 월+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-sn",
+    "d4l_code": null,
+    "std_name": "수내도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 불정로272",
+    "operator": "경기도 성남시",
+    "lat": 37.367596,
+    "lng": 127.129022,
+    "homepage": "https://www.snlib.go.kr/sn/index.do",
+    "phone": "031-729-1717",
+    "site_family": "snlib",
+    "site_path": "sn",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-23:00",
+      "sat": "07:00-23:00",
+      "holiday": "07:00-23:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "23:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "23:00"
+      }
+    },
+    "regular_rule": "둘째 주 금+넷째 주 금+신정+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-uj",
+    "d4l_code": null,
+    "std_name": "운중도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 분당구 판교원로81번길 9(운중동)",
+    "operator": "경기도 성남시",
+    "lat": 37.39004,
+    "lng": 127.075108,
+    "homepage": "https://www.snlib.go.kr/uj",
+    "phone": "031-729-4370",
+    "site_family": "snlib",
+    "site_path": "uj",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "07:00-22:00",
+      "sat": "07:00-22:00",
+      "holiday": "07:00-22:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "07:00",
+        "end": "22:00"
+      },
+      "sat": {
+        "start": "07:00",
+        "end": "22:00"
+      },
+      "holiday": {
+        "start": "07:00",
+        "end": "22:00"
+      }
+    },
+    "regular_rule": "첫째 주 월+셋째 주 월+1월1일+설 연휴+추석 연휴",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  },
+  {
+    "id": "sn-wr",
+    "d4l_code": null,
+    "std_name": "위례도서관",
+    "std_type": "공공도서관",
+    "region": "경기도 성남시",
+    "address": "경기도 성남시 수정구 위례순환로 125, 위례행정복지센터 3층 및 4층",
+    "operator": "경기도 성남시",
+    "lat": 37.471381,
+    "lng": 127.142316,
+    "homepage": "https://www.snlib.go.kr/wr",
+    "phone": "031-729-8950",
+    "site_family": "snlib",
+    "site_path": "wr",
+    "loan_limit": 6,
+    "loan_days": 14,
+    "hours": {
+      "weekday": "09:00-22:00",
+      "sat": "09:00-18:00",
+      "holiday": "09:00-18:00",
+      "sun": null
+    },
+    "hours_raw": {
+      "weekday": {
+        "start": "09:00",
+        "end": "22:00"
+      },
+      "sat": {
+        "start": "09:00",
+        "end": "18:00"
+      },
+      "holiday": {
+        "start": "09:00",
+        "end": "18:00"
+      }
+    },
+    "regular_rule": "월+법정공휴일+설 연휴+추석 연휴+신정",
+    "rooms": {},
+    "std_as_of": "2026-08-21"
+  }
+]

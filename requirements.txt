@@ -1,0 +1,8 @@
+# 버전 고정: 재실행 일관성 (holidays 버전이 바뀌면 공휴일 판정이 달라질 수 있음)
+httpx==0.29.0
+pydantic==2.14.4
+holidays==0.109
+PyYAML==6.0.4
+beautifulsoup4==4.15.0
+mcp==2.3.0
+pytest==9.2.0
