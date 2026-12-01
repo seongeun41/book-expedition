@@ -242,6 +242,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     from build_closures import main as build_main  # 같은 폴더의 검증·변환기
+    from build_hours import main as hours_main  # 경기데이터드림 + snlib 자료실 시간 합치기 (D23)
+
+    hours_main(["--month", args.month])
 
     return build_main(["--month", args.month])
 

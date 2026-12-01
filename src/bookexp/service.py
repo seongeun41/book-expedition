@@ -40,6 +40,23 @@ PATHS = {
 
 
 SNLIB_YAML = ROOT / "sources" / "snlib.yaml"
+LIBRARY_HOURS = PROCESSED / "library_hours.json"
+
+
+def apply_hours(libraries: list[Library], path: pathlib.Path) -> list[Library]:
+    """data/processed/library_hours.json(경기데이터드림 + snlib 합본, D23)의 자료실 시간·매주 휴실 요일을 덧입힌다."""
+    conf = json.loads(path.read_text(encoding="utf-8")).get("libraries", {})
+    out = []
+    for lb in libraries:
+        e = conf.get(lb.id)
+        if e:
+            update: dict[str, Any] = {"rooms_closed_weekdays": list(e.get("rooms_closed_weekdays") or [])}
+            lh = e.get("loan_hours") or {}
+            if any(v is not None for v in lh.values()):
+                update["loan_hours"] = Hours(**lh)
+            lb = lb.model_copy(update=update)
+        out.append(lb)
+    return out
 
 
 def apply_snlib(libraries: list[Library], path: pathlib.Path) -> list[Library]:
@@ -101,6 +118,7 @@ def load_runtime(
     router: Router | None = None,
     closures_dir: pathlib.Path | None = None,
     snlib_yaml: pathlib.Path | None = SNLIB_YAML,
+    hours_json: pathlib.Path | None = LIBRARY_HOURS,
 ) -> Runtime:
     mode = (mode or get_setting("D4L_MODE", "live")).lower()
     if mode not in PATHS:
@@ -110,7 +128,9 @@ def load_runtime(
     if not paths.master.exists():
         raise ServiceError("도서관 마스터가 아직 없습니다 (정보나루 도서관 코드 매칭 T03 필요)")
     libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
-    if snlib_yaml is not None and snlib_yaml.exists():
+    if hours_json is not None and hours_json.exists():
+        libraries = apply_hours(libraries, hours_json)
+    elif snlib_yaml is not None and snlib_yaml.exists():
         libraries = apply_snlib(libraries, snlib_yaml)
     cdir = closures_dir or paths.closures_dir
     closure_files = sorted(p for p in cdir.glob("*.json")) if cdir.exists() else []

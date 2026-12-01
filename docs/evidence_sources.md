@@ -44,6 +44,19 @@
 
 ---
 
+## 2-1. 경기데이터드림 — 경기도 공공도서관 현황 OpenAPI (TBGGIBLLBR)
+
+| 항목 | 내용 |
+|---|---|
+| 제공 기관 | 경기도 (AI미래행정과). 공공데이터포털 등록 15058952 (LINK 유형 → 경기데이터드림) |
+| 출처 URL | https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=KTXJ3XFDM1HBT2VTU8X431363607&infSeq=1 , 호출 https://openapi.gg.go.kr/TBGGIBLLBR |
+| 쓰는 데이터 | 도서관별 자료실 운영시간(`RECSROOM_OPEN_TM_INFO`), 자료실 휴관일(`RECSROOM_REST_DE_INFO`), 열람실 운영시간·휴관일(`READROOM_*`) |
+| 용도 | 책을 빌릴 수 있는 시간(자료실)과 열람실 시간을 나눠 판정. 대출 가능 시간 창의 공식 출처 (decisions.md D23) |
+| 이용 조건 | 공공데이터포털 표기: 이용허락범위 제한 없음, 개발단계 자동승인 (2026-12-01 확인). 경기데이터드림 이용약관 본문: 미확인 |
+| 인증 | 경기데이터드림 인증키 (`GG_DATA_API_KEY`, 저장소·기획서·영상에 넣지 않음) |
+| 우리 쪽 준수 방법 | 시군(성남시) 단위로 하루 1회 이하 호출, 하루 캐시. 결과는 `data/processed/library_hours.json`에 snlib 이용시간과 합쳐 저장(다르면 더 좁은 시간) |
+| 확인한 날짜 | 2026-12-01 (성남 19행, 공공도서관 18곳 + 경기성남교육도서관 대상, 사립 1곳 제외) |
+
 ## 3. 성남시도서관 홈페이지 (snlib.go.kr) 공지·달력·이용시간
 
 | 항목 | 내용 |
