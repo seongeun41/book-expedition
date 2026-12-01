@@ -150,3 +150,45 @@ def test_live_runtime_uses_public_data_only():
         assert got["sn-pg"].rooms_closed_weekdays == ["금"] and got["sn-pg"].rooms_rest_known
         assert got["sn-pg"].hours_source == "경기데이터드림" and got["sn-sn"].hours_source == "도서관 정보나루"
         assert got["sn-sn"].rooms_rest_known is False and got["sn-sn"].loan_hours is not None
+
+
+S1_REQ = {"books": ["구름빵", "어린 왕자", "아몬드", "긴긴밤", "불편한 편의점"], "origin": "판교아지트",
+          "date": "2026-12-16", "depart_at": "10:00"}
+
+
+def test_visit_order_by_name_reorders_and_chains_legs(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    base = call("plan_library_trip", S1_REQ).structured_content
+    first = [v["library_name"] for v in base["planset"]["plans"][0]["visits"]]
+    assert len(first) == 2
+    res = call("plan_library_trip", {**S1_REQ, "visit_order": first[::-1]}).structured_content
+    plans = res["planset"]["plans"]
+    assert plans and all([v["library_name"] for v in p["visits"]] == first[::-1] for p in plans)
+    a = plans[0]["visits"]
+    # 다음 도착 = 앞 도착 + 머무는 20분 + 다음 구간 (출발지에서 다시 재지 않는다)
+    hm = lambda s: int(s[:2]) * 60 + int(s[3:])  # noqa: E731
+    assert hm(a[1]["arrive_at"]) == hm(a[0]["arrive_at"]) + 20 + a[1]["leg_min"]
+    assert f"({first[1]}에서 " in res["text"]
+    legs = res["share"][0]["route_legs"]
+    assert legs[0]["from"]["name"] == "판교아지트" and legs[1]["from"]["name"] == first[1]
+
+
+def test_transport_car_and_header(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    res = call("plan_library_trip", {**S1_REQ, "transport": ["car"]}).structured_content
+    assert all(v["mode"] == "car" and v["leg_source"] == "estimate"
+               for p in res["planset"]["plans"] for v in p["visits"])
+    assert res["text"].splitlines()[0].endswith("· 자동차")
+    assert "자동차 시간은 직선거리 기반 추정입니다." in res["text"]
+    bike = call("plan_library_trip", {**S1_REQ, "transport": ["walk", "bike"]}).structured_content
+    assert {v["mode"] for p in bike["planset"]["plans"] for v in p["visits"]} <= {"walk", "bike"}
+
+
+def test_ambiguous_or_unknown_library_name_is_tool_error(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    res = call("plan_library_trip", {**S1_REQ, "visit_order": ["어린이"]})
+    assert res.is_error and "여러 곳" in res.content[0].text and "판교어린이도서관" in res.content[0].text
+    res = call("plan_library_trip", {**S1_REQ, "must_visit": ["없는도서관"]})
+    assert res.is_error and "모르는 도서관" in res.content[0].text
+    ok = call("plan_library_trip", {**S1_REQ, "must_visit": ["중앙"]}).structured_content
+    assert all("sn-ct" in [v["library_id"] for v in p["visits"]] for p in ok["planset"]["plans"])

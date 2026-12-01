@@ -24,7 +24,7 @@ from .d4l import CachedD4LClient, make_client
 from .format import calendar_events, format_planset, summarize_for_memo
 from .holdings import lookup_holdings, region_params
 from .models import KST, BookQuery, DayStatus, Hours, Library, PlanSet, Work, normalize_request
-from .router import Router, StraightLineRouter, haversine_km
+from .router import Router, haversine_km, make_router
 from .solver import MAX_CANDIDATES, Solver
 
 
@@ -148,7 +148,7 @@ def load_runtime(
         client=make_client(mode, cache_dir=cache_dir, clock=clock),
         libraries=libraries,
         resolver=resolver,
-        router=router or StraightLineRouter(),
+        router=router or make_router(mode, clock=clock),
         region=region_params(mode),
         origins=origins,
         clock=clock,
@@ -193,11 +193,44 @@ class TripService:
             origin.update(source="preset", lat=preset["lat"], lng=preset["lng"])
         return origin
 
+    def library_ref(self, ref: str) -> str:
+        """도서관 id 또는 이름('중앙도서관', '중앙', '판교어린이') → id. 여러 곳에 맞으면 오류로 후보를 알려 준다."""
+        ref = str(ref).strip()
+        if ref in self.libs:
+            return ref
+        scoped = [lb for lb in self.rt.libraries if lb.in_scope]
+        for want in (ref, ref + "도서관"):
+            exact = [lb.id for lb in scoped if lb.std_name == want]
+            if exact:
+                return exact[0]
+        hits = [lb for lb in scoped if ref and ref in lb.std_name]
+        if len(hits) == 1:
+            return hits[0].id
+        if hits:
+            names = ", ".join(sorted(lb.std_name for lb in hits))
+            raise ServiceError(f"'{ref}'에 해당하는 도서관이 여러 곳입니다: {names}")
+        raise ServiceError(f"모르는 도서관: '{ref}' (list_libraries로 이름 확인)")
+
     def normalize(self, raw: dict[str, Any]):
         data = dict(raw)
         data["books"] = [{"title": b} if isinstance(b, str) else b for b in data.get("books", [])]
         data["origin"] = self._origin(data.get("origin", ""))
+        data["constraints"] = [{**c, "library_id": self.library_ref(c["library_id"])}
+                               for c in data.get("constraints") or []]
+        if data.get("visit_order"):
+            data["visit_order"] = [self.library_ref(x) for x in data["visit_order"]]
+            data["max_libraries"] = max(int(data.get("max_libraries", 2)), len(data["visit_order"]))
         return normalize_request(data, self.rt.clock())
+
+    def route_legs(self, plan, origin) -> list[dict[str, Any]]:
+        """안의 구간 목록 (빌더의 카카오맵 길찾기 도구에 그대로 넘길 좌표·수단)."""
+        out, prev = [], {"name": origin.label, "lat": origin.lat, "lng": origin.lng}
+        for v in plan.visits:
+            lb = self.libs[v.library_id]
+            here = {"name": lb.std_name, "lat": lb.lat, "lng": lb.lng}
+            out.append({"from": prev, "to": here, "mode": v.mode, "minutes": v.leg_min, "source": v.leg_source})
+            prev = here
+        return out
 
     def _nearby(self, origin: tuple[float, float], radius_km: float, excluded: set[str]) -> list[Library]:
         libs = [lb for lb in self.rt.libraries if lb.in_scope and lb.id not in excluded
@@ -240,7 +273,8 @@ class TripService:
                 works.setdefault(w.work_id, w)
         text = format_planset(ps, works, self.libs)  # 동명이서 선택지는 format_planset이 이미 넣는다
         share = [{"plan_id": p.plan_id, "memo": summarize_for_memo(p, works, self.libs, req.date),
-                  "calendar_events": calendar_events(p, self.libs, req.date)} for p in ps.plans]
+                  "calendar_events": calendar_events(p, self.libs, req.date),
+                  "route_legs": self.route_legs(p, req.origin)} for p in ps.plans]
         return PlanResult(planset=ps, works=works, text=text, share=share)
 
     def library_status(self, library_id: str, day: str | date) -> DayStatus:

@@ -66,6 +66,11 @@ class BookQuery(_Model):
         return self
 
 
+# 이동 수단 (동률이면 앞쪽 우선): 도보 · 자전거 · 대중교통 · 자동차
+MODES = ("walk", "bike", "transit", "car")
+Mode = Literal["walk", "bike", "transit", "car"]
+
+
 class Origin(_Model):
     source: Literal["current", "place", "address", "preset"]
     label: str
@@ -87,11 +92,10 @@ class BookRequest(_Model):
     radius_km: float = Field(3.0, ge=1, le=10)
     max_libraries: int = Field(2, ge=1, le=3)
     max_travel_min: int = Field(40, ge=10, le=120)
-    transport: list[Literal["walk", "transit"]] = Field(
-        default_factory=lambda: ["walk", "transit"], min_length=1
-    )
+    transport: list[Mode] = Field(default_factory=lambda: ["walk", "transit"], min_length=1)
     cards: int = Field(1, ge=1, le=4)
     constraints: list[Constraint] = Field(default_factory=list)
+    visit_order: list[str] = Field(default_factory=list, max_length=3)  # 이 도서관들을 이 순서로 (다른 곳은 사이사이 가능)
 
     _v_depart = field_validator("depart_at")(classmethod(lambda cls, v: _check_hhmm(v)))
     _v_finish = field_validator("finish_by")(classmethod(lambda cls, v: _check_hhmm(v)))
@@ -99,7 +103,7 @@ class BookRequest(_Model):
     @field_validator("transport")
     @classmethod
     def _canonical_transport(cls, v: list[str]) -> list[str]:
-        return sorted(set(v), key=["walk", "transit"].index)
+        return sorted(set(v), key=MODES.index)
 
     @field_validator("constraints")
     @classmethod
@@ -111,6 +115,13 @@ class BookRequest(_Model):
     def _finish_after_depart(self) -> BookRequest:
         if self.finish_by and hhmm_to_min(self.finish_by) <= hhmm_to_min(self.depart_at):
             raise ValueError("finish_by는 depart_at보다 늦어야 합니다")
+        if len(set(self.visit_order)) != len(self.visit_order):
+            raise ValueError("visit_order에 같은 도서관이 두 번 있습니다")
+        if len(self.visit_order) > self.max_libraries:
+            raise ValueError("visit_order의 도서관 수가 max_libraries보다 많습니다")
+        excluded = {c.library_id for c in self.constraints if c.type == "exclude"}
+        if excluded & set(self.visit_order):
+            raise ValueError("visit_order에 제외한 도서관이 있습니다")
         return self
 
 
@@ -265,15 +276,17 @@ class Visit(_Model):
     library_id: str
     library_name: str
     arrive_at: str
-    mode: Literal["walk", "transit"]
-    leg_min: int
+    mode: Mode
+    leg_min: int  # 직전 지점(출발지 또는 앞 도서관)에서 이 도서관까지
     books: list[VisitBook] = Field(default_factory=list)
+    leg_source: Literal["estimate", "kakao"] = "estimate"  # kakao = 카카오모빌리티 자동차 길찾기
 
 
 def plan_signature(visits: list[Visit]) -> str:
     """방문 목록의 고정 서명 (D10: sha1(정렬 키를 고정한 visits JSON)[:12])."""
-    payload = json.dumps(
-        [v.model_dump(mode="json") for v in visits], ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    payload = json.dumps(  # leg_source는 기본값(estimate)이면 빼서 이전 서명과 같게 둔다
+        [v.model_dump(mode="json", exclude={"leg_source"} if v.leg_source == "estimate" else None) for v in visits],
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
     )
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
 

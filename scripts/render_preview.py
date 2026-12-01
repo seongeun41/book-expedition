@@ -136,7 +136,7 @@ def render_answer(text: str) -> str:
             parts.append('<ul class="items">' + "".join(f"<li>{_split_name(x)}</li>" for x in block) + "</ul>")
         elif all(x.startswith("- ") for x in block):
             parts.append('<ul class="items">' + "".join(f"<li>{_split_name(x[2:])}</li>" for x in block) + "</ul>")
-        elif first.startswith("※") or first.startswith("대출 가능 여부"):
+        elif first.startswith(("※", "대출 가능 여부", "도서관마다", "자동차 시간", "도보", "자전거", "대중교통")):
             if not parts[-1].startswith('<div class="foot">'):
                 parts.append("<hr>")  # 각주 묶음 위에 가는 선 하나
             parts.append(f'<div class="foot">{html.escape(" ".join(block))}</div>')
@@ -163,7 +163,12 @@ def user_message(req: dict) -> str:
 WIDTH = 470  # 캡처 폭 (휴대폰 390 + 테두리·여백)
 
 
-def page(sc: dict, text: str) -> str:
+DEFAULT_CHIPS = ("A안으로 할게요", "중앙도서관 먼저", "자동차로 갈게요")
+FOLLOWUP_CHIPS = ("A안으로 할게요", "원래 순서로", "대중교통으로")
+
+
+def page(sc: dict, text: str, say: str | None = None, chips: tuple[str, ...] = DEFAULT_CHIPS) -> str:
+    chip_html = "".join(f'<span class="chip">{html.escape(c)}</span>' for c in chips)
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width={WIDTH}">
 <title>책 원정대 — {html.escape(sc['title'])}</title><style>{CSS}</style></head>
@@ -172,13 +177,12 @@ def page(sc: dict, text: str) -> str:
   <div class="bar">책 원정대<small>성남 공공도서관 19곳</small></div>
   <main>
     <div class="stamp">오늘</div>
-    <div class="me">{html.escape(user_message(sc['request']))}</div>
+    <div class="me">{html.escape(say or user_message(sc['request']))}</div>
     <div class="who"><i class="dot"></i>책 원정대</div>
     <div class="card">
 {render_answer(text)}
     </div>
-    <div class="chips"><span class="chip">A안으로 할게요</span><span class="chip">반경 넓혀 줘</span>
-      <span class="chip">일정 등록</span></div>
+    <div class="chips">{chip_html}</div>
   </main>
 </div>
 <div class="caption">본문은 실제 실행 결과 그대로 · 스타일은 미리보기용<br>빠른 답장 버튼과 일정 등록은 빌더 연결 후 확정</div>
@@ -217,6 +221,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("ids", nargs="*", default=["s2"])
     ap.add_argument("--mode", default="live")
     ap.add_argument("--out", type=pathlib.Path, default=ROOT / "docs" / "screens")
+    ap.add_argument("--order", help="visit_order (쉼표로 도서관 이름·id)")
+    ap.add_argument("--transport", help="transport (쉼표로 walk,bike,transit,car)")
+    ap.add_argument("--say", help="사용자 말풍선 문장 (기본: 요청에서 만든 문장)")
+    ap.add_argument("--suffix", default="", help="파일 이름 뒤에 붙일 말 (예: order_car)")
     args = ap.parse_args(argv)
     sdir = ROOT / "tests" / "scenarios" / ("live" if args.mode == "live" else "")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -224,10 +232,15 @@ def main(argv: list[str] | None = None) -> int:
         sc = json.loads((sdir / f"{sid}.json").read_text(encoding="utf-8"))
         now = datetime.fromisoformat(sc["now"])
         rt = load_runtime(args.mode, clock=None if args.mode == "live" else (lambda: now))
-        text = TripService(rt).plan(sc["request"]).text
-        stem = f"{sid}_chat" + ("" if args.mode == "live" else "_fixture")
+        req = dict(sc["request"])
+        if args.order:
+            req["visit_order"] = [x.strip() for x in args.order.split(",")]
+        if args.transport:
+            req["transport"] = [x.strip() for x in args.transport.split(",")]
+        text = TripService(rt).plan(req).text
+        stem = f"{sid}_chat" + ("" if args.mode == "live" else "_fixture") + (f"_{args.suffix}" if args.suffix else "")
         html_path, png_path = args.out / f"{stem}.html", args.out / f"{stem}.png"
-        html_path.write_text(page(sc, text), encoding="utf-8", newline="\n")
+        html_path.write_text(page(sc, text, args.say, FOLLOWUP_CHIPS if (args.order or args.transport) else DEFAULT_CHIPS), encoding="utf-8", newline="\n")
         ok = screenshot(html_path, png_path)
         print(f"→ {html_path.relative_to(ROOT)}" + (f", {png_path.relative_to(ROOT)}" if ok else ""))
     return 0

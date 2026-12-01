@@ -14,7 +14,8 @@ from bookexp.models import Disambiguation, Library, MissingBook, Plan, PlanSet, 
 
 WEEKDAYS = "월화수목금토일"
 PLAN_TITLES = {"A": "가장 많이 빌리기", "B": "한 곳만 들르기", "C": "가장 가까운 곳"}
-MODE_TEXT = {"walk": "도보", "transit": "대중교통"}
+MODE_TEXT = {"walk": "도보", "bike": "자전거", "transit": "대중교통", "car": "자동차"}
+STAY_MIN = 20  # solver.STAY_MIN과 같다 (도서관마다 머무는 시간)
 MEMO_LIMIT = 200
 
 
@@ -122,8 +123,11 @@ def _plan_block(
     total = sum(len(v.books) for v in plan.visits)
     title = PLAN_TITLES.get(plan.plan_id, plan.label)
     out = [f"{plan.plan_id}안 · {title} — {total}권 · 이동 {plan.travel_min}분", ""]
+    prev = ps.request.origin.label
     for i, v in enumerate(plan.visits, 1):
-        out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({MODE_TEXT[v.mode]} {v.leg_min}분)")
+        # 구간은 이어진다: 첫 곳은 출발지에서, 다음 곳은 앞 도서관에서
+        out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({prev}에서 {MODE_TEXT[v.mode]} {v.leg_min}분)")
+        prev = v.library_name
         out.append("   - " + " · ".join(_work_title(works, b.work_id) for b in v.books))
     tail = _return_line(plan, libraries, visit_date)
     everywhere = {m.work_id for m in ps.missing}
@@ -136,13 +140,29 @@ def _plan_block(
     return out + [""]
 
 
+def _travel_notes(plans: list[Plan]) -> list[str]:
+    """이동 시간 각주: 머무는 시간(여러 곳 들르는 안이 있을 때), 시간 출처."""
+    visits = [v for p in plans for v in p.visits]
+    notes = []
+    if any(len(p.visits) > 1 for p in plans):
+        notes.append(f"도서관마다 {STAY_MIN}분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다.")
+    kakao = any(v.leg_source == "kakao" for v in visits)
+    estimated = sorted({v.mode for v in visits if v.leg_source == "estimate"}, key=list(MODE_TEXT).index)
+    if kakao:
+        notes.append("자동차 시간은 카카오모빌리티 길찾기(출발 시각 기준 예상 교통) 결과입니다.")
+    if estimated:
+        names = "·".join(MODE_TEXT[m] for m in estimated)
+        notes.append(f"{names} 시간은 직선거리 기반 추정입니다.")
+    return [" ".join(notes), ""] if notes else []
+
+
 def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Library]) -> str:
     """PlanSet을 채팅 응답 본문(한국어)으로 바꾼다. 마크다운을 그리지 않는 화면에서도 그대로 읽힌다."""
     req = ps.request
-    out: list[str] = [
-        f"{_date_long(req.date)} {req.depart_at} · {req.origin.label} 출발 · 반경 {_km(req.radius_km)}km",
-        "",
-    ]
+    head = f"{_date_long(req.date)} {req.depart_at} · {req.origin.label} 출발 · 반경 {_km(req.radius_km)}km"
+    if req.transport != ["walk", "transit"]:  # 기본(도보+대중교통)이 아니면 고른 수단을 보여 준다
+        head += " · " + "·".join(MODE_TEXT[m] for m in req.transport)
+    out: list[str] = [head, ""]
 
     if ps.disambiguation:
         out += [format_disambiguation(ps.disambiguation), ""]
@@ -172,6 +192,7 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
         tail = f" ({names})" if names else ""
         out += [f"반경을 {_km(rs.radius_km)}km로 넓히면 {rs.extra_books}권을 더 빌릴 수 있습니다{tail}.", ""]
 
+    out += _travel_notes(plans)
     if ps.data_as_of is not None:
         d = ps.data_as_of
         out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다.", ""]

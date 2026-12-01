@@ -116,8 +116,12 @@ def test_planset_contains_key_phrases_and_fixed_order():
     assert "A안 · 가장 많이 빌리기 — 3권 · 이동 30분" in text  # 안마다 첫 줄에 핵심 숫자
     assert "B안 · 한 곳만 들르기 — 1권 · 이동 12분" in text
     assert text.index("A안") < text.index("B안")
-    assert "1. 판교도서관 · 10:20 도착 (도보 12분)\n   - 구름빵 · 어린 왕자" in text
-    assert "2. 정자도서관 · 11:05 도착 (대중교통 18분)" in text
+    # 구간은 이어진다: 첫 곳은 출발지에서, 다음 곳은 앞 도서관에서
+    assert "1. 판교도서관 · 10:20 도착 (판교아지트에서 도보 12분)\n   - 구름빵 · 어린 왕자" in text
+    assert "2. 정자도서관 · 11:05 도착 (판교도서관에서 대중교통 18분)" in text
+    assert "도서관마다 20분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다." in text
+    assert "도보·대중교통 시간은 직선거리 기반 추정입니다." in text
+    assert "카카오모빌리티" not in text
     assert "반납 예정 12월 30일" in text  # 12/16 + 14일, 두 곳 같으면 한 번
     assert "이 안에서 빠지는 책" not in text  # B안이 빠뜨리는 책은 모든 안 공통(아래 한 번)뿐
     assert text.count("미움받을 용기 — 휴관·휴실 도서관에만 있음 (판교도서관)") == 1  # 모든 안 공통은 한 번만
@@ -268,3 +272,16 @@ def test_calendar_events_visit_and_return():
     assert events[1]["time"] == ""
     # 서현도서관은 loan_days가 없어 반납 일정을 만들지 않는다
     assert len(events) == 3
+
+
+def test_car_leg_from_kakao_is_labelled_and_stay_matches_solver():
+    from bookexp import format as fmt
+    from bookexp import solver
+
+    assert fmt.STAY_MIN == solver.STAY_MIN
+    car = _visit("sn-pg", "판교도서관", "10:20", ["w-1"], mode="car", leg=9).model_copy(update={"leg_source": "kakao"})
+    ps = PlanSet(request=_request(), plans=[_plan("A", [car])])
+    text = format_planset(ps, WORKS, LIBS)
+    assert "(판교아지트에서 자동차 9분)" in text
+    assert "자동차 시간은 카카오모빌리티 길찾기(출발 시각 기준 예상 교통) 결과입니다." in text
+    assert "직선거리 기반 추정" not in text and "머문 뒤" not in text  # 한 곳만이면 머무는 시간 각주 없음

@@ -212,3 +212,20 @@ def test_http_logs_never_contain_key(caplog):
     c = LiveD4LClient(secret, transport=httpx.MockTransport(lambda r: httpx.Response(200, json={"response": {"docs": []}})))
     c.get("srchBooks", {"title": "x"})
     assert secret not in caplog.text
+
+
+def test_visit_order_validation():
+    from datetime import datetime as _dt
+
+    from bookexp.models import KST as _KST, normalize_request
+
+    now = _dt(2026, 12, 16, 8, 0, tzinfo=_KST)
+    base = {"books": [{"title": "구름빵"}], "origin": {"source": "preset", "label": "x", "lat": 37.4, "lng": 127.1},
+            "date": "2026-12-16", "depart_at": "10:00"}
+    req = normalize_request({**base, "visit_order": ["sn-ct", "sn-pg"], "transport": ["car", "bike"]}, now)
+    assert req.visit_order == ["sn-ct", "sn-pg"] and req.transport == ["bike", "car"]
+    for bad in ({"visit_order": ["sn-ct", "sn-ct"]}, {"visit_order": ["a", "b", "c"]},
+                {"visit_order": ["sn-ct"], "constraints": [{"type": "exclude", "library_id": "sn-ct"}]},
+                {"transport": ["plane"]}):
+        with pytest.raises(ValueError):
+            normalize_request({**base, **bad}, now)

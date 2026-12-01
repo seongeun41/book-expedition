@@ -84,7 +84,7 @@ def test_unknown_mode_raises():
     with pytest.raises(ValueError):
         StraightLineRouter().leg(ORIGIN, ONE_DEG_NORTH, ["bus"])
     with pytest.raises(ValueError):
-        StraightLineRouter().leg(ORIGIN, ONE_DEG_NORTH, ["walk", "car"])
+        StraightLineRouter().leg(ORIGIN, ONE_DEG_NORTH, ["walk", "plane"])
 
 
 def test_empty_modes_raises():

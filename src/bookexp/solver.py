@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime, time
 from itertools import combinations, permutations
 from typing import Callable, Iterable, Protocol, Sequence
 
 from .closures.resolver import ClosureResolver
 from .models import (
+    KST,
     Availability,
     BookRequest,
     DayStatus,
@@ -144,6 +145,23 @@ class Exclude:
         return True, ""
 
 
+class VisitOrder:
+    """`visit_order`의 도서관을 모두 들르고, 그 순서대로 (사이에 다른 도서관은 들러도 된다)."""
+
+    name = "visit_order"
+
+    def check(self, cand, ctx):
+        want = ctx.request.visit_order
+        if not want:
+            return True, ""
+        ids = list(cand.ids)
+        if any(lid not in ids for lid in want):
+            return False, "정한 순서의 도서관 누락"
+        pos = [ids.index(lid) for lid in want]
+        ok = pos == sorted(pos)
+        return ok, "" if ok else "정한 방문 순서와 다름"
+
+
 class ConstraintRegistry:
     """제약 플러그인 레지스트리. 이름순이 아니라 등록 순서대로 검사한다."""
 
@@ -171,7 +189,8 @@ class ConstraintRegistry:
 
 
 def default_registry() -> ConstraintRegistry:
-    return ConstraintRegistry([LoanLimit(), LoanWindow(), MaxTravel(), FinishBy(), MustVisit(), Exclude()])
+    return ConstraintRegistry([LoanLimit(), LoanWindow(), MaxTravel(), FinishBy(), MustVisit(), Exclude(),
+                               VisitOrder()])
 
 
 # ── 배정 (작품 → 도서관) ────────────────────────────────────────────
@@ -275,11 +294,13 @@ class Solver:
         useful = [lb for lb in open_libs if any(self._borrowable_isbn(w, lb.id, avail) for w in works)]
         ctx = SolveContext(request=request, capacity=self._capacity(request))
         leg_cache: dict[tuple, Leg] = {}
+        # 구간 시간은 요청의 출발 시각 하나로 잰다 (순서마다 시각을 바꾸면 길찾기 호출이 순열 수만큼 늘어난다)
+        depart_dt = datetime.combine(request.date, time.fromisoformat(request.depart_at), tzinfo=KST)
 
         def leg(a: tuple[float, float], b: Library) -> Leg:
             key = (a, b.id)
             if key not in leg_cache:
-                leg_cache[key] = self.router.leg(a, (b.lat, b.lng), request.transport)
+                leg_cache[key] = self.router.leg(a, (b.lat, b.lng), request.transport, depart_dt)
             return leg_cache[key]
 
         best_by_set: dict[frozenset, Candidate] = {}
@@ -335,7 +356,7 @@ class Solver:
                 by_lib[lid].append(VisitBook(work_id=w.work_id, isbn=isbn))
         visits = [
             Visit(library_id=lb.id, library_name=lb.std_name, arrive_at=min_to_hhmm(t), mode=lg.mode,
-                  leg_min=lg.minutes, books=by_lib[lb.id])
+                  leg_min=lg.minutes, books=by_lib[lb.id], leg_source=lg.source)
             for lb, lg, t in zip(cand.order, cand.legs, cand.arrivals)
         ]
         reasons = [f"{lb.std_name}에서 {len(by_lib[lb.id])}권" for lb in cand.order]

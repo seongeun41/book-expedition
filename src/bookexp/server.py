@@ -27,7 +27,10 @@ INSTRUCTIONS = (
     "먼저 plan_library_trip을 부르고, 결과의 text를 사용자에게 보여 준다. "
     "disambiguation이 있으면 사용자에게 고르게 한 뒤 books에 저자나 isbn을 넣어 다시 부른다. "
     "radius_suggestion이 있으면 반경을 넓힐지 물어보고 expand_radius를 부른다. "
-    "날짜·출발 시각은 사용자의 말을 YYYY-MM-DD, HH:MM으로 바꿔 넣는다."
+    "날짜·출발 시각은 사용자의 말을 YYYY-MM-DD, HH:MM으로 바꿔 넣는다. "
+    "이동 수단을 말하면 transport에 넣는다 (walk 도보, bike 자전거, transit 대중교통, car 자동차). "
+    "방문 순서를 바꾸고 싶다고 하면 visit_order에 도서관 이름을 가는 순서대로 넣어 다시 부른다. "
+    "안을 고른 뒤 길 안내가 필요하면 share의 route_legs 구간마다 카카오맵 길찾기를 부른다."
 )
 
 mcp = MCPServer(name="book-expedition", title="책 원정대", instructions=INSTRUCTIONS)
@@ -57,7 +60,7 @@ def _run(fn, *args, **kwargs):
 def _request(
     books: list[Any], origin: Any, date: str, depart_at: str | None, finish_by: str | None, radius_km: float,
     max_libraries: int, max_travel_min: int, transport: list[str] | None, cards: int,
-    must_visit: list[str] | None, exclude: list[str] | None,
+    must_visit: list[str] | None, exclude: list[str] | None, visit_order: list[str] | None = None,
 ) -> dict[str, Any]:
     raw: dict[str, Any] = {
         "books": books, "origin": origin, "date": date, "radius_km": radius_km,
@@ -71,6 +74,8 @@ def _request(
         raw["finish_by"] = finish_by
     if transport:
         raw["transport"] = transport
+    if visit_order:
+        raw["visit_order"] = visit_order
     return raw
 
 
@@ -99,16 +104,21 @@ def plan_library_trip(
     cards: int = 1,
     must_visit: list[str] | None = None,
     exclude: list[str] | None = None,
+    visit_order: list[str] | None = None,
 ) -> dict[str, Any]:
     """읽고 싶은 책(최대 8권)과 출발지·날짜로 도서관 방문 계획 A/B/C를 만든다.
 
     books: 제목 문자열 또는 {title, author?, isbn?}. origin: 프리셋 이름(예: "판교아지트") 또는
     {label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
+    transport: 쓸 수 있는 이동 수단 목록 walk·bike·transit·car (기본 walk+transit, 구간마다 가장 빠른 것).
+    visit_order: 이 도서관들을 이 순서로 들른다 (id 또는 이름, 예: ["중앙도서관", "판교어린이도서관"]).
+    must_visit·exclude도 id 또는 이름.
     반환: text(사용자에게 보여 줄 한국어 요약), planset(구조화 결과), works(작품 정보),
-    share(안마다 memo = 카카오톡 나에게 보내기용 200자 요약, calendar_events = 톡캘린더 방문·반납 일정).
+    share(안마다 memo = 카카오톡 나에게 보내기용 200자 요약, calendar_events = 톡캘린더 방문·반납 일정,
+    route_legs = 구간별 출발·도착 좌표와 수단 — 카카오맵 길찾기용).
     """
     raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
-                   transport, cards, must_visit, exclude)
+                   transport, cards, must_visit, exclude, visit_order)
     return _run(get_service().plan, raw).to_dict()
 
 
@@ -126,10 +136,11 @@ def expand_radius(
     cards: int = 1,
     must_visit: list[str] | None = None,
     exclude: list[str] | None = None,
+    visit_order: list[str] | None = None,
 ) -> dict[str, Any]:
     """plan_library_trip과 같은 요청을 반경(1~10 km)만 바꿔 다시 계획한다."""
     raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
-                   transport, cards, must_visit, exclude)
+                   transport, cards, must_visit, exclude, visit_order)
     return _run(get_service().plan, raw).to_dict()
 
 

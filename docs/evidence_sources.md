@@ -96,6 +96,21 @@
 
 ---
 
+## 4-1. 카카오모빌리티 길찾기 API (자동차 이동 시간, D27)
+
+| 항목 | 내용 |
+|---|---|
+| 제공 기관 | 카카오모빌리티 |
+| 출처 URL | https://developers.kakaomobility.com/guide/navi-api/directions.html , https://developers.kakaomobility.com/guide/navi-api/future.html , 가격 https://developers.kakaomobility.com/price/ (2026-12-02 열람) |
+| 엔드포인트 | 자동차 길찾기 `GET https://apis-navi.kakaomobility.com/v1/directions`, 미래 운행 정보 길찾기 `GET …/v1/future/directions` (`departure_time` = YYYYMMDDHHMM, 현재 이후). 좌표는 "경도,위도". 응답 `routes[].summary.duration`(초)·`distance`(m), `result_code` 0 = 성공 |
+| 인증 | `Authorization: KakaoAK {REST API 키}` (카카오디벨로퍼스 앱 키, `KAKAO_REST_API_KEY`, 저장소·기획서·영상에 넣지 않음). 키별 호출 허용 IP 설정 가능 |
+| 쓰는 데이터 | 자동차 구간 소요 시간·거리만 |
+| 호출 한도 | 일일 무료 제공량: 자동차 길찾기 10,000건, 미래 운행 정보 5,000건 ("추후 변경될 수 있음"). 초과 시 건당 8원 (가격 페이지). 우리 쪽 상한 하루 4,000건 → 넘으면 추정 |
+| 다른 수단 | 문서상 공개 API는 자동차 길찾기·다중 경유지/출발지/목적지·미래 운행 정보뿐. 도보·자전거·대중교통은 공개 문서에 없음 (자전거·도보는 "제휴 API" 안내만, 미확인). 그래서 이 수단들은 추정 + 빌더의 카카오맵 길찾기 도구로 경로 확인 |
+| 예측·실시간 교통 반영 | 응답에 현재 교통 속도·상태 필드가 있음. 미래 운행 정보의 예측 교통 반영 문구는 문서에서 확인하지 못함 (미확인) |
+| 이용 약관 | 미확인 (가격·가이드 페이지만 열람) |
+| 우리 쪽 준수 방법 | 하루 캐시(`data/processed/cache/kakao/{날짜}/`), 같은 날 같은 구간 0건, 실패는 캐시하지 않음, 키는 로그에서 가림 |
+
 ## 5. 톡캘린더 · 카카오톡 나에게 보내기 (PlayMCP 도구)
 
 | 항목 | 내용 |

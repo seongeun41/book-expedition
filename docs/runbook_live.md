@@ -32,6 +32,12 @@
 ```
 → `data/origins.json` (판교아지트·판교역·정자역·서현역·수내역·야탑역). 실제 모드는 이 파일의 좌표를 쓴다.
 
+같은 키로 자동차 구간이 카카오모빌리티 길찾기로 바뀐다 (D27, 코드 변경 없음). 확인:
+```powershell
+.venv\Scripts\python scripts\render_preview.py s2 --transport car --say "자동차로 갈게요." --suffix car
+```
+결과 각주가 "자동차 시간은 카카오모빌리티 길찾기(…) 결과입니다."이면 연결된 것이다. 호출 수는 `data/processed/cache/kakao/{날짜}/_calls.json` (하루 4,000건 넘으면 추정으로 돌아감). 카카오디벨로퍼스 앱에서 카카오모빌리티(길찾기) 사용 설정이 필요할 수 있다 — 401·403이면 콘솔 설정부터 본다.
+
 ## C. 하루 1회 (자료실 시간·휴관일 갱신, 공공데이터만 — D23·D26)
 
 ```powershell
