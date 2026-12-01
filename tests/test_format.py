@@ -5,6 +5,7 @@ from bookexp.format import (
     calendar_events,
     format_disambiguation,
     format_planset,
+    reason_display,
     summarize_for_memo,
 )
 from bookexp.models import (
@@ -111,21 +112,34 @@ def _planset() -> PlanSet:
 
 def test_planset_contains_key_phrases_and_fixed_order():
     text = format_planset(_planset(), WORKS, LIBS)
-    assert "가장 많이 빌리기" in text
-    assert "한 곳만 들르기" in text
+    assert text.startswith("12월 16일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n")
+    assert "A안 · 가장 많이 빌리기 — 3권 · 이동 30분" in text  # 안마다 첫 줄에 핵심 숫자
+    assert "B안 · 한 곳만 들르기 — 1권 · 이동 12분" in text
     assert text.index("A안") < text.index("B안")
-    assert "10:20 도착 (도보 12분)" in text
-    assert "정자도서관" in text and "대중교통" in text
-    assert "빌릴 책: 구름빵" in text
-    assert "소장 도서관이 그날 휴관·자료실 휴실" in text
-    assert "판교도서관 금요일 자료실 휴실" in text
-    assert "https://example.invalid/notice/1" in text
-    assert "휴관·휴실로 뺀 도서관" in text
-    assert "서현도서관" in text
-    assert "반경을 5 km로 넓히면 2권" in text
+    assert "1. 판교도서관 · 10:20 도착 (도보 12분)\n   - 구름빵 · 어린 왕자" in text
+    assert "2. 정자도서관 · 11:05 도착 (대중교통 18분)" in text
+    assert "반납 예정 12월 30일" in text  # 12/16 + 14일, 두 곳 같으면 한 번
+    assert "이 안에서 빠지는 책" not in text  # B안이 빠뜨리는 책은 모든 안 공통(아래 한 번)뿐
+    assert text.count("미움받을 용기 — 휴관·휴실 도서관에만 있음 (판교도서관)") == 1  # 모든 안 공통은 한 번만
+    assert "이날 뺀 도서관" in text
+    assert "- 서현도서관 — 정기 휴관 (첫째·셋째 금) (근거: https://example.invalid/notice/1)" in text
+    assert "반경을 5km로 넓히면 2권을 더 빌릴 수 있습니다 (정자도서관)." in text
     assert "대출 가능 여부는 12월 15일 기준(전날)입니다." in text
-    assert "자료실 운영시간 미확인" in text
-    assert "반납 예정: 12월 30일" in text  # 12/16 + 14일
+    assert "※ 자료실 운영시간 미확인" in text
+    for noisy in ("###", "**", "근거\n", "빌릴 책:"):  # 마크다운 기호·중복 섹션 없음
+        assert noisy not in text
+
+
+def test_reason_display_what_when_source():
+    assert reason_display("정기 휴관: 셋째 주 금요일 휴관") == "정기 휴관 · 셋째 주 금요일 · 표준데이터"
+    assert reason_display("정기 휴관: 법정공휴일 휴관(성탄절)") == "정기 휴관 · 법정공휴일(성탄절) · 표준데이터"
+    assert (reason_display("매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)")
+            == "자료실 휴실 · 매주 금요일 · 경기데이터드림")
+    assert reason_display("자료실 공휴일 휴실(경기데이터드림 자료실 휴관일)") == "자료실 휴실 · 공휴일 · 경기데이터드림"
+    assert reason_display("매주 월요일 자료실 휴실(자료실 휴관일 안내)") == "자료실 휴실 · 매주 월요일"
+    assert reason_display("자료실 휴실(공지)") == "자료실 휴실(공지)"  # 모르는 형식은 그대로
+    assert reason_display("정기 휴관: 셋째 주 금요일 휴관; 자료실 휴실(공지)") == (
+        "정기 휴관 · 셋째 주 금요일 · 표준데이터 / 자료실 휴실(공지)")
 
 
 def test_planset_same_input_same_output():
@@ -142,7 +156,7 @@ def test_no_plan_message_and_missing_list():
     )
     text = format_planset(ps, WORKS, LIBS)
     assert "조건에 맞는 방문 안을 찾지 못했습니다" in text
-    assert "범위 안 도서관에 소장 없음" in text
+    assert "- 미움받을 용기 — 반경 안 도서관에 없음" in text
     assert "데이터 기준일 미확인" in text
 
 
@@ -150,7 +164,7 @@ def test_missing_without_reason_fallback_and_no_data_date():
     ps = PlanSet(request=_request(), plans=[_plan("A", [_visit("sn-pg", "판교도서관", "10:20", ["w-1"])],
                                                   missing=["w-4"])])
     text = format_planset(ps, WORKS, LIBS)
-    assert "이 안에서 들르는 도서관에서는 빌릴 수 없음" in text
+    assert "반납 예정 12월 30일 · 이 안에서 빠지는 책: 미움받을 용기" in text  # 한 줄 (마크다운에서도 안 합쳐짐)
     assert "데이터 기준일 미확인" in text
 
 
@@ -158,8 +172,12 @@ def test_disambiguation_format():
     text = format_disambiguation([
         Disambiguation(query="어린 왕자", options=[WORKS["w-2"], WORKS["w-3"]]),
     ])
-    assert "1. 어린 왕자" in text and "2. 데미안" in text
-    assert "출판사 미상" in text
+    assert "1. 어린 왕자 — 생텍쥐페리 · 출판사B · 2015" in text
+    assert "2. 데미안 — 헤르만 헤세\n" in text + "\n"  # 모르는 칸은 '미상'으로 채우지 않고 뺀다
+    assert "미상" not in text
+    assert text.startswith("'어린 왕자'는 같은 제목의 책이 여러 권입니다.")
+    assert format_disambiguation([Disambiguation(query="안녕", options=[WORKS["w-1"]])]).startswith("'안녕'은 ")
+    assert format_disambiguation([Disambiguation(query="Momo", options=[WORKS["w-1"]])]).startswith("'Momo'은(는) ")
     assert format_disambiguation([]) == "동명 책이 없습니다."
 
 

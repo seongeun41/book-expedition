@@ -89,7 +89,7 @@
   2. 자료실(대출) 운영시간과 자료실 휴관일 — 경기데이터드림 경기도 공공도서관 현황 API. 자료실과 열람실의 시간·휴관일을 따로 준다. "매주 금요일 및 법정공휴일" 같은 문장을 규칙으로 해석한다. 18곳.
   3. 경기 API에 없는 수내도서관은 도서관 정보나루의 운영시간 안내에서 자료실 시간만 채운다. 매주 자료실 휴실 요일은 공공데이터에 없어서, 이 도서관을 들르는 안에는 "자료실 정기 휴실 요일이 공공데이터에 없음, 방문 전 도서관에 확인"을 붙인다.
 - 공사·기관 사정 같은 임시 휴관은 공공데이터에 없어 반영하지 않는다. 모든 결과에 그렇게 표시한다 (8장 한계).
-- 닫힌 도서관은 계획에서 빼고, **왜 뺐는지**를 결과에 남긴다: 도서관 이름, 사유와 출처(예: "매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)", "정기 휴관: 셋째 주 금요일 휴관"), 그 도서관에 있던 책.
+- 닫힌 도서관은 계획에서 빼고, **왜 뺐는지**를 결과에 남긴다: 도서관 이름, 사유·날짜·출처를 한 줄로(예: "판교도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림", "서현도서관 — 정기 휴관 · 셋째 주 금요일 · 표준데이터"), 그 도서관에 있던 책.
 - `get_library_status`로 특정 도서관·날짜의 대출 가능 여부와 시간대, 근거를 따로 물을 수 있다.
 
 ### F4. 방문 계획 2~3안 (솔버)
@@ -203,7 +203,7 @@
 | 고정 데이터 | 시나리오 5개 × 5회, 결과 JSON 전체 비교 | 5/5 통과, 불일치 0건 | `docs/consistency_report.md` |
 | 실제 데이터 (정보나루 실제 조회 + 공공데이터 휴관 판정) | 시나리오 5개 × 3회, 결과 JSON 전체 비교 | 5/5 통과, 불일치 0건 (2026-12-02) | `docs/consistency_report_live.md` |
 | 솔버 단독 | 같은 입력 10회 | 동일 | `tests/test_solver.py::test_same_input_same_output_10_times` |
-| 자동 테스트 전체 | pytest | 314개 통과 (2026-12-02) | `tests/` |
+| 자동 테스트 전체 | pytest | 315개 통과 (2026-12-02) | `tests/` |
 
 - `[12/4 빌더 확인 후: 빌더 에이전트를 거친 재실행 결과(운영 엔드포인트 기준)]`
 
@@ -296,6 +296,7 @@
 | F6 | 방문일·반납일 일정 데이터 생성 | ✅ | `format.py` | `test_format.py::test_calendar_events_visit_and_return` |
 | F6 | 톡캘린더 등록 / 나에게 보내기 전송 | ⏳ | `[12/4 빌더 확인 후]` | - |
 | F7 | 확인일·기준일·근거 문구 | ✅ | `service.py`, `format.py` | `test_format.py::test_planset_contains_key_phrases_and_fixed_order`, 실제 s2 |
+| F7 | 결과 화면 문구 (안마다 핵심 숫자 한 줄, 사유는 "무엇 · 언제 · 출처", 마크다운 기호 없음) | ✅ | `format.py`, 미리보기 `docs/screens/s2_chat.png` | `test_format.py::test_reason_display_what_when_source`, `::test_planset_contains_key_phrases_and_fixed_order` |
 | 일관성 | 재실행 결과 동일 | ✅ | `docs/consistency_report.md`, `docs/consistency_report_live.md` | `scripts/run_scenario.py --repeat`, `test_solver.py::test_same_input_same_output_10_times` |
 | 운영 | 키 가림 | ✅ | `src/bookexp/__init__.py`, `d4l.py`, `gg.py` | `test_models_d4l.py::test_http_logs_never_contain_key`, `::test_live_client_masks_key_and_raises_on_error`, `test_gg.py::test_fetch_errors_hide_key` |
 | 운영 | 호출 한도 안전장치 | ✅ | `d4l.py` | `test_models_d4l.py::test_cache_hard_limit` |
@@ -322,7 +323,7 @@
 2. 시나리오 1회 호출 수 — 7장
 3. 정보나루 한도 수치 재확인 — 7장
 4. 자료실 시간 확인일 (`library_hours.json` checked_at) — F7, 6장
-5. 자동 테스트 개수 (현재 314) — 6장
+5. 자동 테스트 개수 (현재 315) — 6장
 
 ## 부록 B. 숫자 출처
 
@@ -337,4 +338,4 @@
 | 정보나루 호출 (12/1 하루) | 216건 | `data/processed/cache/d4l/2026-12-01/_calls.json` |
 | 정보나루 호출 (12/2, 시나리오 5개 첫 실행 + 도서관 목록) | 165건 | `data/processed/cache/d4l/2026-12-02/_calls.json` |
 | 대출 한도 | 성남시립 6권·14일, 교육도서관 10권·21일 | `HANDOFF.md` 2.1 (표준데이터) |
-| 자동 테스트 | 314개 통과 | `pytest -q` (2026-12-02) |
+| 자동 테스트 | 315개 통과 | `pytest -q` (2026-12-02) |

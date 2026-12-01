@@ -367,7 +367,7 @@ libraries:
   - 자료실 시간·자료실 휴관일·공휴일 휴실: 경기데이터드림 `TBGGIBLLBR` (18곳). snlib 이용시간과 합치지 않는다 (`build_hours.py` 기본값).
   - 경기 API에 없는 수내도서관: 정보나루 libSrch `operatingTime`에서 자료실 시간만 (`parse_d4l_operating`). 매주 휴실 요일은 공공데이터에 없으므로 `rooms_rest_known=false` → 결과에 "자료실 정기 휴실 요일이 공공데이터에 없음, 방문 전 도서관에 확인".
   - 공지·달력 휴관 대장(`data/processed/closures/*.json`)은 live 런타임이 읽지 않는다 (`PATHS["live"].closures_dir = None`). 임시 휴관은 반영하지 않고, 모든 결과에 `OFFICIAL_NOTE`("… 기준 (확인일). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.")를 한 번 붙인다. 도서관마다 같은 경고를 반복하지 않는다 (`warn_regular_only=False`).
-  - 휴실 사유에 출처 이름을 붙인다: "매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)".
+  - 휴실 사유에 출처 이름을 붙인다: 판정 데이터는 "매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)", 화면에는 "판교도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림" (`format.reason_display`).
   - `refresh_data.py`는 `build_hours.py`만 돌린다 (홈페이지 수집 없음). `crawl_snlib.py`·`build_closures.py`·`snlib.py`와 테스트는 남겨 둔다 — 도서관 승낙 후 `closures_dir`와 `--with-snlib`로 다시 켤 수 있다. 더 수집하지 않는다.
 - **확인 (2026-12-02)**:
   - 12월 대조: 표준데이터로는 열림인데 자료실 기준 대출 불가인 날 32일, 19곳 중 13곳 (`library_hours_report.md` 마지막 표). 시험 수집한 홈페이지 대장과 비교하면 공공데이터가 놓치는 날은 수내 12/4·12/18 2일뿐이다.

@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import re
 from datetime import date as Date
 from datetime import timedelta
 
@@ -13,12 +14,6 @@ from bookexp.models import Disambiguation, Library, MissingBook, Plan, PlanSet, 
 
 WEEKDAYS = "월화수목금토일"
 PLAN_TITLES = {"A": "가장 많이 빌리기", "B": "한 곳만 들르기", "C": "가장 가까운 곳"}
-CAUSE_TEXT = {
-    "not_held": "범위 안 도서관에 소장 없음",
-    "on_loan": "소장하지만 모두 대출 중",
-    "closed_only": "소장 도서관이 그날 휴관·자료실 휴실",
-    "capacity": "대출 한도·방문 수 제한",
-}
 MODE_TEXT = {"walk": "도보", "transit": "대중교통"}
 MEMO_LIMIT = 200
 
@@ -60,31 +55,61 @@ def _return_date(library_id: str, visit_date: Date, libraries: dict[str, Library
     return visit_date + timedelta(days=lib.loan_days)
 
 
-def _cause_text(missing: list[MissingBook], work_id: str) -> str:
-    for m in sorted(missing, key=lambda x: (x.work_id, x.cause)):
-        if m.work_id == work_id:
-            text = CAUSE_TEXT[m.cause]
-            return f"{text} ({m.detail})" if m.detail else text
-    # missing은 A안 기준이다. A안에서는 빌리지만 이 안에서는 못 빌리는 책
-    return "이 안에서 들르는 도서관에서는 빌릴 수 없음 (다른 안 참고)"
-
-
 # ── 채팅 응답 본문 ──────────────────────────────────────────────────
 
 
-def _visit_lines(
-    visit_no: int,
-    visit: Visit,
-    works: dict,
-    libraries: dict[str, Library],
-    visit_date: Date,
-) -> list[str]:
-    out = [f"{visit_no}. {visit.library_name} — {visit.arrive_at} 도착 ({MODE_TEXT[visit.mode]} {visit.leg_min}분)"]
-    for b in visit.books:
-        out.append(f"   - 빌릴 책: {_work_title(works, b.work_id)}")
-    ret = _return_date(visit.library_id, visit_date, libraries)
-    out.append(f"   - 반납 예정: {ret.month}월 {ret.day}일" if ret else "   - 반납 예정: 대출기간 미확인")
-    return out
+# 채팅 본문 원칙 (화면이 마크다운을 그리든 안 그리든 똑같이 읽히게):
+# - 제목·굵게(###, **)를 쓰지 않는다. 덩어리는 빈 줄로 나누고, 여러 줄 항목은 목록("1." "-")으로 쓴다.
+# - 안마다 첫 줄에 핵심 숫자(권수·이동 시간)를 둔다. 같은 내용을 두 번 쓰지 않는다
+#   (계산 근거·도서관별 권수는 구조화 데이터 planset에만 둔다).
+# - 휴관 사유는 "무엇 · 언제 · 출처" 한 줄.
+
+
+def _cause_line(m: MissingBook, works: dict, libraries: dict[str, Library]) -> str:
+    title = _work_title(works, m.work_id)
+    names = ", ".join(_lib_name(libraries, lid) for lid in m.library_ids)
+    text = {
+        "closed_only": f"휴관·휴실 도서관에만 있음 ({names})" if names else "휴관·휴실 도서관에만 있음",
+        "on_loan": f"모두 대출 중 ({names})" if names else "모두 대출 중",
+        "not_held": "반경 안 도서관에 없음",
+        "capacity": "대출 한도·방문 수·시간 때문에 담지 못함",
+    }[m.cause]
+    return f"- {title} — {text}"
+
+
+_REGULAR = re.compile(r"^정기 휴관: (.+?) 휴관(?:\((.+)\))?$")
+_WEEKLY_ROOMS = re.compile(r"^매주 (.)요일 자료실 휴실(?:\((.+?) 자료실 휴관일\)|\(자료실 휴관일 안내\))?$")
+_SLOT_ROOMS = re.compile(r"^자료실 (.+?) 휴실(?:\((.+?) 자료실 휴관일\)|\(자료실 휴관일 안내\))?$")
+
+
+def reason_display(reason: str) -> str:
+    """판정 사유 → "무엇 · 언제 · 출처". 모르는 형식은 그대로 둔다.
+
+    '정기 휴관: 셋째 주 금요일 휴관' → '정기 휴관 · 셋째 주 금요일 · 표준데이터'
+    '매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)' → '자료실 휴실 · 매주 금요일 · 경기데이터드림'
+    """
+    parts = []
+    for r in reason.split("; "):
+        if m := _REGULAR.match(r):
+            when = m.group(1) + (f"({m.group(2)})" if m.group(2) else "")
+            parts.append(f"정기 휴관 · {when} · 표준데이터")
+        elif m := _WEEKLY_ROOMS.match(r):
+            parts.append(" · ".join(x for x in ("자료실 휴실", f"매주 {m.group(1)}요일", m.group(2)) if x))
+        elif m := _SLOT_ROOMS.match(r):
+            parts.append(" · ".join(x for x in ("자료실 휴실", m.group(1), m.group(2)) if x))
+        else:
+            parts.append(r)
+    return " / ".join(parts)
+
+
+def _return_line(plan: Plan, libraries: dict[str, Library], visit_date: Date) -> str:
+    rets = [(v.library_name, _return_date(v.library_id, visit_date, libraries)) for v in plan.visits]
+    known = {r for _, r in rets if r is not None}
+    if len(known) == 1 and all(r is not None for _, r in rets):
+        r = known.pop()
+        return f"반납 예정 {r.month}월 {r.day}일"
+    return "반납 예정 " + ", ".join(
+        f"{name} {r.month}월 {r.day}일" if r else f"{name} 대출기간 미확인" for name, r in rets)
 
 
 def _plan_block(
@@ -96,25 +121,26 @@ def _plan_block(
     visit_date = ps.request.date
     total = sum(len(v.books) for v in plan.visits)
     title = PLAN_TITLES.get(plan.plan_id, plan.label)
-    out = [f"### {plan.plan_id}안 · {title}", "", f"총 {total}권 · 이동 편도 {plan.travel_min}분", "", "**방문 순서**"]
+    out = [f"{plan.plan_id}안 · {title} — {total}권 · 이동 {plan.travel_min}분", ""]
     for i, v in enumerate(plan.visits, 1):
-        out += _visit_lines(i, v, works, libraries, visit_date)
-    if plan.books_missing:
-        out += ["", "**못 빌리는 책**"]
-        for wid in plan.books_missing:
-            out.append(f"- {_work_title(works, wid)}: {_cause_text(ps.missing, wid)}")
-    if plan.reasons:
-        out += ["", "**근거**"] + [f"- {r}" for r in plan.reasons]
+        out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({MODE_TEXT[v.mode]} {v.leg_min}분)")
+        out.append("   - " + " · ".join(_work_title(works, b.work_id) for b in v.books))
+    tail = _return_line(plan, libraries, visit_date)
+    everywhere = {m.work_id for m in ps.missing}
+    only_here = [w for w in plan.books_missing if w not in everywhere]
+    if only_here:  # 다른 안에서는 빌리는 책 (모든 안에서 못 빌리는 책은 아래 한 번만)
+        tail += " · 이 안에서 빠지는 책: " + ", ".join(_work_title(works, w) for w in only_here)
+    out += ["", tail]
     if plan.warnings:
-        out += ["", "**경고**"] + [f"- {w}" for w in plan.warnings]
+        out += ["", "확인할 점"] + [f"- {w.replace(': ', ' — ', 1)}" for w in plan.warnings]
     return out + [""]
 
 
 def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Library]) -> str:
-    """PlanSet을 채팅 응답 본문(한국어, 가벼운 마크다운)으로 바꾼다."""
+    """PlanSet을 채팅 응답 본문(한국어)으로 바꾼다. 마크다운을 그리지 않는 화면에서도 그대로 읽힌다."""
     req = ps.request
     out: list[str] = [
-        f"**{_date_long(req.date)} {req.depart_at} 출발** · 출발지 {req.origin.label} · 반경 {_km(req.radius_km)} km",
+        f"{_date_long(req.date)} {req.depart_at} · {req.origin.label} 출발 · 반경 {_km(req.radius_km)}km",
         "",
     ]
 
@@ -126,46 +152,46 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
         for plan in plans:
             out += _plan_block(plan, ps, works, libraries)
     else:
-        out += ["### 조건에 맞는 방문 안을 찾지 못했습니다", ""]
-        if ps.missing:
-            out += ["**못 빌리는 책**"]
-            for m in sorted(ps.missing, key=lambda x: (x.work_id, x.cause)):
-                text = _cause_text(ps.missing, m.work_id)
-                out.append(f"- {_work_title(works, m.work_id)}: {text}")
-            out.append("")
+        out += ["조건에 맞는 방문 안을 찾지 못했습니다.", ""]
+
+    if ps.missing:
+        out += ["못 빌리는 책", ""]
+        out += [_cause_line(m, works, libraries) for m in sorted(ps.missing, key=lambda x: (x.work_id, x.cause))]
+        out.append("")
 
     if ps.excluded:
-        out += ["### 휴관·휴실로 뺀 도서관"]
+        out += ["이날 뺀 도서관", ""]
         for e in sorted(ps.excluded, key=lambda x: x.library_id):
-            basis = f" (근거: {e.source_url})" if e.source_url else ""  # 공공데이터 사유는 문장에 출처가 들어 있다
-            out.append(f"- {e.library_name}: {e.reason}{basis}")
-            if e.works_held:
-                held = ", ".join(_work_title(works, w) for w in e.works_held)
-                out.append(f"  - 이 도서관에 있던 해당 책: {held}")
+            basis = f" (근거: {e.source_url})" if e.source_url else ""
+            out.append(f"- {e.library_name} — {reason_display(e.reason)}{basis}")
         out.append("")
 
     if ps.radius_suggestion is not None:
         rs = ps.radius_suggestion
         names = ", ".join(_lib_name(libraries, lid) for lid in rs.library_ids)
         tail = f" ({names})" if names else ""
-        out += [
-            "### 반경 넓히기 제안",
-            f"반경을 {_km(rs.radius_km)} km로 넓히면 {rs.extra_books}권을 더 빌릴 수 있습니다{tail}.",
-            "",
-        ]
+        out += [f"반경을 {_km(rs.radius_km)}km로 넓히면 {rs.extra_books}권을 더 빌릴 수 있습니다{tail}.", ""]
 
     if ps.data_as_of is not None:
         d = ps.data_as_of
-        out.append(f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다.")
+        out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다.", ""]
     else:
-        out.append("데이터 기준일 미확인: 대출 가능 여부는 방문 전에 도서관 홈페이지에서 확인하세요.")
+        out += ["데이터 기준일 미확인: 대출 가능 여부는 방문 전에 도서관 홈페이지에서 확인하세요.", ""]
 
     for w in ps.warnings:
-        out.append(f"※ {w}")
+        out += [f"※ {w}", ""]
     return "\n".join(out).rstrip() + "\n"
 
 
 # ── 동명이서 선택지 ─────────────────────────────────────────────────
+
+
+def _topic(word: str) -> str:
+    """주제 조사: 받침 있으면 '은', 없으면 '는', 한글이 아니면 '은(는)'."""
+    last = word.rstrip()[-1:] or " "
+    if not "가" <= last <= "힣":
+        return "은(는)"
+    return "은" if (ord(last) - 0xAC00) % 28 else "는"
 
 
 def format_disambiguation(items: list[Disambiguation]) -> str:
@@ -174,12 +200,11 @@ def format_disambiguation(items: list[Disambiguation]) -> str:
         return "동명 책이 없습니다."
     lines: list[str] = []
     for item in items:
-        lines.append(f"'{item.query}' 검색 결과가 여러 권입니다. 번호로 골라 주세요.")
+        lines += [f"'{item.query}'{_topic(item.query)} 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.", ""]
         for i, work in enumerate(item.options, 1):
             d = work.display
-            lines.append(
-                f"{i}. {d.title} | 저자 {d.author or '미상'} | 출판사 {d.publisher or '미상'} | {d.year or '연도 미상'}"
-            )
+            meta = " · ".join(x for x in (d.author, d.publisher, d.year) if x)  # 모르는 칸은 비운다
+            lines.append(f"{i}. {d.title}" + (f" — {meta}" if meta else ""))
         lines.append("")
     return "\n".join(lines).rstrip()
 
