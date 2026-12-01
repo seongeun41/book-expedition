@@ -77,6 +77,8 @@ def main() -> int:
     ap.add_argument("--mode", default="fixture")
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--real-closures", action="store_true",
+                    help="휴관 정보를 목업 대신 수집한 data/processed/closures/*.json으로 (소장은 --mode 따라)")
     args = ap.parse_args()
     files = sorted(SCENARIOS.glob("s*.json"))
     if args.ids:
@@ -88,7 +90,8 @@ def main() -> int:
             now = datetime.fromisoformat(sc["now"])
             outputs = []
             for _ in range(args.repeat):
-                server.set_service(TripService(load_runtime(args.mode, clock=lambda: now,
+                closures = ROOT / "data" / "processed" / "closures" if args.real_closures else None
+                server.set_service(TripService(load_runtime(args.mode, clock=lambda: now, closures_dir=closures,
                                                             cache_dir=pathlib.Path(tmp) / "cache")))
                 outputs.append(asyncio.run(run_one(sc)))
             result = outputs[0]

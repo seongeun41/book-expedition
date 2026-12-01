@@ -9,7 +9,7 @@
 - V3 같은 날이 closed_all과 closed_rooms·special_open에 동시에 있지 않다
 - V4 정기 규칙(rules.py)이 휴관이라고 한 날은 closed_all·special_open·rule_exceptions 중 하나에 있다
 - V5 weekly_rooms_closed 요일의 모든 날이 closed_all ∪ closed_rooms에 있다
-- V6 confirmed면 notice_url·posted_at·checked_at 필수, URL은 https://www.snlib.go.kr/{path}/로 시작, posted_at <= checked_at
+- V6 confirmed면 notice_url·posted_at·checked_at 필수(근거가 달력 URL이면 posted_at 생략 가능), URL은 https://www.snlib.go.kr/{path}/로 시작, posted_at <= checked_at
 - V7 strict: 필수 4곳이 confirmed + calendar_checked + rechecked_at
 """
 from __future__ import annotations
@@ -163,8 +163,10 @@ def build(ledger: dict[str, Any], libraries: list[Library], *, strict: bool = Fa
         except ValueError as ex:
             errors.append(f"{where} 날짜 형식 오류(YYYY-MM-DD): {ex}")
             continue
-        if not url or posted is None or checked is None:
-            errors.append(f"{where} confirmed면 notice_url·posted_at·checked_at이 모두 필요합니다")
+        calendar_only = "/calendar.do" in url  # 근거가 도서관 달력이면 게시일이 없다 (D22)
+        if not url or checked is None or (posted is None and not calendar_only):
+            errors.append(f"{where} confirmed면 notice_url·posted_at·checked_at이 모두 필요합니다 "
+                          "(근거가 도서관 달력이면 posted_at은 생략 가능)")
         elif not url.startswith(f"{SNLIB}{lib.site_path}/"):
             errors.append(f"{where} notice_url은 {SNLIB}{lib.site_path}/ 로 시작해야 합니다: {url}")
         if posted and checked and posted > checked:
@@ -270,8 +272,8 @@ def _review_md(month, year, mon, ndays, rows, n_total, warnings) -> str:
     lines = [
         f"# 휴관 대장 되읽기 — {month}",
         "",
-        "운영자가 도서관 공지·달력을 보고 입력한 값을 프로그램이 검증해 만든 표다. "
-        "2차 대조 때는 대장이 아니라 이 표를 홈페이지 화면과 맞춰 본다.",
+        "도서관 공지·달력에서 만든 휴관 대장을 표준데이터 정기 규칙과 대조·검증해 만든 표다. "
+        "확인할 때는 이 표를 도서관 홈페이지 달력과 맞춰 본다.",
         "",
         f"- 반영 도서관: {len(rows)}곳 / 대상 {n_total}곳",
         f"- 표준데이터 규칙으로는 열림인데 대장으로는 대출 불가(전체휴관·자료실 휴실)인 날: 합계 {total_extra}일",

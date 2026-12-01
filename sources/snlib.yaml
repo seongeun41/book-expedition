@@ -1,22 +1,18 @@
-# snlib (성남시도서관) 공공도서관 18곳 설정. T13′ (D19·D20 상태).
-# 자동 수집 안 함. snlib.go.kr/robots.txt가 'User-agent: *' + 'Disallow: /'이므로
-# 이 파일의 어떤 값으로도 snlib.go.kr에 요청하지 않는다 (URL 점검·수집 스크립트 없음).
-# 값은 운영자가 브라우저로 이용시간 페이지를 직접 열어 사실만 수기로 적는다. 지금은 전부 null(미입력).
-# priority: required = 필수 4곳 (판교아지트 3 km 안), target = 목표 6곳 (5 km 안 추가분),
-#           optional = 나머지 8곳 (입력하지 않으면 정기 규칙만 적용하고 그 사실을 결과에 표기).
-# main_url은 전국도서관표준데이터 homepage 값 (수집 아님).
-# notice_list_url, calendar_url, notice_detail_url_pattern은 선택 (증빙 링크용).
-# loan_hours 형식: "HH:MM-HH:MM" 또는 "closed". 값을 넣으면 loan_hours_checked_at(YYYY-MM-DD)도 필수.
+# snlib (성남시도서관) 공공도서관 18곳 설정 (decisions.md D20·D22).
+# scripts/crawl_snlib.py가 각 도서관 '이용시간·휴관일' 페이지에서 대출 자료실 시간을 읽어 채운다.
+# 사용자 결정(D22)으로 공모전 기간에 한해 수집한다 (robots.txt는 전체 금지 상태). 요청 간 1초 이상, 하루 캐시.
+# loan_hours: "HH:MM-HH:MM" | "closed" | null(미확인 → 09~18시 가정 경고). rooms_closed_weekdays: 매주 자료실 휴실 요일.
+# loan_hours_source: auto(수집) | manual(사람이 고침 — 수집기가 덮어쓰지 않음).
 libraries:
 - library_id: sn-bd
   path: bd
   name: 분당도서관
   main_url: https://www.snlib.go.kr/bd
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/bd/menu/10306/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/bd/menu/10291/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/bd/menu/10238/contents/40072/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -24,18 +20,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실/모두의 서재: 문헌정보실/모두의 서재 09:00 ~ 22:00 09:00 ~ 18:00 매주 월요일 및 공휴일'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-bj
   path: bj
   name: 복정도서관
   main_url: https://www.snlib.go.kr/bj
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/bj/menu/12656/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/bj/menu/12634/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/bj/menu/12582/contents/40784/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -43,18 +46,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실: 종합자료실 09:00~22:00 09:00~18:00 매주 금요일 및 공휴일'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-bt
   path: bt
   name: 책테마파크도서관
   main_url: https://www.snlib.go.kr/bt
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/bt/menu/12829/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/bt/menu/12806/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/bt/menu/12756/contents/41764/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -62,18 +72,24 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-18:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '도서관 전체: 이용시간: 평일,주말 09:00~18:00'
+  rooms_closed_weekdays: []
+  loan_hours_source: auto
 - library_id: sn-cjw
   path: cjw
   name: 중원어린이도서관
   main_url: https://www.snlib.go.kr/cjw
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/cjw/menu/11240/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/cjw/menu/11208/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/cjw/menu/11167/contents/40292/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -81,18 +97,24 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
+  loan_hours:
+    weekday: 09:00-18:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
   loan_hours_note: null
+  rooms_closed_weekdays: []
+  loan_hours_source: auto
 - library_id: sn-cpg
   path: cpg
   name: 판교어린이도서관
   main_url: https://www.snlib.go.kr/cpg
   priority: required
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/cpg/menu/10868/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/cpg/menu/10842/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/cpg/menu/10802/contents/40205/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -100,18 +122,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-18:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실: 문헌정보실 09:00 ~ 20:00 09:00 ~ 18:00 09:00 ~ 18:00 매주 월요일,법정공휴일 (일요일 제외/ 단, 일요일이 법정공휴일과 겹치는 경우 휴실)'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-ct
   path: ct
   name: 중앙도서관
   main_url: https://www.snlib.go.kr/ct
   priority: required
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/ct/menu/10176/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/ct/menu/10154/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/ct/menu/10102/contents/40035/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -119,18 +148,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: null
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실: 문헌정보실 09:00~22:00 09:00~18:00 정기휴관 휴실'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-gd
   path: gd
   name: 고등도서관
   main_url: https://www.snlib.go.kr/gd
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/gd/menu/13108/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/gd/menu/13094/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/gd/menu/13034/contents/40387/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -138,18 +174,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-20:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실: 종합자료실 09:00~20:00 09:00~18:00 매주 월요일 및 공휴일'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-gm
   path: gm
   name: 구미도서관
   main_url: https://www.snlib.go.kr/gm
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/gm/menu/10426/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/gm/menu/10412/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/gm/menu/10365/contents/40106/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -157,18 +200,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실: 문헌정보실 09:00 ~ 22:00 09:00 ~ 18:00 ∙ 매주 금요일 ∙ 일요일을 제외한 법정공휴일 (단 , 일요일과 겹치는 공휴일은 휴실)'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-hor
   path: hor
   name: 해오름도서관
   main_url: https://www.snlib.go.kr/hor
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/hor/menu/11108/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/hor/menu/11097/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/hor/menu/11058/contents/40264/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -176,18 +226,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '제1․2종합자료실: 제1․2종합자료실 09:00 ~ 22:00 09:00 ~ 18:00 매주 월요일 및 법정공휴일'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-jw
   path: jw
   name: 중원도서관
   main_url: https://www.snlib.go.kr/jw
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/jw/menu/11008/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/jw/menu/10978/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/jw/menu/10926/contents/40243/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -195,18 +252,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '자료열람실 종합자료실: 구분 구분 자료열람실 종합자료실 09:00~22:00 09:00~18:00 매주 금요일, 공휴일'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-mjg
   path: mjg
   name: 무지개도서관
   main_url: https://www.snlib.go.kr/mjg
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/mjg/menu/10752/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/mjg/menu/10745/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/mjg/menu/10715/contents/40187/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -214,18 +278,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-18:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '유아·어린이 가족열람실 11월~2월: 유아·어린이 가족열람실 11월~2월 09:00~18:00 매주 월요일 및 공휴일 토, 일요일 09:00~18:00'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-ng
   path: ng
   name: 논골도서관
   main_url: https://www.snlib.go.kr/ng
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/ng/menu/4100969/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/ng/menu/4100947/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/ng/menu/4100895/contents/40924/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -233,18 +304,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-18:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: null
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실: 종합자료실 09:00~18:00 09:00~18:00 매주 월요일'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-pg
   path: pg
   name: 판교도서관
   main_url: https://www.snlib.go.kr/pg
   priority: required
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/pg/menu/10535/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/pg/menu/10489/contents/40135/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -252,18 +330,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실(평일): 문헌정보실(평일) 09:00 ~ 22:00 매주 금요일 및 공휴일'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-sh
   path: sh
   name: 서현도서관
   main_url: https://www.snlib.go.kr/sh
   priority: required
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/sh/menu/11505/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/sh/menu/11501/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/sh/menu/11461/contents/40444/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -271,18 +356,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실: 종합자료실 09:00 ~ 22:00 09:00 ~ 18:00 매주 금요일 및 공휴일'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-sj
   path: sj
   name: 수정도서관
   main_url: https://www.snlib.go.kr/sj
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/sj/menu/11406/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/sj/menu/11355/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/sj/menu/11301/contents/40327/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -290,18 +382,24 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: null
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실: 문헌정보실 09:00 ~ 22:00 09:00 ~ 18:00'
+  rooms_closed_weekdays: []
+  loan_hours_source: auto
 - library_id: sn-sn
   path: sn
   name: 수내도서관
   main_url: https://www.snlib.go.kr/sn/index.do
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/sn/menu/20102/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/sn/menu/20067/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/sn/menu/20020/contents/42334/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -309,18 +407,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실(디지털열람존, 문헌정보실): 종합자료실(디지털열람존, 문헌정보실) 평일 09:00 ~ 22:00 주말 09:00 ~ 18:00 매주 금요일 및 법정공휴일'
+  rooms_closed_weekdays:
+  - 금
+  loan_hours_source: auto
 - library_id: sn-uj
   path: uj
   name: 운중도서관
   main_url: https://www.snlib.go.kr/uj
   priority: target
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/uj/menu/10667/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/uj/menu/10657/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/uj/menu/10619/contents/40167/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -328,18 +433,25 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-20:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '문헌정보실 (디지털자료실): 문헌정보실 (디지털자료실) 09:00 ~ 20:00 09:00 ~ 18:00 휴관 휴관'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto
 - library_id: sn-wr
   path: wr
   name: 위례도서관
   main_url: https://www.snlib.go.kr/wr
   priority: optional
-  notice_list_url: null  # 선택 (증빙 링크용)
-  notice_detail_url_pattern: null  # 선택 (증빙 링크용)
-  calendar_url: null  # 선택 (증빙 링크용)
-  hours_url: null
+  notice_list_url: https://www.snlib.go.kr/wr/menu/4101500/bbs/20001/bbsPostList.do
+  notice_detail_url_pattern: null
+  calendar_url: https://www.snlib.go.kr/wr/menu/4101478/program/30012/calendar.do
+  hours_url: https://www.snlib.go.kr/wr/menu/4101427/contents/41104/contents.do
   title_keywords:
   - 휴관
   - 휴실
@@ -347,6 +459,13 @@ libraries:
   - 점검
   - 단축
   - 공사
-  loan_hours: {weekday: null, sat: null, sun: null, holiday: null}
-  loan_hours_checked_at: null
-  loan_hours_note: null
+  loan_hours:
+    weekday: 09:00-22:00
+    sat: 09:00-18:00
+    sun: 09:00-18:00
+    holiday: closed
+  loan_hours_checked_at: '2026-12-01'
+  loan_hours_note: '종합자료실: 종합자료실 09:00~22:00 09:00~18:00 매주 월요일 1월1일, 명절연휴, 법정공휴일(일요일제외)'
+  rooms_closed_weekdays:
+  - 월
+  loan_hours_source: auto

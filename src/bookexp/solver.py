@@ -429,8 +429,6 @@ class Solver:
         plans = [self._plan(pid, cand, works, request) for pid, cand in picks]
         best = picks[0][1] if picks else None
         warnings: list[str] = []
-        if data_as_of:
-            warnings.append(f"대출 가능 여부는 {data_as_of:%Y-%m-%d} 기준 (정보나루, 전날 기준)")
         if works and not core.open_libs:
             warnings.append(f"반경 {request.radius_km:g} km 안에 그날 대출 가능한 도서관이 없음")
 

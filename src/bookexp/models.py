@@ -208,6 +208,7 @@ class Library(BaseModel):
     rooms: dict[str, Any] = Field(default_factory=dict)
     std_as_of: str | None = None
     loan_hours: Hours | None = None
+    rooms_closed_weekdays: list[str] = Field(default_factory=list)  # 매주 자료실 휴실 요일 (이용시간 안내)
     in_scope: bool = False
     notice_coverage: bool = False
 

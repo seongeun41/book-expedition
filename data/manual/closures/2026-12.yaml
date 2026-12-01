@@ -1,36 +1,84 @@
-# 운영자 확인 휴관 대장 — 2026년 12월 (decisions.md D19·D20)
-#
-# 사람이 각 도서관의 "12월 휴관안내" 공지와 홈페이지 달력(전체휴관일/자료실휴관일)을 브라우저로 직접 보고
-# 사실(날짜·범위·게시일·공지 URL)만 적는다. 공지 본문은 옮기지 않는다. 프로그램은 snlib.go.kr에 요청하지 않는다.
-#
-# 적는 법
-# - status: confirmed(공지 확인함) | not_posted(공지가 아직 없음) | unchecked(아직 안 봄)
-# - 날짜는 {day: 일, wd: 요일 한 글자} 쌍으로 적는다. 요일이 틀리면 검증에서 막힌다.
-# - notice_url은 공지 상세 페이지 주소창의 URL을 그대로 복사한다 (https://www.snlib.go.kr/{경로}/...).
-# - weekly_rooms_closed: 공지에 "매주 X요일 자료실 휴실" 문장이 있을 때만 [금]처럼 적는다.
-#   그러면 그 요일의 모든 날이 closed_all 또는 closed_rooms에 있어야 검증을 통과한다.
-# - 표준데이터 정기 규칙상 휴관인 날(예: 판교 둘째·넷째 금)은 closed_all에 적는다. 공지와 규칙이 다르면
-#   rule_exceptions에 {day, wd, note: 사유}를 적는다.
-# - 판단이 애매한 날은 uncertain에 {day, wd, scope: all|rooms, note}로 (경고만 나가고 닫지는 않음).
-#
-# 검증·변환: .venv/Scripts/python scripts/build_closures.py   (제출용은 --strict)
-# 2차 대조(12/10): data/processed/closures/2026-12_review.md 표를 홈페이지 화면과 맞춰 보고
-#                   rechecked_at, calendar_checked를 채운다.
-#
-# 아래 값은 전부 비어 있는 틀이다. 기억이나 HANDOFF가 아니라 화면을 보고 채운다.
-month: "2026-12"
+# 휴관 대장 2026-12 — scripts/crawl_snlib.py가 도서관 달력·공지·이용시간에서 자동 작성 (D22).
+# 사람이 고쳐도 된다. 고친 뒤 scripts/build_closures.py로 다시 검증한다.
+month: 2026-12
 libraries:
-  # ── 필수 4곳 (판교아지트 3 km 안) ──
-  sn-cpg: &blank
-    status: unchecked
-    notice_title: null
-    notice_url: null
-    posted_at: null
-    checked_at: null
+  sn-bd:
+    closed_all:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년 12월 분당도서관 휴관안내
+    notice_url: https://www.snlib.go.kr/bd/20001/bbsPostDetail.do?postIdx=211255
+    posted_at: '2026-11-18'
+    checked_at: '2026-12-01'
     rechecked_at: null
-    calendar_checked: false
-    weekly_rooms_closed: []
-    closed_all: []
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-bj:
+    closed_all:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년 12월 휴관 안내
+    notice_url: https://www.snlib.go.kr/bj/20001/bbsPostDetail.do?postIdx=211238
+    posted_at: '2026-11-17'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-bt:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: 정기 규칙(표준데이터), 달력 표시 없음
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
     closed_rooms: []
     short_hours: []
     special_open: []
@@ -38,13 +86,477 @@ libraries:
     extra: []
     uncertain: []
     rule_exceptions: []
-  sn-pg: *blank
-  sn-ct: *blank
-  sn-sh: *blank
-  # ── 목표 6곳 (5 km 안) ──
-  sn-uj: *blank
-  sn-sn: *blank
-  sn-gd: *blank
-  sn-bt: *blank
-  sn-bd: *blank
-  sn-jw: *blank
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/bt/menu/12806/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed: []
+  sn-cjw:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: 정기 규칙(표준데이터), 달력 표시 없음
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms: []
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/cjw/menu/11208/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed: []
+  sn-cpg:
+    closed_all:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 휴실일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 휴실일'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 판교어린이도서관 12월 휴관일
+    notice_url: https://www.snlib.go.kr/cpg/20001/bbsPostDetail.do?postIdx=211367
+    posted_at: '2026-11-23'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-ct:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    - day: 25
+      wd: 금
+      note: '도서관 달력: 자료실휴관'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 중앙도서관 2026년 12월 휴관안내
+    notice_url: https://www.snlib.go.kr/ct/20001/bbsPostDetail.do?postIdx=211504
+    posted_at: '2026-11-30'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-gd:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: 정기 규칙(표준데이터), 달력 표시 없음
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms: []
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/gd/menu/13094/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-gm:
+    closed_all:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    - day: 25
+      wd: 금
+      note: '공지: 자료실 휴실, 열람실 개방'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 구미도서관 12월 휴관안내
+    notice_url: https://www.snlib.go.kr/gm/20001/bbsPostDetail.do?postIdx=211253
+    posted_at: '2026-11-18'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-hor:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 휴실일'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 휴실일'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/hor/menu/11097/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-jw:
+    closed_all:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 자료실휴관'
+    - day: 25
+      wd: 금
+      note: 매주 금요일 자료실 휴실(이용시간 안내)
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/jw/menu/10978/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-mjg:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 14
+      wd: 월
+      note: '공지: 자료실휴실, 열람실개방'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 휴실일'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년 12월 무지개도서관 휴관일 안내
+    notice_url: https://www.snlib.go.kr/mjg/20001/bbsPostDetail.do?postIdx=211218
+    posted_at: '2026-11-16'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-ng:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: '공지: 전체휴관(성탄절)'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms: []
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년 12월 논골도서관 휴관안내
+    notice_url: https://www.snlib.go.kr/ng/20001/bbsPostDetail.do?postIdx=211428
+    posted_at: '2026-11-26'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-pg:
+    closed_all:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 자료실휴관'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 자료실휴관'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 판교도서관 2026년 12월 휴관안내
+    notice_url: https://www.snlib.go.kr/pg/20001/bbsPostDetail.do?postIdx=211394
+    posted_at: '2026-11-24'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-sh:
+    closed_all:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    - day: 25
+      wd: 금
+      note: '공지: [성탄절,넷째 금요일] 자료실 휴실, 일반열람실 운영'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 서현도서관 2026년 12월 휴관 안내
+    notice_url: https://www.snlib.go.kr/sh/20001/bbsPostDetail.do?postIdx=211251
+    posted_at: '2026-11-18'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-sj:
+    closed_all:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: null
+    notice_url: https://www.snlib.go.kr/sj/menu/11355/program/30012/calendar.do
+    posted_at: null
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed: []
+  sn-sn:
+    closed_all:
+    - day: 11
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 4
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    - day: 18
+      wd: 금
+      note: '도서관 달력: 휴실일'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년 12월 수내도서관 휴관 안내
+    notice_url: https://www.snlib.go.kr/sn/20001/bbsPostDetail.do?postIdx=211333
+    posted_at: '2026-11-21'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 금
+  sn-uj:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms:
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    - day: 25
+      wd: 금
+      note: '도서관 달력: 자료실휴관'
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 자료실휴관'
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 2026년  12월 운중도서관 휴관ㆍ휴실 안내
+    notice_url: https://www.snlib.go.kr/uj/20001/bbsPostDetail.do?postIdx=211212
+    posted_at: '2026-11-16'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월
+  sn-wr:
+    closed_all:
+    - day: 7
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 14
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 21
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    - day: 25
+      wd: 금
+      note: 정기 규칙(표준데이터), 달력 표시 없음
+    - day: 28
+      wd: 월
+      note: '도서관 달력: 전체휴관일'
+    closed_rooms: []
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+    status: confirmed
+    notice_title: 12월 위례도서관 휴관일 안내
+    notice_url: https://www.snlib.go.kr/wr/20001/bbsPostDetail.do?postIdx=211365
+    posted_at: '2026-11-23'
+    checked_at: '2026-12-01'
+    rechecked_at: null
+    calendar_checked: true
+    weekly_rooms_closed:
+    - 월

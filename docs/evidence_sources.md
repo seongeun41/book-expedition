@@ -44,10 +44,23 @@
 
 ---
 
-## 3. 성남시도서관 홈페이지 (snlib.go.kr) 공지
+## 3. 성남시도서관 홈페이지 (snlib.go.kr) 공지·달력·이용시간
 
 | 항목 | 내용 |
 |---|---|
+| 제공 기관 | 성남시도서관 (공공도서관 18곳, 도서관별 경로 `pg`, `cpg`, `ct`, `sh` 등) |
+| 출처 URL | https://www.snlib.go.kr (포털). 예: 판교도서관 이용시간 https://www.snlib.go.kr/pg/menu/10489/contents/40135/contents.do , 도서관 달력 https://www.snlib.go.kr/pg/menu/10535/program/30012/calendar.do |
+| 쓰는 데이터 | 도서관 달력의 전체휴관일·자료실휴관(휴실일) 표시, 월별 "휴관안내" 공지의 제목·게시일·URL과 날짜별 범위, 이용시간 페이지의 대출 자료실 운영시간·매주 휴실 요일 |
+| 용도 | 정기 규칙만으로는 잡히지 않는 자료실 휴실·임시 휴관 판정, 자료실(대출) 운영시간. 판정 결과에 공지 원문 URL을 근거로 붙임 |
+| robots.txt | `User-agent: *` / `Disallow: /` (전체 경로 금지, 2026-12-01 확인) |
+| 수집 방식 | **사용자 결정(decisions.md D22)으로 공모전 기간에 한해 저빈도 자동 수집한다.** robots.txt는 전체 금지 상태임을 알고 있다. 범위: 18곳의 메인·이용시간·도서관 달력·월별 휴관 공지(와 공지 목록 1쪽)만. 요청 간 1.2초, 하루 캐시(같은 날 재요청 없음), User-Agent `book-expedition/0.1 (contest prototype)`, 개인정보 없음. 차단 장치(CAPTCHA 등)는 우회하지 않는다. 1회 전체 수집 약 75건 |
+| 저장·전재 | 공지·페이지 원문은 저장소에 넣지 않는다 (캐시는 로컬, 버전 관리 제외). 날짜·범위·게시일·URL과 운영시간 값만 대장(`data/manual/closures/YYYY-MM.yaml`)과 `sources/snlib.yaml`에 기록 |
+| 검증 | `scripts/build_closures.py`가 표준데이터 정기 규칙·요일·매주 휴실 문장과 대조(V1~V7). 결과 표 `data/processed/closures/YYYY-MM_review.md` |
+| 이용 조건 | 이용약관: 미확인 (사용자 열람 필요) |
+| 확인한 날짜 | 2026-12-01 (2026년 12월분: 18곳 반영, 표준데이터로는 열림인데 실제 대출 불가인 날 합계 28일) |
+| 결과 표기 | 모든 결과에 "성남시도서관 홈페이지 달력·휴관 공지 기준 (확인일 YYYY-MM-DD). 방문 전 도서관 공지를 확인하세요"와 근거 URL을 붙인다. 하루 캐시라 실시간 정보가 아니다 |
+
+---|---|
 | 제공 기관 | 성남시도서관 (도서관별 경로: `pg`, `cpg`, `uj`, `bd`, `sh` 등, 점검 기록은 `data/processed/snlib_check.md`) |
 | 출처 URL | https://www.snlib.go.kr (포털), 판교도서관 공지 예: https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do |
 | 쓰는 데이터 | 월별 "휴관안내" 공지, 자료실 휴실 안내, 임시 휴관·단축 운영 공지 |

@@ -9,17 +9,19 @@ from __future__ import annotations
 
 import json
 import pathlib
+
+import yaml
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from typing import Any, Callable
 
 from .books import resolve_books
 from .closures.resolver import Resolver, load_closures
-from .config import DATA, FIXTURES, PROCESSED, get_setting
+from .config import DATA, FIXTURES, PROCESSED, ROOT, get_setting
 from .d4l import CachedD4LClient, make_client
 from .format import format_disambiguation, format_planset
 from .holdings import lookup_holdings, region_params
-from .models import KST, BookQuery, DayStatus, Library, PlanSet, Work, normalize_request
+from .models import KST, BookQuery, DayStatus, Hours, Library, PlanSet, Work, normalize_request
 from .router import Router, StraightLineRouter, haversine_km
 from .solver import MAX_CANDIDATES, Solver
 
@@ -37,7 +39,26 @@ PATHS = {
 }
 
 
-LEDGER_NOTE = "휴관·휴실 정보: 도서관 공지를 운영자가 확인해 입력 (확인일 {checked}). 방문 전 도서관 공지를 확인하세요."
+SNLIB_YAML = ROOT / "sources" / "snlib.yaml"
+
+
+def apply_snlib(libraries: list[Library], path: pathlib.Path) -> list[Library]:
+    """sources/snlib.yaml의 자료실 시간·매주 휴실 요일을 도서관에 덧입힌다 (D20·D22)."""
+    conf = {e["library_id"]: e for e in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("libraries", [])}
+    out = []
+    for lb in libraries:
+        e = conf.get(lb.id)
+        if e:
+            update: dict[str, Any] = {"rooms_closed_weekdays": list(e.get("rooms_closed_weekdays") or [])}
+            lh = e.get("loan_hours") or {}
+            if any(v is not None for v in lh.values()):
+                update["loan_hours"] = Hours(**lh)
+            lb = lb.model_copy(update=update)
+        out.append(lb)
+    return out
+
+
+LEDGER_NOTE = "휴관·휴실 정보: 성남시도서관 홈페이지 달력·휴관 공지 기준 (확인일 {checked}). 방문 전 도서관 공지를 확인하세요."
 
 
 def latest_checked_date(paths: list[pathlib.Path]) -> date | None:
@@ -79,6 +100,7 @@ def load_runtime(
     cache_dir: pathlib.Path | None = None,
     router: Router | None = None,
     closures_dir: pathlib.Path | None = None,
+    snlib_yaml: pathlib.Path | None = SNLIB_YAML,
 ) -> Runtime:
     mode = (mode or get_setting("D4L_MODE", "live")).lower()
     if mode not in PATHS:
@@ -88,6 +110,8 @@ def load_runtime(
     if not paths.master.exists():
         raise ServiceError("도서관 마스터가 아직 없습니다 (정보나루 도서관 코드 매칭 T03 필요)")
     libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
+    if snlib_yaml is not None and snlib_yaml.exists():
+        libraries = apply_snlib(libraries, snlib_yaml)
     cdir = closures_dir or paths.closures_dir
     closure_files = sorted(p for p in cdir.glob("*.json")) if cdir.exists() else []
     notes: list[str] = []

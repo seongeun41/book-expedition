@@ -46,11 +46,19 @@ def errors_of(led, **kw):
     return e.value.errors
 
 
-def test_template_is_blank_and_valid():
-    led = yaml.safe_load(TEMPLATE.read_text(encoding="utf-8"))
+def test_blank_ledger_is_valid():
+    led = ledger(**{k: {"status": "unchecked"} for k in ("sn-cpg", "sn-pg", "sn-ct", "sn-sh")})
     res = build(led, LIBS)
     assert res.coverage == [] and res.events == []
     assert any("필수 도서관" in w for w in res.warnings)
+
+
+def test_committed_ledger_is_valid():
+    """저장소의 대장(수집기가 채움, D22)이 검증을 통과하고 필수 4곳을 포함한다."""
+    led = yaml.safe_load(TEMPLATE.read_text(encoding="utf-8"))
+    res = build(led, LIBS)
+    covered = {c["library_id"] for c in res.coverage}
+    assert {"sn-cpg", "sn-pg", "sn-ct", "sn-sh"} <= covered
 
 
 def test_pangyo_december():
@@ -212,7 +220,7 @@ def test_service_adds_ledger_note(tmp_path):
     now = datetime(2026, 12, 17, 8, tzinfo=KST)
     svc = TripService(load_runtime("fixture", clock=lambda: now, cache_dir=tmp_path / "cache", closures_dir=closures))
     out = svc.plan({"books": ["구름빵", "어린 왕자"], "origin": "판교아지트", "date": "2026-12-18", "depart_at": "10:00"})
-    note = "휴관·휴실 정보: 도서관 공지를 운영자가 확인해 입력 (확인일 2026-12-10). 방문 전 도서관 공지를 확인하세요."
+    note = "휴관·휴실 정보: 성남시도서관 홈페이지 달력·휴관 공지 기준 (확인일 2026-12-10). 방문 전 도서관 공지를 확인하세요."
     assert note in out.planset.warnings and note in out.text
     pg = next(e for e in out.planset.excluded if e.library_id == "sn-pg")
     assert pg.source_url == URL

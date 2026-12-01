@@ -18,7 +18,7 @@ from datetime import date
 from typing import Iterable, Protocol
 
 from ..models import ClosureEvent, DayStatus, Library, hhmm_to_min, min_to_hhmm
-from .rules import holiday_name, regular_closure_reasons
+from .rules import WEEKDAY_NAMES, holiday_name, regular_closure_reasons
 
 MIN_CONFIDENCE = 0.6
 DEFAULT_LOAN_WINDOW = ("09:00", "18:00")
@@ -160,6 +160,11 @@ class Resolver:
             reasons.append(_event_label(ev))
             if ev.source_url:
                 urls.append(ev.source_url)
+
+        weekday_char = WEEKDAY_NAMES[d.weekday()]
+        if not closed and not special and weekday_char in lib.rooms_closed_weekdays:
+            closed = True
+            reasons.append(f"매주 {weekday_char}요일 자료실 휴실(이용시간 안내)")
 
         if not lib.notice_coverage:
             warnings.append(WARN_NO_NOTICE_SOURCE)
