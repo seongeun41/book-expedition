@@ -150,7 +150,7 @@ def test_missing_without_reason_fallback_and_no_data_date():
     ps = PlanSet(request=_request(), plans=[_plan("A", [_visit("sn-pg", "판교도서관", "10:20", ["w-1"])],
                                                   missing=["w-4"])])
     text = format_planset(ps, WORKS, LIBS)
-    assert "사유 미확인" in text
+    assert "이 안에서 들르는 도서관에서는 빌릴 수 없음" in text
     assert "데이터 기준일 미확인" in text
 
 

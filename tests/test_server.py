@@ -1,0 +1,116 @@
+"""T17 MCP 서버: 시나리오 5개를 MCP 도구 호출로 실행하고 기대 행동을 확인한다 (목업 모드)."""
+import asyncio
+import json
+import pathlib
+from datetime import datetime
+
+import pytest
+from mcp import Client
+
+from bookexp import server
+from bookexp.service import TripService, load_runtime
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SCENARIOS = sorted((ROOT / "scenarios").glob("s*.json"))
+
+
+@pytest.fixture
+def use_fixture(tmp_path):
+    def install(now: datetime):
+        server.set_service(TripService(load_runtime("fixture", clock=lambda: now, cache_dir=tmp_path)))
+
+    yield install
+    server.set_service(None)
+
+
+def call(name: str, args: dict):
+    async def go():
+        async with Client(server.mcp) as client:
+            return await client.call_tool(name, args)
+
+    return asyncio.run(go())
+
+
+def scenario_args(req: dict) -> dict:
+    args = {k: req[k] for k in ("books", "origin", "date") if k in req}
+    for k in ("depart_at", "finish_by", "radius_km", "max_libraries", "max_travel_min", "transport", "cards"):
+        if k in req:
+            args[k] = req[k]
+    cons = req.get("constraints", [])
+    if cons:
+        args["must_visit"] = [c["library_id"] for c in cons if c["type"] == "must_visit"]
+        args["exclude"] = [c["library_id"] for c in cons if c["type"] == "exclude"]
+    return args
+
+
+@pytest.mark.parametrize("path", SCENARIOS, ids=lambda p: p.stem)
+def test_scenarios_via_mcp(path, use_fixture):
+    sc = json.loads(path.read_text(encoding="utf-8"))
+    use_fixture(datetime.fromisoformat(sc["now"]))
+    res = call("plan_library_trip", scenario_args(sc["request"]))
+    assert not res.is_error, res.content
+    out = res.structured_content
+    ps, exp = out["planset"], sc["expect"]
+    title = {wid: w["display"]["title"] for wid, w in out["works"].items()}
+    assert out["text"]
+    if "min_plans" in exp:
+        assert len(ps["plans"]) >= exp["min_plans"]
+    excluded = {e["library_id"] for e in ps["excluded"]}
+    assert set(exp.get("excluded_include", [])) <= excluded
+    closed_only = {title[m["work_id"]] for m in ps["missing"] if m["cause"] == "closed_only"}
+    assert set(exp.get("closed_only_titles", [])) <= closed_only
+    queries = {d["query"] for d in ps.get("disambiguation") or []}
+    assert set(exp.get("disambiguation_queries", [])) <= queries
+    if "all_plans_visit" in exp:
+        assert ps["plans"] and all(exp["all_plans_visit"] in [v["library_id"] for v in p["visits"]]
+                                   for p in ps["plans"])
+    if exp.get("radius_suggestion"):
+        assert ps["radius_suggestion"]
+    # 같은 입력을 다시 부르면 같은 결과 (캐시 재사용)
+    again = call("plan_library_trip", scenario_args(sc["request"])).structured_content
+    assert again == out
+
+
+def test_list_tools():
+    async def go():
+        async with Client(server.mcp) as client:
+            return await client.list_tools()
+
+    names = {t.name for t in asyncio.run(go()).tools}
+    assert {"resolve_books", "plan_library_trip", "expand_radius", "get_library_status", "list_libraries"} <= names
+
+
+def test_library_status_tool(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-17T08:00:00+09:00"))
+    out = call("get_library_status", {"library_id": "sn-pg", "date": "2026-12-18"}).structured_content
+    assert out["borrowable"] is False and out["library_name"] == "판교도서관"
+    assert out["source_urls"]
+
+
+def test_resolve_books_tool(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    out = call("resolve_books", {"titles": ["구름빵", "모모"]}).structured_content
+    assert [w["display"]["title"] for w in out["works"]] == ["구름빵"]
+    assert [d["query"] for d in out["disambiguation"]] == ["모모"]
+
+
+def test_expand_radius_tool(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    books = ["구름빵", "어린 왕자", "아몬드", "긴긴밤", "불편한 편의점"]
+    base = {"books": books, "origin": "판교아지트", "date": "2026-12-16", "depart_at": "10:00"}
+    narrow = call("plan_library_trip", base).structured_content["planset"]
+    wide = call("expand_radius", {**base, "radius_km": 5.0}).structured_content["planset"]
+    assert wide["request"]["radius_km"] == 5.0
+    assert wide["plans"][0]["books_got"] == narrow["plans"][0]["books_got"] + narrow["radius_suggestion"]["extra_books"]
+
+
+def test_list_libraries_by_distance(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    rows = call("list_libraries", {"origin": "판교아지트"}).structured_content["libraries"]
+    assert rows[0]["library_id"] == "sn-cpg" and len(rows) == 19
+
+
+def test_unknown_origin_is_tool_error(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    res = call("plan_library_trip", {"books": ["구름빵"], "origin": "없는곳", "date": "2026-12-16"})
+    assert res.is_error and "출발지" in res.content[0].text

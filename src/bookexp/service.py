@@ -1,0 +1,184 @@
+"""실행 조립: 요청 정규화 → 책 해석 → 소장 조회 → 솔버 → 문구 (T17이 쓰는 한 곳).
+
+모드(`D4L_MODE`)에 따라 데이터 파일을 고른다.
+- fixture: tests/fixtures/의 목업 마스터·공지·출발지 (개발·테스트 전용)
+- live   : data/processed/library_master.json(T03), data/processed/closures/*.json, data/origins.json
+live에서 파일이 없거나 정보나루가 실패하면 오류로 끝낸다 (목업으로 바꾸지 않음, D15).
+"""
+from __future__ import annotations
+
+import json
+import pathlib
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from typing import Any, Callable
+
+from .books import resolve_books
+from .closures.resolver import Resolver, load_closures
+from .config import DATA, FIXTURES, PROCESSED, get_setting
+from .d4l import CachedD4LClient, make_client
+from .format import format_disambiguation, format_planset
+from .holdings import lookup_holdings, region_params
+from .models import KST, BookQuery, DayStatus, Library, PlanSet, Work, normalize_request
+from .router import Router, StraightLineRouter, haversine_km
+from .solver import MAX_CANDIDATES, Solver
+
+
+@dataclass(frozen=True)
+class Paths:
+    master: pathlib.Path
+    closures_dir: pathlib.Path
+    origins: pathlib.Path
+
+
+PATHS = {
+    "fixture": Paths(FIXTURES / "library_master.mock.json", FIXTURES / "closures", FIXTURES / "origins.mock.json"),
+    "live": Paths(PROCESSED / "library_master.json", PROCESSED / "closures", DATA / "origins.json"),
+}
+
+
+class ServiceError(RuntimeError):
+    """사용자에게 그대로 보여 줄 수 있는 오류 (키·내부 경로 없음)."""
+
+
+@dataclass
+class Runtime:
+    mode: str
+    client: CachedD4LClient
+    libraries: list[Library]
+    resolver: Resolver
+    router: Router
+    region: dict[str, str]
+    origins: dict[str, dict[str, Any]]
+    clock: Callable[[], datetime]
+    notes: list[str] = field(default_factory=list)
+
+
+def load_runtime(
+    mode: str | None = None,
+    *,
+    clock: Callable[[], datetime] | None = None,
+    cache_dir: pathlib.Path | None = None,
+    router: Router | None = None,
+) -> Runtime:
+    mode = (mode or get_setting("D4L_MODE", "live")).lower()
+    if mode not in PATHS:
+        raise ServiceError(f"D4L_MODE는 fixture 또는 live여야 합니다: {mode!r}")
+    paths = PATHS[mode]
+    clock = clock or (lambda: datetime.now(KST))
+    if not paths.master.exists():
+        raise ServiceError("도서관 마스터가 아직 없습니다 (정보나루 도서관 코드 매칭 T03 필요)")
+    libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
+    closure_files = sorted(p for p in paths.closures_dir.glob("*.json")) if paths.closures_dir.exists() else []
+    notes: list[str] = []
+    if closure_files:
+        events, coverage = load_closures(closure_files)
+        resolver = Resolver(events, coverage)
+    else:
+        resolver = Resolver(coverage=None)
+        notes.append("공지 기반 휴관 정보가 없어 정기 휴관 규칙만 적용")
+    origins = {}
+    if paths.origins.exists():
+        origins = json.loads(paths.origins.read_text(encoding="utf-8")).get("origins", {})
+    return Runtime(
+        mode=mode,
+        client=make_client(mode, cache_dir=cache_dir, clock=clock),
+        libraries=libraries,
+        resolver=resolver,
+        router=router or StraightLineRouter(),
+        region=region_params(mode),
+        origins=origins,
+        clock=clock,
+        notes=notes,
+    )
+
+
+@dataclass
+class PlanResult:
+    planset: PlanSet
+    works: dict[str, Work]
+    text: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "text": self.text,
+            "planset": self.planset.model_dump(mode="json"),
+            "works": {k: w.model_dump(mode="json") for k, w in self.works.items()},
+        }
+
+
+class TripService:
+    def __init__(self, rt: Runtime):
+        self.rt = rt
+        self.libs = {lb.id: lb for lb in rt.libraries}
+        self.solver = Solver(rt.router, rt.resolver)
+
+    # ── 입력 정리 ──
+
+    def _origin(self, origin: Any) -> dict[str, Any]:
+        if isinstance(origin, str):
+            origin = {"source": "preset", "label": origin}
+        origin = dict(origin)
+        if origin.get("lat") is None or origin.get("lng") is None:
+            preset = self.rt.origins.get(origin.get("label", ""))
+            if not preset or preset.get("lat") is None:
+                known = ", ".join(sorted(self.rt.origins)) or "없음"
+                raise ServiceError(f"출발지 좌표를 알 수 없습니다: {origin.get('label')!r} (프리셋: {known})")
+            origin.update(source="preset", lat=preset["lat"], lng=preset["lng"])
+        return origin
+
+    def normalize(self, raw: dict[str, Any]):
+        data = dict(raw)
+        data["books"] = [{"title": b} if isinstance(b, str) else b for b in data.get("books", [])]
+        data["origin"] = self._origin(data.get("origin", ""))
+        return normalize_request(data, self.rt.clock())
+
+    def _nearby(self, origin: tuple[float, float], radius_km: float, excluded: set[str]) -> list[Library]:
+        libs = [lb for lb in self.rt.libraries if lb.in_scope and lb.id not in excluded
+                and haversine_km(origin, (lb.lat, lb.lng)) <= radius_km + 1e-9]
+        libs.sort(key=lambda lb: (haversine_km(origin, (lb.lat, lb.lng)), lb.id))
+        return libs[:MAX_CANDIDATES]
+
+    # ── 도구 ──
+
+    def resolve(self, titles: list[Any]):
+        queries = [BookQuery(title=t) if isinstance(t, str) else BookQuery.model_validate(t) for t in titles]
+        return resolve_books(self.rt.client, queries)
+
+    def plan(self, raw: dict[str, Any], radius_km: float | None = None) -> PlanResult:
+        if radius_km is not None:
+            raw = {**raw, "radius_km": radius_km}
+        req = self.normalize(raw)
+        resolved = resolve_books(self.rt.client, req.books)
+        origin = (req.origin.lat, req.origin.lng)
+        excluded = {c.library_id for c in req.constraints if c.type == "exclude"}
+        memo: dict[float, list] = {}
+
+        def availability(r: float):
+            if r not in memo:
+                memo[r] = lookup_holdings(self.rt.client, resolved.works, self._nearby(origin, r, excluded),
+                                          origin, r, self.rt.region).availability
+            return memo[r]
+
+        ps = self.solver.solve(
+            req, resolved.works, self.rt.libraries, availability,
+            data_as_of=self.rt.client.as_of(), calls_today=self.rt.client.total_calls_today,
+            disambiguation=resolved.disambiguation,
+        )
+        extra = [f"'{t}'을(를) 찾지 못했습니다" for t in resolved.unresolved] + self.rt.notes
+        if extra:
+            ps = ps.model_copy(update={"warnings": ps.warnings + extra})
+        works = {w.work_id: w for w in resolved.works}
+        for d in resolved.disambiguation:
+            for w in d.options:
+                works.setdefault(w.work_id, w)
+        text = format_planset(ps, works, self.libs)
+        if ps.disambiguation:
+            text = format_disambiguation(ps.disambiguation) + "\n\n" + text
+        return PlanResult(planset=ps, works=works, text=text)
+
+    def library_status(self, library_id: str, day: str | date) -> DayStatus:
+        lib = self.libs.get(library_id)
+        if lib is None:
+            raise ServiceError(f"모르는 도서관 id: {library_id}")
+        return self.rt.resolver.status(lib, day if isinstance(day, date) else date.fromisoformat(day))

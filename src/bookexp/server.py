@@ -1,0 +1,173 @@
+"""책 원정대 MCP 서버 (작업 카드 T17).
+
+도구:
+- resolve_books        책 제목 → 작품(ISBN 묶음), 동명이서면 선택지
+- plan_library_trip    방문 계획 A/B/C + 못 빌리는 책 이유 + 휴관 근거 + 반경 확장 제안
+- expand_radius        같은 요청을 반경만 바꿔 다시 계획
+- get_library_status   그날 그 도서관에서 대출이 되는지와 근거
+- list_libraries       후보 도서관 id·이름 (must_visit·exclude 지정용)
+
+판단은 솔버가 한다. 같은 입력이면 같은 결과가 나온다 (정보나루는 하루 캐시).
+실행: `.venv/Scripts/python -m bookexp.server` (stdio) 또는 `--http` (streamable-http).
+"""
+from __future__ import annotations
+
+import sys
+from typing import Any
+
+from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+
+from .d4l import D4LError, FixtureMissing
+from .router import haversine_km
+from .service import ServiceError, TripService, load_runtime
+
+INSTRUCTIONS = (
+    "성남시(판교 중심) 공공도서관에서 읽고 싶은 책을 최소 방문·최소 이동으로 빌리는 계획을 만든다. "
+    "먼저 plan_library_trip을 부르고, 결과의 text를 사용자에게 보여 준다. "
+    "disambiguation이 있으면 사용자에게 고르게 한 뒤 books에 저자나 isbn을 넣어 다시 부른다. "
+    "radius_suggestion이 있으면 반경을 넓힐지 물어보고 expand_radius를 부른다. "
+    "날짜·출발 시각은 사용자의 말을 YYYY-MM-DD, HH:MM으로 바꿔 넣는다."
+)
+
+mcp = MCPServer(name="book-expedition", title="책 원정대", instructions=INSTRUCTIONS)
+_service: TripService | None = None
+
+
+def get_service() -> TripService:
+    global _service
+    if _service is None:
+        _service = TripService(load_runtime())
+    return _service
+
+
+def set_service(service: TripService | None) -> None:
+    """테스트·스크립트에서 런타임을 바꿔 끼운다."""
+    global _service
+    _service = service
+
+
+def _run(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except (ServiceError, D4LError, FixtureMissing, ValueError) as e:
+        raise ToolError(str(e)) from None
+
+
+def _request(
+    books: list[Any], origin: Any, date: str, depart_at: str | None, finish_by: str | None, radius_km: float,
+    max_libraries: int, max_travel_min: int, transport: list[str] | None, cards: int,
+    must_visit: list[str] | None, exclude: list[str] | None,
+) -> dict[str, Any]:
+    raw: dict[str, Any] = {
+        "books": books, "origin": origin, "date": date, "radius_km": radius_km,
+        "max_libraries": max_libraries, "max_travel_min": max_travel_min, "cards": cards,
+        "constraints": [{"type": "must_visit", "library_id": x} for x in must_visit or []]
+        + [{"type": "exclude", "library_id": x} for x in exclude or []],
+    }
+    if depart_at:
+        raw["depart_at"] = depart_at
+    if finish_by:
+        raw["finish_by"] = finish_by
+    if transport:
+        raw["transport"] = transport
+    return raw
+
+
+@mcp.tool(title="책 찾기")
+def resolve_books(titles: list[str]) -> dict[str, Any]:
+    """책 제목 목록을 작품 단위(판본 ISBN 묶음)로 해석한다. 같은 제목의 다른 책이 있으면 선택지를 돌려준다."""
+    res = _run(get_service().resolve, titles)
+    return {
+        "works": [w.model_dump(mode="json") for w in res.works],
+        "disambiguation": [d.model_dump(mode="json") for d in res.disambiguation],
+        "unresolved": res.unresolved,
+    }
+
+
+@mcp.tool(title="도서관 방문 계획")
+def plan_library_trip(
+    books: list[str | dict],
+    origin: str | dict,
+    date: str,
+    depart_at: str | None = None,
+    finish_by: str | None = None,
+    radius_km: float = 3.0,
+    max_libraries: int = 2,
+    max_travel_min: int = 40,
+    transport: list[str] | None = None,
+    cards: int = 1,
+    must_visit: list[str] | None = None,
+    exclude: list[str] | None = None,
+) -> dict[str, Any]:
+    """읽고 싶은 책(최대 8권)과 출발지·날짜로 도서관 방문 계획 A/B/C를 만든다.
+
+    books: 제목 문자열 또는 {title, author?, isbn?}. origin: 프리셋 이름(예: "판교아지트") 또는
+    {label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
+    반환: text(사용자에게 보여 줄 한국어 요약), planset(구조화 결과), works(작품 정보).
+    """
+    raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
+                   transport, cards, must_visit, exclude)
+    return _run(get_service().plan, raw).to_dict()
+
+
+@mcp.tool(title="반경 넓혀 다시 계획")
+def expand_radius(
+    books: list[str | dict],
+    origin: str | dict,
+    date: str,
+    radius_km: float,
+    depart_at: str | None = None,
+    finish_by: str | None = None,
+    max_libraries: int = 2,
+    max_travel_min: int = 40,
+    transport: list[str] | None = None,
+    cards: int = 1,
+    must_visit: list[str] | None = None,
+    exclude: list[str] | None = None,
+) -> dict[str, Any]:
+    """plan_library_trip과 같은 요청을 반경(1~10 km)만 바꿔 다시 계획한다."""
+    raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
+                   transport, cards, must_visit, exclude)
+    return _run(get_service().plan, raw).to_dict()
+
+
+@mcp.tool(title="도서관 운영 상태")
+def get_library_status(library_id: str, date: str) -> dict[str, Any]:
+    """그날 그 도서관에서 대출이 되는지(정기 휴관 + 공지 휴관·자료실 휴실)와 대출 가능 시간, 근거를 돌려준다."""
+    svc = get_service()
+    st = _run(svc.library_status, library_id, date)
+    out = st.model_dump(mode="json")
+    out["library_name"] = svc.libs[library_id].std_name
+    return out
+
+
+@mcp.tool(title="도서관 목록")
+def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
+    """계획 대상 도서관의 id와 이름. origin을 주면 거리(km)순."""
+    svc = get_service()
+    libs = [lb for lb in svc.rt.libraries if lb.in_scope]
+    rows = []
+    o = None
+    if origin is not None:
+        od = _run(svc._origin, origin)
+        o = (od["lat"], od["lng"])
+    for lb in libs:
+        row = {"library_id": lb.id, "name": lb.std_name, "address": lb.address}
+        if o:
+            row["distance_km"] = round(haversine_km(o, (lb.lat, lb.lng)), 2)
+        rows.append(row)
+    rows.sort(key=lambda r: (r.get("distance_km", 0), r["library_id"]))
+    return {"libraries": rows}
+
+
+def main(argv: list[str] | None = None) -> None:
+    argv = sys.argv[1:] if argv is None else argv
+    if "--http" in argv:
+        mcp.run("streamable-http", host="127.0.0.1", port=8765)
+    else:
+        mcp.run()
+
+
+if __name__ == "__main__":
+    main()

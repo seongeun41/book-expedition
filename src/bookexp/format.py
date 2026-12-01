@@ -65,7 +65,8 @@ def _cause_text(missing: list[MissingBook], work_id: str) -> str:
         if m.work_id == work_id:
             text = CAUSE_TEXT[m.cause]
             return f"{text} ({m.detail})" if m.detail else text
-    return "사유 미확인"
+    # missing은 A안 기준이다. A안에서는 빌리지만 이 안에서는 못 빌리는 책
+    return "이 안에서 들르는 도서관에서는 빌릴 수 없음 (다른 안 참고)"
 
 
 # ── 채팅 응답 본문 ──────────────────────────────────────────────────

@@ -1,0 +1,111 @@
+"""시나리오 실행기: tests/scenarios/*.json을 MCP 서버 도구로 돌리고 기대 행동을 확인한다 (T17·T20).
+
+사용: .venv/Scripts/python scripts/run_scenario.py [s1 s2 ...] [--mode fixture|live] [--repeat N] [--show]
+- 시나리오의 `now`를 시계로 쓰므로 언제 돌려도 같은 결과가 나와야 한다.
+- --repeat N: 같은 시나리오를 N번 돌려 결과(JSON)가 모두 같은지 비교한다.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import pathlib
+import sys
+import tempfile
+from datetime import datetime
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+sys.stdout.reconfigure(encoding="utf-8")
+
+from mcp import Client  # noqa: E402
+
+from bookexp import server  # noqa: E402
+from bookexp.service import TripService, load_runtime  # noqa: E402
+
+SCENARIOS = ROOT / "tests" / "scenarios"
+
+
+def check(sc: dict, result: dict) -> list[str]:
+    """시나리오 `expect`와 결과를 비교해 어긋난 점 목록을 돌려준다."""
+    ps, works = result["planset"], result["works"]
+    title = {wid: w["display"]["title"] for wid, w in works.items()}
+    exp, problems = sc.get("expect", {}), []
+    if "min_plans" in exp and len(ps["plans"]) < exp["min_plans"]:
+        problems.append(f"안 {len(ps['plans'])}개 < {exp['min_plans']}")
+    excluded = {e["library_id"] for e in ps["excluded"]}
+    for lid in exp.get("excluded_include", []):
+        if lid not in excluded:
+            problems.append(f"{lid}가 excluded에 없음")
+    closed_only = {title.get(m["work_id"]) for m in ps["missing"] if m["cause"] == "closed_only"}
+    for t in exp.get("closed_only_titles", []):
+        if t not in closed_only:
+            problems.append(f"'{t}'가 closed_only가 아님")
+    queries = {d["query"] for d in (ps.get("disambiguation") or [])}
+    for q in exp.get("disambiguation_queries", []):
+        if q not in queries:
+            problems.append(f"'{q}' 동명이서 선택지 없음")
+    if "all_plans_visit" in exp:
+        lid = exp["all_plans_visit"]
+        if not ps["plans"] or any(lid not in [v["library_id"] for v in p["visits"]] for p in ps["plans"]):
+            problems.append(f"모든 안이 {lid}를 들르지 않음")
+    if exp.get("radius_suggestion") and not ps.get("radius_suggestion"):
+        problems.append("반경 확장 제안 없음")
+    return problems
+
+
+async def run_one(sc: dict) -> dict:
+    req = dict(sc["request"])
+    args = {k: req[k] for k in ("books", "origin", "date") if k in req}
+    for k in ("depart_at", "finish_by", "radius_km", "max_libraries", "max_travel_min", "transport", "cards"):
+        if k in req:
+            args[k] = req[k]
+    cons = req.get("constraints", [])
+    if cons:
+        args["must_visit"] = [c["library_id"] for c in cons if c["type"] == "must_visit"]
+        args["exclude"] = [c["library_id"] for c in cons if c["type"] == "exclude"]
+    async with Client(server.mcp, raise_exceptions=True) as client:
+        res = await client.call_tool("plan_library_trip", args)
+    if res.is_error:
+        raise RuntimeError(res.content[0].text if res.content else "도구 오류")
+    return res.structured_content if res.structured_content else json.loads(res.content[0].text)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--mode", default="fixture")
+    ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--show", action="store_true")
+    args = ap.parse_args()
+    files = sorted(SCENARIOS.glob("s*.json"))
+    if args.ids:
+        files = [f for f in files if f.stem in args.ids]
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in files:
+            sc = json.loads(f.read_text(encoding="utf-8"))
+            now = datetime.fromisoformat(sc["now"])
+            outputs = []
+            for _ in range(args.repeat):
+                server.set_service(TripService(load_runtime(args.mode, clock=lambda: now,
+                                                            cache_dir=pathlib.Path(tmp) / "cache")))
+                outputs.append(asyncio.run(run_one(sc)))
+            result = outputs[0]
+            problems = check(sc, result)
+            same = all(json.dumps(o, sort_keys=True, ensure_ascii=False) ==
+                       json.dumps(result, sort_keys=True, ensure_ascii=False) for o in outputs)
+            if not same:
+                problems.append(f"{args.repeat}회 반복 결과가 다름")
+            status = "통과" if not problems else "실패: " + "; ".join(problems)
+            print(f"[{sc['id']}] {sc['title']} — {status}")
+            print(f"    기대 행동: {sc['expected_behavior']}")
+            if args.show:
+                print("\n" + result["text"] + "\n")
+            failed += bool(problems)
+    server.set_service(None)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
