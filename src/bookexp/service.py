@@ -37,6 +37,24 @@ PATHS = {
 }
 
 
+LEDGER_NOTE = "휴관·휴실 정보: 도서관 공지를 운영자가 확인해 입력 (확인일 {checked}). 방문 전 도서관 공지를 확인하세요."
+
+
+def latest_checked_date(paths: list[pathlib.Path]) -> date | None:
+    """운영자 확인 대장(형식 2)의 coverage에서 가장 늦은 확인일 (rechecked_at, 없으면 checked_at). D20 T16 보완."""
+    best: date | None = None
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            continue
+        for c in data.get("coverage", []):
+            v = c.get("rechecked_at") or c.get("checked_at")
+            if v:
+                d = date.fromisoformat(v)
+                best = d if best is None or d > best else best
+    return best
+
+
 class ServiceError(RuntimeError):
     """사용자에게 그대로 보여 줄 수 있는 오류 (키·내부 경로 없음)."""
 
@@ -60,6 +78,7 @@ def load_runtime(
     clock: Callable[[], datetime] | None = None,
     cache_dir: pathlib.Path | None = None,
     router: Router | None = None,
+    closures_dir: pathlib.Path | None = None,
 ) -> Runtime:
     mode = (mode or get_setting("D4L_MODE", "live")).lower()
     if mode not in PATHS:
@@ -69,11 +88,15 @@ def load_runtime(
     if not paths.master.exists():
         raise ServiceError("도서관 마스터가 아직 없습니다 (정보나루 도서관 코드 매칭 T03 필요)")
     libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
-    closure_files = sorted(p for p in paths.closures_dir.glob("*.json")) if paths.closures_dir.exists() else []
+    cdir = closures_dir or paths.closures_dir
+    closure_files = sorted(p for p in cdir.glob("*.json")) if cdir.exists() else []
     notes: list[str] = []
     if closure_files:
         events, coverage = load_closures(closure_files)
         resolver = Resolver(events, coverage)
+        checked = latest_checked_date(closure_files)
+        if checked:
+            notes.append(LEDGER_NOTE.format(checked=checked.isoformat()))
     else:
         resolver = Resolver(coverage=None)
         notes.append("공지 기반 휴관 정보가 없어 정기 휴관 규칙만 적용")

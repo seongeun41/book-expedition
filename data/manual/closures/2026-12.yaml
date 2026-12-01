@@ -1,0 +1,50 @@
+# 운영자 확인 휴관 대장 — 2026년 12월 (decisions.md D19·D20)
+#
+# 사람이 각 도서관의 "12월 휴관안내" 공지와 홈페이지 달력(전체휴관일/자료실휴관일)을 브라우저로 직접 보고
+# 사실(날짜·범위·게시일·공지 URL)만 적는다. 공지 본문은 옮기지 않는다. 프로그램은 snlib.go.kr에 요청하지 않는다.
+#
+# 적는 법
+# - status: confirmed(공지 확인함) | not_posted(공지가 아직 없음) | unchecked(아직 안 봄)
+# - 날짜는 {day: 일, wd: 요일 한 글자} 쌍으로 적는다. 요일이 틀리면 검증에서 막힌다.
+# - notice_url은 공지 상세 페이지 주소창의 URL을 그대로 복사한다 (https://www.snlib.go.kr/{경로}/...).
+# - weekly_rooms_closed: 공지에 "매주 X요일 자료실 휴실" 문장이 있을 때만 [금]처럼 적는다.
+#   그러면 그 요일의 모든 날이 closed_all 또는 closed_rooms에 있어야 검증을 통과한다.
+# - 표준데이터 정기 규칙상 휴관인 날(예: 판교 둘째·넷째 금)은 closed_all에 적는다. 공지와 규칙이 다르면
+#   rule_exceptions에 {day, wd, note: 사유}를 적는다.
+# - 판단이 애매한 날은 uncertain에 {day, wd, scope: all|rooms, note}로 (경고만 나가고 닫지는 않음).
+#
+# 검증·변환: .venv/Scripts/python scripts/build_closures.py   (제출용은 --strict)
+# 2차 대조(12/10): data/processed/closures/2026-12_review.md 표를 홈페이지 화면과 맞춰 보고
+#                   rechecked_at, calendar_checked를 채운다.
+#
+# 아래 값은 전부 비어 있는 틀이다. 기억이나 HANDOFF가 아니라 화면을 보고 채운다.
+month: "2026-12"
+libraries:
+  # ── 필수 4곳 (판교아지트 3 km 안) ──
+  sn-cpg: &blank
+    status: unchecked
+    notice_title: null
+    notice_url: null
+    posted_at: null
+    checked_at: null
+    rechecked_at: null
+    calendar_checked: false
+    weekly_rooms_closed: []
+    closed_all: []
+    closed_rooms: []
+    short_hours: []
+    special_open: []
+    children_room_closed: []
+    extra: []
+    uncertain: []
+    rule_exceptions: []
+  sn-pg: *blank
+  sn-ct: *blank
+  sn-sh: *blank
+  # ── 목표 6곳 (5 km 안) ──
+  sn-uj: *blank
+  sn-sn: *blank
+  sn-gd: *blank
+  sn-bt: *blank
+  sn-bd: *blank
+  sn-jw: *blank
