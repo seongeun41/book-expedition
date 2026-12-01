@@ -460,3 +460,63 @@ def notice_scope(content: str) -> str | None:
     if "단축" in c:
         return "short_hours"
     return None
+
+
+# ── 임시휴관·공사·점검 공지 검색 (공지 목록의 제목 검색, 성남 전체) ─────────────
+
+TEMP_KEYWORDS = ("임시휴관", "휴실", "단축", "공사", "점검")
+FACILITY = re.compile(r"체험관|스마트도서관|열람실|라운지|주차장|강의실|북카페|세미나실|카페|무인|예약대출|엘리베이터|승강기")
+
+
+@dataclass
+class ListedNotice:
+    tag: str          # 목록의 도서관 표시 (예: 판교, 중/어)
+    title: str
+    posted_at: date | None
+    url: str
+
+
+def search_notices(client: SnlibClient, list_url: str, path: str, keyword: str) -> list[ListedNotice]:
+    """공지 목록 제목 검색 1쪽 (전체 도서관). 최신순."""
+    from urllib.parse import urlencode
+
+    q = urlencode({"manageCd": "ALL", "searchCondition": "title", "searchKeyword": keyword, "currentPageNo": 1})
+    soup = BeautifulSoup(client.get(f"{list_url}?{q}"), "html.parser")
+    out = []
+    for tr in soup.select("table tbody tr"):
+        a = tr.find("a")
+        if a is None:
+            continue
+        m = re.search(r"(\d{5,})", (a.get("onclick") or "") + (a.get("href") or ""))
+        tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+        text = " ".join(tds)
+        d = re.search(r"(20\d{2}-\d{2}-\d{2})", text)
+        title = a.get_text(" ", strip=True)
+        tag = next((t for t in tds[1:3] if t and len(t) <= 4 and t != title), "")
+        if m:
+            out.append(ListedNotice(tag=tag, title=title, posted_at=date.fromisoformat(d.group(1)) if d else None,
+                                    url=f"{BASE}/{path}/20001/bbsPostDetail.do?postIdx={m.group(1)}"))
+    return out
+
+
+def tag_to_library(tag: str, names: dict[str, str]) -> str | None:
+    """목록 표시('판교', '중/어')를 도서관 id로. names = {id: 표준 이름}."""
+    if not tag:
+        return None
+    if tag.endswith("/어"):  # '중/어' = 중원어린이, '판/어' = 판교어린이
+        prefix = tag[:-2]
+        hits = [lid for lid, nm in names.items() if nm.startswith(prefix) and "어린이" in nm]
+        return hits[0] if len(hits) == 1 else None
+    return next((lid for lid, nm in names.items() if nm == tag + "도서관"), None)
+
+
+def temp_notice_kind(title: str) -> str | None:
+    """임시 공지 제목 → all | rooms | None(시설 일부라 대출과 무관할 수 있음: 사람이 확인)."""
+    t = re.sub(r"\s+", "", title)
+    if FACILITY.search(t) and "자료실" not in t:
+        return None
+    if "자료실" in t or "휴실" in t:
+        return "rooms"
+    if "휴관" in t:
+        return "all"
+    return None

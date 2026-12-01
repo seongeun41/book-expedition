@@ -29,8 +29,8 @@ from bookexp.closures.ledger import LedgerError, build  # noqa: E402
 from bookexp.closures.rules import WEEKDAY_NAMES, regular_closure_reasons  # noqa: E402
 from bookexp.models import Library  # noqa: E402
 from bookexp.snlib import (  # noqa: E402
-    BASE, SnlibClient, SnlibError, calendar_scope, discover, find_month_notice, notice_scope, parse_calendar,
-    parse_hours, parse_notice,
+    BASE, TEMP_KEYWORDS, SnlibClient, SnlibError, calendar_scope, discover, find_month_notice, notice_scope,
+    parse_calendar, parse_hours, parse_notice, search_notices, tag_to_library, temp_notice_kind,
 )
 
 STD = ROOT / "data" / "processed" / "std_seongnam.json"
@@ -68,6 +68,8 @@ def crawl(month: str, client: SnlibClient) -> tuple[dict, dict, list[str]]:
     conf = {e["library_id"]: e for e in snlib["libraries"]}
     ledger: dict = {"month": month, "libraries": {}}
     report: list[str] = []
+    used_notices: set[str] = set()
+    list_url = None
 
     for lib in target_libraries():
         path, lid = lib.site_path, lib.id
@@ -78,6 +80,9 @@ def crawl(month: str, client: SnlibClient) -> tuple[dict, dict, list[str]]:
                 links.month_notice = find_month_notice(client.get(links.notice_list_url), path, mon)
             entry.update(hours_url=links.hours_url, calendar_url=links.calendar_url,
                          notice_list_url=links.notice_list_url)
+            list_url = list_url or (links.notice_list_url, path)
+            if links.month_notice:
+                used_notices.add(links.month_notice[0].split("postIdx=")[-1])
 
             # 자료실 시간 (사람이 고친 값은 덮어쓰지 않는다)
             hi = parse_hours(client.get(links.hours_url), mon, children_library=lib.is_children)
@@ -147,8 +152,67 @@ def crawl(month: str, client: SnlibClient) -> tuple[dict, dict, list[str]]:
             ledger["libraries"][lid] = {"status": "unchecked"}
             report.append(f"| {lib.std_name} | {lid} | 실패 | - | - | - | - | {e} |")
 
+    temp_report = temp_notices(client, list_url, ledger, used_notices, first, last)
     snlib["libraries"] = [conf[e["library_id"]] for e in snlib["libraries"]]
-    return snlib, ledger, report
+    return snlib, ledger, report + temp_report
+
+
+def other_month(title: str, month: int) -> bool:
+    """제목이 다른 달을 가리키면 True ('11월 휴관안내', '(11.7.토)'). 범위('11~12월')에 대상 달이 있으면 False."""
+    import re
+
+    t = re.sub(r"\s+", "", title)
+    r = re.search(r"(\d{1,2})[~∼-](\d{1,2})월", t)
+    if r:
+        return not int(r.group(1)) <= month <= int(r.group(2))
+    months = {int(x) for x in re.findall(r"(?<!\d)(\d{1,2})월", t)}
+    months |= {int(x) for x in re.findall(r"\((\d{1,2})\.\d{1,2}", t)}
+    return bool(months) and month not in months
+
+
+def temp_notices(client, list_url, ledger, used, first: date, last: date) -> list[str]:
+    """임시휴관·공사·점검 공지(월별 안내 밖)를 제목 검색으로 찾아 대장 extra에 넣거나 '확인 필요'로 남긴다."""
+    if not list_url:
+        return []
+    names = {lb.id: lb.std_name for lb in target_libraries()}
+    seen: dict[str, object] = {}
+    for kw in TEMP_KEYWORDS:
+        for n in search_notices(client, list_url[0], list_url[1], kw):
+            idx = n.url.split("postIdx=")[-1]
+            if idx in used or idx in seen or not n.posted_at:
+                continue
+            if not first - timedelta(days=45) <= n.posted_at <= last:
+                continue
+            if not n.tag:  # 목록 제목 앞의 도서관 표시 ('판교', '중/어')
+                head, _, rest = n.title.partition(" ")
+                if tag_to_library(head, names):
+                    n.tag, n.title = head, rest
+            if other_month(n.title, first.month):
+                continue
+            seen[idx] = n
+    rows = []
+    for idx, n in sorted(seen.items()):
+        lid = tag_to_library(n.tag, names)
+        kind = temp_notice_kind(n.title)
+        added = []
+        if lid and kind and lid in ledger["libraries"] and ledger["libraries"][lid].get("status") == "confirmed":
+            led = ledger["libraries"][lid]
+            have = {x["day"] for x in led["closed_all"] + led["closed_rooms"] + led["extra"]}
+            nt = parse_notice(client.get(n.url))
+            for m, dd, wd, content in nt.items:
+                if (m, ) != (first.month, ) or not 1 <= dd <= last.day or dd in have:
+                    continue
+                scope = notice_scope(content) if notice_scope(content) in ("all", "rooms") else kind
+                led["extra"].append({"day": dd, "wd": WEEKDAY_NAMES[date(first.year, m, dd).weekday()],
+                                     "scope": scope, "note": n.title[:40], "url": n.url,
+                                     "posted_at": n.posted_at.isoformat()})
+                added.append(dd)
+        status = f"대장에 {len(added)}일 추가" if added else "확인 필요 (날짜·범위를 자동으로 못 읽음)"
+        rows.append(f"| {names.get(lid, n.tag or '?')} | {lid or '-'} | 임시 공지 | - | - | - | - | "
+                    f"{n.posted_at} '{n.title[:40]}' — {status} ({n.url}) |")
+    if not rows:
+        rows.append(f"| (전체) | - | 임시 공지 | - | - | - | - | {first:%Y-%m} 전후 45일 안에 임시휴관·휴실·단축·공사·점검 공지 없음 |")
+    return rows
 
 
 def main(argv: list[str] | None = None) -> int:

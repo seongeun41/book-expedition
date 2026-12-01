@@ -157,3 +157,51 @@ def test_client_daily_cache_and_guards(tmp_path):
                            transport=httpx.MockTransport(handler), interval=0)
     tomorrow.get("/pg/index.do")
     assert len(calls) == 3
+
+
+# ── 임시휴관·공사·점검 공지 ─────────────────────────────────────────
+
+
+def test_temp_notice_helpers():
+    from bookexp.snlib import tag_to_library, temp_notice_kind
+
+    names = {"sn-pg": "판교도서관", "sn-cjw": "중원어린이도서관", "sn-gd": "고등도서관"}
+    assert tag_to_library("판교", names) == "sn-pg" and tag_to_library("중/어", names) == "sn-cjw"
+    assert tag_to_library("[공사]", names) is None
+    assert temp_notice_kind("판교도서관 임시휴관 안내") == "all"
+    assert temp_notice_kind("장서점검에 따른 자료실 임시휴관 안내") == "rooms"
+    assert temp_notice_kind("AR동화체험관 임시휴관 안내") is None  # 시설 일부: 사람이 확인
+    assert temp_notice_kind("황새울스마트도서관 임시휴관 안내") is None
+
+
+def test_other_month_filter():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from crawl_snlib import other_month
+
+    assert other_month("2026년 11월 운중도서관 휴관ㆍ휴실 안내", 12)
+    assert other_month("[공사] 주민자치센터 타일공사 안내 (11.7.토)", 12)
+    assert not other_month("[휴관] 11~12월 고등도서관 휴관일 안내", 12)
+    assert not other_month("판교도서관 임시휴관 안내", 12)
+
+
+def test_search_notices(tmp_path):
+    from bookexp.snlib import search_notices
+
+    html = """<table><tbody>
+      <tr><td>77</td><td><a href="#javascript" onclick="javascript:fnDetail('204000'); return false;">고등 [임시휴관] 청사방수공사로 인한 임시휴관 안내</a></td><td>2026-08-10</td><td>242</td></tr>
+    </tbody></table>"""
+    seen = []
+
+    def handler(request):
+        seen.append(request.url)
+        return httpx.Response(200, text=html)
+
+    c = SnlibClient(tmp_path, clock=lambda: datetime(2026, 12, 1, tzinfo=KST), transport=httpx.MockTransport(handler),
+                    interval=0)
+    got = search_notices(c, "https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do", "pg", "임시휴관")
+    assert got[0].posted_at == date(2026, 8, 10) and got[0].url.endswith("postIdx=204000")
+    assert got[0].title.startswith("고등 [임시휴관]")
+    assert seen[0].params["searchCondition"] == "title" and seen[0].params["manageCd"] == "ALL"
