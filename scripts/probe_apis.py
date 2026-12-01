@@ -14,9 +14,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # 시연 지역: 경기도 성남시 (판교 중심)
-# 정보나루 지역 코드는 매뉴얼에서 확인하지 못했다. 확인 전까지 None.
-D4L_REGION = None  # 미확인
-D4L_DTL_REGION = None  # 미확인 (성남시)
+# 출처: 정보나루 API 매뉴얼 PDF (https://www.data4library.kr/downloadApiManual , 버전 v20260620, 2026-12-01 내려받아 확인).
+#   - 매뉴얼 지역 코드표(PDF 65쪽)에서 31 = 경기도, 31020 = 성남시를 확인 (글꼴에 텍스트가 없어 페이지를 이미지로 렌더링해 읽음).
+# 엔드포인트 파라미터 이름 출처: 같은 매뉴얼 4쪽(libSrch), 39쪽(libSrchByBook), 34쪽(bookExist), 49~50쪽(srchBooks).
+D4L_REGION = "31"  # 경기도 (매뉴얼 65쪽 코드표, 이미지로 라벨 확인 2026-12-01)
+D4L_DTL_REGION = "31020"  # 성남시 (같은 표. 구 코드 31021 수정·31022 중원·31023 분당도 있음 → T01b에서 31020만으로 19곳이 나오는지 확인)
 TEST_TITLE = "구름빵"
 
 

@@ -1,0 +1,240 @@
+{
+  "_mock": true,
+  "entries": {
+    "region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 공원로 370번길 26",
+              "closed": "매주월요일",
+              "homepage": "https://lib.goe.go.kr/sn/",
+              "latitude": "37.44663585",
+              "libCode": "MOCK_sn-8a668253",
+              "libName": "경기성남교육도서관",
+              "longitude": "127.1500988",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 불정로 110",
+              "closed": "둘째 주 월+넷째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/bd",
+              "latitude": "37.358103",
+              "libCode": "MOCK_sn-bd",
+              "libName": "분당도서관",
+              "longitude": "127.116568",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 복정로 118번길 7",
+              "closed": "둘째 주 금+넷째 주 금+설 연휴+추석 연휴+신정",
+              "homepage": "https://www.snlib.go.kr/bj",
+              "latitude": "37.463756",
+              "libCode": "MOCK_sn-bj",
+              "libName": "복정도서관",
+              "longitude": "127.127865",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 문정로 145(율동), 책테마파크도서관",
+              "closed": "월+법정공휴일",
+              "homepage": "https://www.snlib.go.kr/bt",
+              "latitude": "37.383356",
+              "libCode": "MOCK_sn-bt",
+              "libName": "책테마파크도서관",
+              "longitude": "127.150002",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 중원구 산성대로 408",
+              "closed": "월+법정공휴일",
+              "homepage": "https://www.snlib.go.kr/cjw",
+              "latitude": "37.448098",
+              "libCode": "MOCK_sn-cjw",
+              "libName": "중원어린이도서관",
+              "longitude": "127.158799",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교역로 75(백현동)",
+              "closed": "둘째 주 월+넷째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/cpg",
+              "latitude": "37.387523",
+              "libCode": "MOCK_sn-cpg",
+              "libName": "판교어린이도서관",
+              "longitude": "127.107664",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교로 546",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/ct",
+              "latitude": "37.404058",
+              "libCode": "MOCK_sn-ct",
+              "libName": "중앙도서관",
+              "longitude": "127.134792",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 대왕판교로 980,고등행정복지센터 3층",
+              "closed": "월+법정공휴일+설 연휴+추석 연휴+신정",
+              "homepage": "https://www.snlib.go.kr/gd",
+              "latitude": "37.427701",
+              "libCode": "MOCK_sn-gd",
+              "libName": "고등도서관",
+              "longitude": "127.1023",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 미금일로 105(구미동)",
+              "closed": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/gm",
+              "latitude": "37.34553",
+              "libCode": "MOCK_sn-gm",
+              "libName": "구미도서관",
+              "longitude": "127.107689",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 중원구 희망로 403",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/hor",
+              "latitude": "37.441597",
+              "libCode": "MOCK_sn-hor",
+              "libName": "해오름도서관",
+              "longitude": "127.159448",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 중원구 원터로 17번길 46(성남동)",
+              "closed": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/jw",
+              "latitude": "37.430228",
+              "libCode": "MOCK_sn-jw",
+              "libName": "중원도서관",
+              "longitude": "127.140164",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 구미로 111(구미동)",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/mjg",
+              "latitude": "37.339621",
+              "libCode": "MOCK_sn-mjg",
+              "libName": "무지개도서관",
+              "longitude": "127.120829",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 논골로 23번길 2",
+              "closed": "월+법정공휴일",
+              "homepage": "https://www.snlib.go.kr/ng",
+              "latitude": "37.456196",
+              "libCode": "MOCK_sn-ng",
+              "libName": "논골도서관",
+              "longitude": "127.159974",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 중앙공원로 77",
+              "closed": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/sh",
+              "latitude": "37.383553",
+              "libCode": "MOCK_sn-sh",
+              "libName": "서현도서관",
+              "longitude": "127.132432",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 수정로332번길 32",
+              "closed": "둘째 주 월+넷째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/sj",
+              "latitude": "37.45219",
+              "libCode": "MOCK_sn-sj",
+              "libName": "수정도서관",
+              "longitude": "127.152973",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 불정로272",
+              "closed": "둘째 주 금+넷째 주 금+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/sn/index.do",
+              "latitude": "37.367596",
+              "libCode": "MOCK_sn-sn",
+              "libName": "수내도서관",
+              "longitude": "127.129022",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교원로81번길 9(운중동)",
+              "closed": "첫째 주 월+셋째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/uj",
+              "latitude": "37.39004",
+              "libCode": "MOCK_sn-uj",
+              "libName": "운중도서관",
+              "longitude": "127.075108",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 수정구 위례순환로 125, 위례행정복지센터 3층 및 4층",
+              "closed": "월+법정공휴일+설 연휴+추석 연휴+신정",
+              "homepage": "https://www.snlib.go.kr/wr",
+              "latitude": "37.471381",
+              "libCode": "MOCK_sn-wr",
+              "libName": "위례도서관",
+              "longitude": "127.142316",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 19
+      }
+    }
+  }
+}

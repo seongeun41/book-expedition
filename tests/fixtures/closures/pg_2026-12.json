@@ -1,0 +1,46 @@
+[
+  {
+    "confidence": 1.0,
+    "date": "2026-12-04",
+    "hours": null,
+    "library_id": "sn-pg",
+    "note": "자료실 휴실, 일반열람실 개방",
+    "posted_at": null,
+    "scope": "rooms",
+    "source_url": "https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do",
+    "type": "temporary"
+  },
+  {
+    "confidence": 1.0,
+    "date": "2026-12-11",
+    "hours": null,
+    "library_id": "sn-pg",
+    "note": "전체휴관",
+    "posted_at": null,
+    "scope": "all",
+    "source_url": "https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do",
+    "type": "regular"
+  },
+  {
+    "confidence": 1.0,
+    "date": "2026-12-18",
+    "hours": null,
+    "library_id": "sn-pg",
+    "note": "자료실 휴실",
+    "posted_at": null,
+    "scope": "rooms",
+    "source_url": "https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do",
+    "type": "temporary"
+  },
+  {
+    "confidence": 1.0,
+    "date": "2026-12-25",
+    "hours": null,
+    "library_id": "sn-pg",
+    "note": "전체휴관(성탄절)",
+    "posted_at": null,
+    "scope": "all",
+    "source_url": "https://www.snlib.go.kr/pg/menu/10551/bbs/20001/bbsPostList.do",
+    "type": "holiday"
+  }
+]

@@ -1,0 +1,257 @@
+{
+  "_mock": true,
+  "entries": {
+    "isbn=9790000000011&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교역로 75(백현동)",
+              "closed": "둘째 주 월+넷째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/cpg",
+              "latitude": "37.387523",
+              "libCode": "MOCK_sn-cpg",
+              "libName": "판교어린이도서관",
+              "longitude": "127.107664",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "isbn=9790000000012&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 1
+      }
+    },
+    "isbn=9790000000021&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교로 546",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/ct",
+              "latitude": "37.404058",
+              "libCode": "MOCK_sn-ct",
+              "libName": "중앙도서관",
+              "longitude": "127.134792",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 중앙공원로 77",
+              "closed": "첫째 주 금+셋째 주 금+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/sh",
+              "latitude": "37.383553",
+              "libCode": "MOCK_sn-sh",
+              "libName": "서현도서관",
+              "longitude": "127.132432",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 3
+      }
+    },
+    "isbn=9790000000022&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000023&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000024&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000025&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000026&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000027&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000031&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교로 546",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/ct",
+              "latitude": "37.404058",
+              "libCode": "MOCK_sn-ct",
+              "libName": "중앙도서관",
+              "longitude": "127.134792",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "isbn=9790000000041&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교역로 75(백현동)",
+              "closed": "둘째 주 월+넷째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/cpg",
+              "latitude": "37.387523",
+              "libCode": "MOCK_sn-cpg",
+              "libName": "판교어린이도서관",
+              "longitude": "127.107664",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교로 546",
+              "closed": "첫째 주 월+셋째 주 월+신정+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/ct",
+              "latitude": "37.404058",
+              "libCode": "MOCK_sn-ct",
+              "libName": "중앙도서관",
+              "longitude": "127.134792",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교원로81번길 9(운중동)",
+              "closed": "첫째 주 월+셋째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/uj",
+              "latitude": "37.39004",
+              "libCode": "MOCK_sn-uj",
+              "libName": "운중도서관",
+              "longitude": "127.075108",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 3
+      }
+    },
+    "isbn=9790000000051&region=MOCK": {
+      "response": {
+        "libs": [
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교공원로 4길 27(판교동)",
+              "closed": "둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/pg",
+              "latitude": "37.391898",
+              "libCode": "MOCK_sn-pg",
+              "libName": "판교도서관",
+              "longitude": "127.090871",
+              "operatingTime": ""
+            }
+          },
+          {
+            "lib": {
+              "address": "경기도 성남시 분당구 판교원로81번길 9(운중동)",
+              "closed": "첫째 주 월+셋째 주 월+1월1일+설 연휴+추석 연휴",
+              "homepage": "https://www.snlib.go.kr/uj",
+              "latitude": "37.39004",
+              "libCode": "MOCK_sn-uj",
+              "libName": "운중도서관",
+              "longitude": "127.075108",
+              "operatingTime": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "isbn=9790000000053&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000061&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    },
+    "isbn=9790000000062&region=MOCK": {
+      "response": {
+        "libs": [],
+        "numFound": 0
+      }
+    }
+  }
+}

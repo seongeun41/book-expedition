@@ -1,0 +1,161 @@
+{
+  "_mock": true,
+  "entries": {
+    "isbn13=9790000000011&libCode=MOCK_sn-cpg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000011",
+          "libCode": "MOCK_sn-cpg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000011&libCode=MOCK_sn-pg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000011",
+          "libCode": "MOCK_sn-pg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000012&libCode=MOCK_sn-pg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000012",
+          "libCode": "MOCK_sn-pg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000021&libCode=MOCK_sn-ct": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000021",
+          "libCode": "MOCK_sn-ct"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "N"
+        }
+      }
+    },
+    "isbn13=9790000000021&libCode=MOCK_sn-pg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000021",
+          "libCode": "MOCK_sn-pg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000021&libCode=MOCK_sn-sh": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000021",
+          "libCode": "MOCK_sn-sh"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000031&libCode=MOCK_sn-ct": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000031",
+          "libCode": "MOCK_sn-ct"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000031&libCode=MOCK_sn-pg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000031",
+          "libCode": "MOCK_sn-pg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000041&libCode=MOCK_sn-cpg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000041",
+          "libCode": "MOCK_sn-cpg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000041&libCode=MOCK_sn-ct": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000041",
+          "libCode": "MOCK_sn-ct"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000041&libCode=MOCK_sn-uj": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000041",
+          "libCode": "MOCK_sn-uj"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    },
+    "isbn13=9790000000051&libCode=MOCK_sn-pg": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000051",
+          "libCode": "MOCK_sn-pg"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "N"
+        }
+      }
+    },
+    "isbn13=9790000000051&libCode=MOCK_sn-uj": {
+      "response": {
+        "request": {
+          "isbn13": "9790000000051",
+          "libCode": "MOCK_sn-uj"
+        },
+        "result": {
+          "hasBook": "Y",
+          "loanAvailable": "Y"
+        }
+      }
+    }
+  }
+}

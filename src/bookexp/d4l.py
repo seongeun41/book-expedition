@@ -1,0 +1,204 @@
+"""도서관 정보나루 접근 계층 (decisions.md D15).
+
+`books.py`·`holdings.py`는 이 모듈의 `D4LClient`만 쓴다. 응답은 원본 JSON(`response` 포함) 그대로다.
+
+- `LiveD4LClient`   : http://data4library.kr/api/{endpoint} 호출. 오류·로그에서 키를 가린다.
+- `FixtureD4LClient`: tests/fixtures/d4l/{endpoint}.json 의 `entries`에서 꺼낸다.
+- `CachedD4LClient` : 하루 캐시 + 호출 수 카운터. 위 둘을 모두 감쌀 수 있다.
+
+`live`에서 실패해도 목업으로 바꾸지 않는다 (가짜 소장 정보가 사용자에게 나가면 안 됨).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import pathlib
+from datetime import date, datetime, timedelta
+from typing import Any, Callable, Protocol
+
+import httpx
+
+from .config import CACHE, FIXTURES, get_setting, mask
+from .models import KST
+
+BASE_URL = "http://data4library.kr/api/"
+ENDPOINTS = ("libSrch", "srchBooks", "libSrchByBook", "bookExist")
+_KEY_EXCLUDE = {"authKey", "format", "pageNo", "pageSize"}
+DAILY_SOFT_LIMIT = 400  # D13-8: 넘으면 반경 확장을 건너뛴다
+DAILY_HARD_LIMIT = 500  # IP 미등록 한도
+
+
+class D4LError(RuntimeError):
+    """정보나루가 오류를 돌려줬거나 호출에 실패했다 (메시지는 키가 가려져 있음)."""
+
+
+class FixtureMissing(KeyError):
+    """목업에 없는 요청. 빠진 픽스처가 조용히 지나가지 않게 한다."""
+
+
+class D4LClient(Protocol):
+    def get(self, endpoint: str, params: dict[str, str]) -> dict: ...
+
+
+def canonical_key(params: dict[str, Any]) -> str:
+    """authKey·format·pageNo·pageSize를 뺀 파라미터를 이름순 `k=v&k=v`로 (D15)."""
+    items = sorted((k, str(v)) for k, v in params.items() if k not in _KEY_EXCLUDE and v is not None)
+    return "&".join(f"{k}={v}" for k, v in items)
+
+
+def response_error(payload: dict) -> str | None:
+    resp = payload.get("response") if isinstance(payload, dict) else None
+    if not isinstance(resp, dict):
+        return "응답에 response가 없음"
+    err = resp.get("error")
+    return str(err) if err else None
+
+
+class LiveD4LClient:
+    def __init__(self, auth_key: str, *, timeout: float = 20.0, transport: httpx.BaseTransport | None = None):
+        if not auth_key:
+            raise D4LError("정보나루 인증키(DATA4LIBRARY_API_KEY)가 없습니다")
+        self._key = auth_key
+        self._http = httpx.Client(base_url=BASE_URL, timeout=timeout, transport=transport)
+
+    def _mask(self, text: str) -> str:
+        return mask(text, [self._key])
+
+    def get(self, endpoint: str, params: dict[str, str]) -> dict:
+        if endpoint not in ENDPOINTS:
+            raise ValueError(f"모르는 엔드포인트: {endpoint}")
+        query = {**{k: str(v) for k, v in params.items() if v is not None}, "authKey": self._key, "format": "json"}
+        try:
+            r = self._http.get(endpoint, params=query)
+            r.raise_for_status()
+            payload = r.json()
+        except (httpx.HTTPError, ValueError) as e:
+            raise D4LError(self._mask(f"{endpoint} 호출 실패: {e!r}")) from None
+        err = response_error(payload)
+        if err:
+            raise D4LError(self._mask(f"{endpoint} 오류: {err}"))
+        return payload
+
+
+class FixtureD4LClient:
+    def __init__(self, root: pathlib.Path | None = None):
+        self.root = root or (FIXTURES / "d4l")
+        self._files: dict[str, dict] = {}
+        self.requests: list[tuple[str, str]] = []
+
+    def _entries(self, endpoint: str) -> dict:
+        if endpoint not in self._files:
+            path = self.root / f"{endpoint}.json"
+            data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"entries": {}}
+            self._files[endpoint] = data.get("entries", {})
+        return self._files[endpoint]
+
+    def get(self, endpoint: str, params: dict[str, str]) -> dict:
+        if endpoint not in ENDPOINTS:
+            raise ValueError(f"모르는 엔드포인트: {endpoint}")
+        key = canonical_key(params)
+        self.requests.append((endpoint, key))
+        entries = self._entries(endpoint)
+        if key in entries:
+            return json.loads(json.dumps(entries[key]))  # 복사본
+        if endpoint == "bookExist":
+            return {
+                "response": {
+                    "request": {"isbn13": str(params.get("isbn13", "")), "libCode": str(params.get("libCode", ""))},
+                    "result": {"hasBook": "N", "loanAvailable": "N"},
+                }
+            }
+        raise FixtureMissing(f"목업 없음: {endpoint} {key}")
+
+
+class CachedD4LClient:
+    """하루 캐시: data/processed/cache/d4l/{YYYY-MM-DD}/{endpoint}/{sha1(정규 키)}.json.
+
+    같은 날 같은 요청은 inner를 부르지 않는다. 오류 응답은 캐시하지 않는다.
+    호출 수는 같은 날 폴더의 `_calls.json`에 쌓는다.
+    """
+
+    def __init__(
+        self,
+        inner: D4LClient,
+        cache_dir: pathlib.Path | None = None,
+        clock: Callable[[], datetime] | None = None,
+        hard_limit: int = DAILY_HARD_LIMIT,
+    ):
+        self.inner = inner
+        self.cache_dir = cache_dir or (CACHE / "d4l")
+        self.clock = clock or (lambda: datetime.now(KST))
+        self.hard_limit = hard_limit
+
+    def today(self) -> date:
+        now = self.clock()
+        return (now.astimezone(KST) if now.tzinfo else now.replace(tzinfo=KST)).date()
+
+    def as_of(self) -> date:
+        """대출 가능 여부의 기준일 = 캐시 날짜 - 1일 (정보나루는 전날 기준)."""
+        return self.today() - timedelta(days=1)
+
+    def _day_dir(self) -> pathlib.Path:
+        return self.cache_dir / self.today().isoformat()
+
+    def _calls_path(self) -> pathlib.Path:
+        return self._day_dir() / "_calls.json"
+
+    def calls_today(self) -> dict[str, int]:
+        p = self._calls_path()
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+    def total_calls_today(self) -> int:
+        return self.calls_today().get("total", 0)
+
+    def _count(self, endpoint: str) -> None:
+        calls = self.calls_today()
+        calls[endpoint] = calls.get(endpoint, 0) + 1
+        calls["total"] = calls.get("total", 0) + 1
+        _atomic_write(self._calls_path(), json.dumps(calls, ensure_ascii=False, sort_keys=True, indent=1))
+
+    def get(self, endpoint: str, params: dict[str, str]) -> dict:
+        key = canonical_key(params)
+        path = self._day_dir() / endpoint / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".json")
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))["response"]
+        if self.total_calls_today() >= self.hard_limit:
+            raise D4LError(f"오늘 정보나루 호출 한도({self.hard_limit}건)에 도달했습니다")
+        payload = self.inner.get(endpoint, params)
+        self._count(endpoint)
+        if response_error(payload):
+            return payload
+        record = {
+            "params": {k: str(v) for k, v in sorted(params.items()) if k not in ("authKey",)},
+            "fetched_at": self.clock().isoformat(),
+            "response": payload,
+        }
+        _atomic_write(path, json.dumps(record, ensure_ascii=False, indent=1))
+        return payload
+
+
+def _atomic_write(path: pathlib.Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def make_client(
+    mode: str | None = None,
+    *,
+    cache_dir: pathlib.Path | None = None,
+    clock: Callable[[], datetime] | None = None,
+    fixture_root: pathlib.Path | None = None,
+) -> CachedD4LClient:
+    """`D4L_MODE`(fixture|live, 기본 live)에 맞는 캐시 클라이언트. live 실패 시 목업으로 바꾸지 않는다."""
+    mode = (mode or get_setting("D4L_MODE", "live")).lower()
+    if mode == "fixture":
+        inner: D4LClient = FixtureD4LClient(fixture_root)
+        cache_dir = cache_dir or (CACHE / "d4l_fixture")
+    elif mode == "live":
+        inner = LiveD4LClient(get_setting("DATA4LIBRARY_API_KEY"))
+    else:
+        raise ValueError(f"D4L_MODE는 fixture 또는 live: {mode!r}")
+    return CachedD4LClient(inner, cache_dir=cache_dir, clock=clock)

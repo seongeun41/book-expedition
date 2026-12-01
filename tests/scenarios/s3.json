@@ -1,0 +1,16 @@
+{
+  "id": "s3",
+  "title": "주말 동명이서 (12/19 토, 정자역)",
+  "expected_behavior": "토요일 시간을 적용하고, 동명이서 '모모'에 대해 선택지를 한 번 묻는다.",
+  "now": "2026-12-19T08:00:00+09:00",
+  "request": {
+    "books": [
+      {"title": "모모"},
+      {"title": "구름빵"}
+    ],
+    "origin": {"source": "preset", "label": "정자역", "lat": 37.3666515, "lng": 127.1084366},
+    "date": "2026-12-19",
+    "depart_at": "14:00"
+  },
+  "expect": {"disambiguation_queries": ["모모"]}
+}

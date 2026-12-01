@@ -1,0 +1,20 @@
+{
+  "id": "s4",
+  "title": "제약 must_visit (12/16 수, 서현역)",
+  "expected_behavior": "must_visit 제약으로 중앙도서관(sn-ct)을 모든 안에 포함한다.",
+  "now": "2026-12-16T08:00:00+09:00",
+  "request": {
+    "books": [
+      {"title": "구름빵"},
+      {"title": "어린 왕자"},
+      {"title": "아몬드"},
+      {"title": "긴긴밤"},
+      {"title": "불편한 편의점"}
+    ],
+    "origin": {"source": "preset", "label": "서현역", "lat": 37.3849098, "lng": 127.1233331},
+    "date": "2026-12-16",
+    "depart_at": "10:00",
+    "constraints": [{"type": "must_visit", "library_id": "sn-ct"}]
+  },
+  "expect": {"all_plans_visit": "sn-ct"}
+}

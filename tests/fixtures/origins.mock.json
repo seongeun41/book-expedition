@@ -1,0 +1,34 @@
+{
+  "_mock": true,
+  "_note": "목업 전용, 카카오 좌표로 교체 예정. 좌표는 OpenStreetMap Nominatim 검색 결과 중 실제 조회한 값만 쓴다 (2026-12-01 조회).",
+  "origins": {
+    "판교아지트": {
+      "lat": 37.3954200,
+      "lng": 127.1103906,
+      "matched_name": "카카오 판교아지트",
+      "source_url": "https://nominatim.openstreetmap.org/search?q=%ED%8C%90%EA%B5%90%EC%95%84%EC%A7%80%ED%8A%B8+%EC%84%B1%EB%82%A8&format=jsonv2&limit=3&countrycodes=kr",
+      "_note": "목업 전용, 카카오 좌표로 교체 예정"
+    },
+    "판교역": {
+      "lat": 37.3943732,
+      "lng": 127.1111517,
+      "matched_name": "판교 (railway station)",
+      "source_url": "https://nominatim.openstreetmap.org/search?q=%ED%8C%90%EA%B5%90%EC%97%AD+%EC%84%B1%EB%82%A8&format=jsonv2&limit=3&countrycodes=kr",
+      "_note": "목업 전용, 카카오 좌표로 교체 예정"
+    },
+    "정자역": {
+      "lat": 37.3666515,
+      "lng": 127.1084366,
+      "matched_name": "정자 (railway station)",
+      "source_url": "https://nominatim.openstreetmap.org/search?q=%EC%A0%95%EC%9E%90%EC%97%AD+%EC%84%B1%EB%82%A8&format=jsonv2&limit=3&countrycodes=kr",
+      "_note": "목업 전용, 카카오 좌표로 교체 예정"
+    },
+    "서현역": {
+      "lat": 37.3849098,
+      "lng": 127.1233331,
+      "matched_name": "서현 (railway station)",
+      "source_url": "https://nominatim.openstreetmap.org/search?q=%EC%84%9C%ED%98%84%EC%97%AD+%EC%84%B1%EB%82%A8&format=jsonv2&limit=3&countrycodes=kr",
+      "_note": "목업 전용, 카카오 좌표로 교체 예정"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "s2",
+  "title": "핵심 (12/18 금, 판교아지트)",
+  "expected_behavior": "판교도서관(공지상 자료실 휴실)과 서현도서관(정기 휴관)을 제외하고, 어린 왕자는 자료실 휴실로 closed_only 사유를 단다.",
+  "now": "2026-12-18T08:00:00+09:00",
+  "request": {
+    "books": [
+      {"title": "구름빵"},
+      {"title": "어린 왕자"},
+      {"title": "아몬드"},
+      {"title": "긴긴밤"},
+      {"title": "불편한 편의점"}
+    ],
+    "origin": {"source": "preset", "label": "판교아지트", "lat": 37.3954200, "lng": 127.1103906},
+    "date": "2026-12-18",
+    "depart_at": "10:00"
+  },
+  "expect": {
+    "excluded_include": ["sn-pg", "sn-sh"],
+    "closed_only_titles": ["어린 왕자"]
+  }
+}

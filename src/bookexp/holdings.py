@@ -1,0 +1,166 @@
+"""소장 어댑터 (T07, decisions.md D15 '호출 절차').
+
+ISBN마다 libSrchByBook(지역) 1건 → 소장 도서관 중 **범위 안**(`in_scope`, `d4l_code` 있음, 반경 이내)인 곳만
+bookExist(`isbn13`, `libCode`). 하루 캐시·호출 수 카운터·키 마스킹은 `d4l.CachedD4LClient`가 맡는다.
+
+- 결과에 없는 (도서관, ISBN) 조합은 '소장하지 않음'이다.
+- `availability`는 (library_id, isbn) 순. 호출 순서도 ISBN 첫 등장 순 → 도서관 id 순으로 고정.
+- 휴관 여부는 보지 않는다 (D13-2: 휴관 도서관도 소장 조회는 한다).
+- 응답 필드는 아직 실제 API로 검증되지 않았다 (D15). 없는 필드·숫자 문자열에 관대하게 읽는다.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+
+from .config import get_setting
+from .d4l import D4LClient, D4LError, response_error
+from .models import Availability, Library, Work
+from .router import haversine_km
+
+MOCK_REGION = "MOCK"
+_YES = {"Y", "YES", "TRUE", "1"}
+
+
+@dataclass(frozen=True)
+class HoldingsResult:
+    availability: list[Availability]
+    as_of: date
+    calls_today: int
+
+
+def region_params(mode: str) -> dict[str, str]:
+    """libSrchByBook 지역 파라미터. fixture면 목업 지역, live면 설정 `D4L_REGION`·`D4L_DTL_REGION`."""
+    m = (mode or "").strip().lower()
+    if m == "fixture":
+        return {"region": MOCK_REGION}
+    if m == "live":
+        region = get_setting("D4L_REGION").strip()
+        dtl_region = get_setting("D4L_DTL_REGION").strip()
+        if not region or not dtl_region:
+            raise D4LError("정보나루 지역 코드(D4L_REGION·D4L_DTL_REGION)가 설정되지 않았습니다")
+        return {"region": region, "dtl_region": dtl_region}
+    raise ValueError(f"D4L_MODE는 fixture 또는 live: {mode!r}")
+
+
+# ── 응답 파싱 (관대하게) ────────────────────────────────────────────
+
+
+def _str(v: Any) -> str:
+    return "" if v is None else str(v).strip()
+
+
+def _yes(v: Any) -> bool:
+    if isinstance(v, bool):
+        return v
+    return _str(v).upper() in _YES
+
+
+def _resp(payload: dict, endpoint: str) -> dict:
+    err = response_error(payload)
+    if err:
+        raise D4LError(f"{endpoint} 오류: {err}")
+    resp = payload.get("response")
+    return resp if isinstance(resp, dict) else {}
+
+
+def parse_lib_codes(payload: dict) -> list[str]:
+    """libSrchByBook 응답 → 소장 도서관 코드 (정렬, 중복 제거)."""
+    libs = _resp(payload, "libSrchByBook").get("libs") or []
+    if isinstance(libs, dict):
+        libs = [libs]
+    codes: set[str] = set()
+    for item in libs:
+        lib = item.get("lib", item) if isinstance(item, dict) else None
+        if isinstance(lib, dict):
+            code = _str(lib.get("libCode"))
+            if code:
+                codes.add(code)
+    return sorted(codes)
+
+
+def parse_book_exist(payload: dict) -> tuple[bool, bool]:
+    """bookExist 응답 → (has_book, loan_available). 소장하지 않으면 대출 가능도 False."""
+    result = _resp(payload, "bookExist").get("result") or {}
+    if not isinstance(result, dict):
+        result = {}
+    has = _yes(result.get("hasBook"))
+    return has, has and _yes(result.get("loanAvailable"))
+
+
+# ── 조회 ────────────────────────────────────────────────────────────
+
+
+class _Counting:
+    """캐시 클라이언트가 아닐 때 이번 조회의 호출 수를 센다."""
+
+    def __init__(self, inner: D4LClient):
+        self.inner = inner
+        self.n = 0
+
+    def get(self, endpoint: str, params: dict[str, str]) -> dict:
+        self.n += 1
+        return self.inner.get(endpoint, params)
+
+
+def _as_of(client: D4LClient, today: date | None) -> date:
+    fn = getattr(client, "as_of", None)
+    if callable(fn):
+        return fn()
+    if today is not None:
+        return today - timedelta(days=1)
+    raise ValueError("기준일을 정할 수 없습니다: 캐시 클라이언트가 아니면 today를 넘겨 주세요")
+
+
+def libraries_in_range(
+    libraries: list[Library], origin: tuple[float, float], radius_km: float
+) -> dict[str, list[Library]]:
+    """`d4l_code` → 범위 안 도서관들 (in_scope, 코드 있음, 직선거리 <= 반경). 도서관은 id순."""
+    out: dict[str, list[Library]] = {}
+    for lib in sorted(libraries, key=lambda lb: lb.id):
+        if lib.in_scope and lib.d4l_code and haversine_km(origin, (lib.lat, lib.lng)) <= radius_km:
+            out.setdefault(lib.d4l_code, []).append(lib)
+    return out
+
+
+def lookup_holdings(
+    client: D4LClient,
+    works: list[Work],
+    libraries: list[Library],
+    origin: tuple[float, float],
+    radius_km: float,
+    region: dict[str, str],
+    *,
+    today: date | None = None,
+) -> HoldingsResult:
+    """작품들의 ISBN이 범위 안 도서관에 있는지, 대출 가능한지 (정보나루 전날 기준).
+
+    `today`는 클라이언트에 `as_of()`가 없을 때(캐시 없이 쓸 때)만 쓴다: 기준일 = today − 1일.
+    `calls_today`는 캐시 클라이언트면 그날 누적 호출 수, 아니면 이번 조회의 호출 수.
+    """
+    as_of = _as_of(client, today)
+    counted = _Counting(client)
+    in_range = libraries_in_range(libraries, origin, radius_km)
+
+    isbns: list[str] = []
+    for w in works:
+        for isbn in w.isbns:
+            if isbn not in isbns:
+                isbns.append(isbn)
+
+    rows: list[Availability] = []
+    if in_range:  # 범위 안 도서관이 없으면 호출하지 않는다
+        for isbn in isbns:
+            codes = parse_lib_codes(counted.get("libSrchByBook", {"isbn": isbn, **region}))
+            for code in sorted(c for c in codes if c in in_range):
+                has, loan = parse_book_exist(counted.get("bookExist", {"isbn13": isbn, "libCode": code}))
+                for lib in in_range[code]:
+                    rows.append(
+                        Availability(library_id=lib.id, isbn=isbn, has_book=has, loan_available=loan, as_of=as_of)
+                    )
+    rows.sort(key=lambda a: (a.library_id, a.isbn))
+
+    total = getattr(client, "total_calls_today", None)
+    calls = total() if callable(total) else counted.n
+    return HoldingsResult(availability=rows, as_of=as_of, calls_today=calls)

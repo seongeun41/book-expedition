@@ -1,0 +1,227 @@
+{
+  "_mock": true,
+  "entries": {
+    "title=구름빵": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "백희나 글·그림",
+              "bookImageURL": "",
+              "bookname": "구름빵",
+              "isbn13": "9790000000011",
+              "loan_count": "900",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "백희나 글·그림",
+              "bookImageURL": "",
+              "bookname": "구름빵",
+              "isbn13": "9790000000012",
+              "loan_count": "300",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "title=긴긴밤": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "루리 글·그림",
+              "bookImageURL": "",
+              "bookname": "긴긴밤",
+              "isbn13": "9790000000041",
+              "loan_count": "700",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 1
+      }
+    },
+    "title=모모": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "미하엘 엔데 지음",
+              "bookImageURL": "",
+              "bookname": "모모",
+              "isbn13": "9790000000061",
+              "loan_count": "500",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "이모모 글",
+              "bookImageURL": "",
+              "bookname": "모모",
+              "isbn13": "9790000000062",
+              "loan_count": "300",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "title=불편한 편의점": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "김호연 지음",
+              "bookImageURL": "",
+              "bookname": "불편한 편의점",
+              "isbn13": "9790000000051",
+              "loan_count": "1200",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "김호연 지음",
+              "bookImageURL": "",
+              "bookname": "불편한 편의점 2",
+              "isbn13": "9790000000053",
+              "loan_count": "900",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 2
+      }
+    },
+    "title=아몬드": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "손원평 지음",
+              "bookImageURL": "",
+              "bookname": "아몬드",
+              "isbn13": "9790000000031",
+              "loan_count": "1000",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 1
+      }
+    },
+    "title=어린 왕자": {
+      "response": {
+        "docs": [
+          {
+            "doc": {
+              "authors": "앙투안 드 생텍쥐페리 지음 ; 황현산 옮김",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000021",
+              "loan_count": "2000",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "앙투안 드 생텍쥐페리 지음 ; 황현산 옮김",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000022",
+              "loan_count": "1500",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "생텍쥐페리 지음",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000023",
+              "loan_count": "800",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "생텍쥐페리 지음",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000024",
+              "loan_count": "400",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "생떽쥐베리 글",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000025",
+              "loan_count": "50",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          },
+          {
+            "doc": {
+              "authors": "앙투안 드 생텍쥐페리 지음",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000026",
+              "loan_count": "600",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": "1"
+            }
+          },
+          {
+            "doc": {
+              "authors": "김별 글",
+              "bookImageURL": "",
+              "bookname": "어린 왕자",
+              "isbn13": "9790000000027",
+              "loan_count": "20",
+              "publication_year": "2020",
+              "publisher": "목업출판사",
+              "vol": ""
+            }
+          }
+        ],
+        "numFound": 7
+      }
+    }
+  }
+}
