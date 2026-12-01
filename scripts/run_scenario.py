@@ -3,6 +3,7 @@
 사용: .venv/Scripts/python scripts/run_scenario.py [s1 s2 ...] [--mode fixture|live] [--repeat N] [--show]
 - 시나리오의 `now`를 시계로 쓰므로 언제 돌려도 같은 결과가 나와야 한다.
 - --repeat N: 같은 시나리오를 N번 돌려 결과(JSON)가 모두 같은지 비교한다.
+- --scenarios-dir: 시나리오 폴더 (기본 tests/scenarios = 목업용). 실제 데이터용은 tests/scenarios/live.
 """
 from __future__ import annotations
 
@@ -91,8 +92,14 @@ def main() -> int:
     ap.add_argument("--persist-cache", action="store_true",
                     help="임시 폴더 대신 실제 하루 캐시(data/processed/cache)를 쓴다 — 촬영 전 캐시 채우기용")
     ap.add_argument("--report", type=pathlib.Path, help="일관성 보고서(markdown)를 이 경로에 쓴다 (T20)")
+    ap.add_argument("--scenarios-dir", type=pathlib.Path, default=SCENARIOS,
+                    help="시나리오 폴더 (기본 tests/scenarios = 목업용, 실제 데이터용은 tests/scenarios/live)")
     args = ap.parse_args()
-    files = sorted(SCENARIOS.glob("s*.json"))
+    scenarios_dir = args.scenarios_dir if args.scenarios_dir.is_absolute() else ROOT / args.scenarios_dir
+    files = sorted(scenarios_dir.glob("s*.json"))
+    if not files:
+        print(f"시나리오 없음: {scenarios_dir}")
+        return 2
     if args.ids:
         files = [f for f in files if f.stem in args.ids]
     failed = 0
@@ -130,6 +137,7 @@ def main() -> int:
         lines = [
             "# 일관성 반복 테스트 (T20)", "",
             f"- 모드: 소장 `{args.mode}`, 휴관 {'수집 데이터(data/processed/closures)' if args.real_closures else '목업'}",
+            f"- 시나리오: `{scenarios_dir.relative_to(ROOT).as_posix() if scenarios_dir.is_relative_to(ROOT) else scenarios_dir}`",
             f"- 반복: 시나리오마다 {args.repeat}회, 결과 JSON 전체를 비교", "",
             f"결과: {len(files) - failed}/{len(files)} 통과, 불일치 {sum('불일치' in r for r in rows)}건", "",
             "| id | 시나리오 | 기대 행동 확인 | 반복 | 결과 요약 (안 권수 방문순서 [서명]) | 문제 |",
