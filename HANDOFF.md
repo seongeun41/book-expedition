@@ -49,7 +49,7 @@
 | 도서관 목록·좌표·정기휴관·운영시간·대출 한도 | 전국도서관표준데이터 (data.go.kr/data/15013109) — CSV/JSON 파일 | ✅ 사용 | 성남 공공도서관 기준일 2026-08-21. 성남시립 대출 **6권/14일**, 경기성남교육도서관 10권/21일. 휴관일 형식 예: `둘째 주 금+넷째 주 금+1월1일+설 연휴+추석 연휴`, `월+법정공휴일`. 토요일 `00:00~00:00`은 휴관을 뜻함 |
 | 소장·대출 가능 | 도서관 정보나루 REST (`http://data4library.kr/api/` libSrch, srchBooks, libSrchByBook, bookExist, `format=json`) | ⏳ 키 활성화 대기 ("API 활성화 상태가 아닙니다") | `loanAvailable`은 **전날 기준**. IP 미등록 시 하루 500건 |
 | (참고) 정보나루 공식 MCP | data4library.kr/mcpUtilization | 개발 보조 | 도구 16개. `find_book_nearby`, `check_book_availability`, `search_region_codes`, `search_library_codes` 등. 지역 코드와 도서관 코드 찾을 때 쓰면 편함 |
-| 임시휴관·자료실 휴실·단축 운영 | 성남시도서관 홈페이지 공지 (snlib.go.kr/{lib}/) | ✅ 수집 대상 | 아래 2.2 참고 |
+| 임시휴관·자료실 휴실·단축 운영 | 성남시도서관 홈페이지 공지 (snlib.go.kr/{lib}/) | ⚠️ **자동 수집 금지** (robots.txt `Disallow: /`). 운영자가 직접 열람해 수기 대장에 입력 (`decisions.md` D19~D21) | 아래 2.2 참고 |
 | 이동 시간 | 카카오맵 (PlayMCP: 키워드 장소 검색, 도보·자전거·대중교통 길찾기) | 12/4 연결 확인 | 카카오맵 장소 정보에는 **정기 휴무만** 있고 임시휴관은 없음 |
 | (제외) 운영 상태 | 행안부 공공도서관 API (apis.data.go.kr/B551982/plr_v2) | ❌ | 열람실 좌석 연동 도서관만 들어 있음 (마포 2곳뿐). 휴관 판단 불가 |
 | (서울 확장용) | 서울 도서관 찾기 목록 lib.seoul.go.kr/slibsrch/excellist, 알림마당 lib.seoul.go.kr/lbrrybbs/list/14 | 보조 | 서울 공공 214곳이 사이트 41계열. 상위 13계열이 139곳(65%) |
@@ -96,8 +96,8 @@
         │                                         │
         ▼                                         │
   ClosureResolver ◄── RegularRules(표준데이터)      │
-        │        ◄── NoticeEvents(공지 수집기, LLM 추출, 하루 캐시)
-        │        ◄── TodayBanner(당일)              │
+        │        ◄── NoticeEvents(운영자 확인 휴관 대장 → 검증기, D19·D20. 자동 수집·LLM 추출 없음)
+        │                                         │
         ▼                                         ▼
    Router(이동 시간: 임시 직선거리 → 카카오맵) ──► Solver(조합 전수 + 제약 플러그인 + 사전식 정렬)
                                                   │
@@ -155,8 +155,9 @@ book-expedition/
   sources/             # 공지 사이트 설정: snlib.yaml (서울 확장 시 mplib.yaml 등)
   src/bookexp/
     models.py  directory.py  d4l.py  books.py  holdings.py  router.py  solver.py  server.py
-    closures/ rules.py  notices.py  resolver.py
-  scripts/   probe_apis.py  build_master.py  crawl_notices.py  run_scenario.py
+    closures/ rules.py  resolver.py
+  data/manual/closures/  # 운영자 수기 대장 YYYY-MM.yaml (D20)
+  scripts/   probe_apis.py  build_master.py  build_closures.py  run_scenario.py
   tests/     fixtures/d4l/*.json(목업)  scenarios/*.json  test_rules.py  test_solver.py  test_books.py  test_notices.py
 ```
 
@@ -216,17 +217,15 @@ book-expedition/
   - 그리고 배포 구조(내 MCP 서버를 어디에 올릴지) 확정
 - `[Opus] T12` 간단한 버전 배포 — T11 / 빌더에 최소 에이전트를 올려 운영 엔드포인트 확보 / 엔드포인트로 호출 성공
 
-### Phase 3 — 공지 수집 (12/5~12/6)
+### Phase 3 — 운영자 확인 휴관 대장 (12/5~12/6, 2차 대조 12/10)
 
-- `[Haiku] T13` snlib 사이트 설정 작성 — 2.2 / `sources/snlib.yaml`: 도서관별 `{library_id, path, notice_list_url, title_keywords: [휴관, 휴실, 임시, 점검, 단축, 공사], main_url}`. 메뉴 번호는 실제 페이지에서 확인 / 성남 공공도서관 전부, URL이 200 응답
-- `[Opus] T14` 범용 공지 추출기 — T13 / `closures/notices.py` + `scripts/crawl_notices.py`:
-  - 목록에서 최근 45일 안의 키워드 글을 고른다 → 본문 텍스트를 가져온다 (이미지만 있는 글은 플래그만 단다)
-  - **Haiku**로 `ClosureEvent[]`를 JSON 스키마에 맞춰 추출하고 검증한다
-  - `data/processed/closures/YYYY-MM-DD.json`으로 저장한다
-  - 크롤링 매너: robots.txt 확인, 요청 간 1초 간격, User-Agent에 개인정보 넣지 않기
-  - 완료 기준: 판교 12월 공지에서 12/4·12/18 `rooms`, 12/11·12/25 `all`, '매주 금요일 자료실 휴실'이 나온다
-- `[Haiku] T15` 추출 평가셋 — T14 / `tests/notices/` 실제 공지 10개(성남 8 + 마포 2)와 기대 JSON / 정확도 보고 (날짜·범위 일치율)
-- `[Opus] T16` 휴관 통합 판정 — T04·T14 / `closures/resolver.py`: `can_borrow(lib, date, time)` = 정기 규칙 + 공지 이벤트(공지가 우선) + 자료실 범위. 근거 `source_url`을 반환 / s2 시나리오에서 판교도서관이 제외되고 근거가 붙는다
+> snlib.go.kr은 robots.txt가 `Disallow: /`라서 **자동 수집을 하지 않는다** (스크립트·에이전트 브라우저 모두 금지). 세부 명세는 `decisions.md` D19~D21. 아래 카드가 예전 T13~T15를 대체한다.
+
+- `[Haiku + 사용자] T13′` snlib 수기 설정 — D20 / `sources/snlib.yaml`의 `hours_url`·`loan_hours`·`loan_hours_checked_at` (worker는 틀, 값은 사용자가 이용시간 페이지를 보고 입력) / 필수 4곳(`sn-cpg`·`sn-pg`·`sn-ct`·`sn-sh`) `loan_hours` 채움, 목표 5 km 안 10곳, 형식 검증 통과. URL 200 점검은 하지 않는다 (`scripts/check_snlib_sources.py`는 더 돌리지 않음)
+- `[Opus] T14′` 대장 검증·변환기 — D20 / `scripts/build_closures.py`, `data/manual/closures/2026-12.yaml`(틀), `tests/test_build_closures.py`. 출력 `data/processed/closures/2026-12.json`(`{coverage, events}`)과 `2026-12_review.md`. `closures/notices.py`·`crawl_notices.py`·LLM 추출은 만들지 않는다 / 판교 4일치 YAML → 12/4·12/18 `rooms`, 12/11·12/25 `all`. V2(요일)·V4(정기 규칙 대조)·V5(매주 휴실) 위반이 실패하는 테스트. 재실행 출력이 바이트 단위로 같음
+- `[사용자] T14u` 대장 1차 입력 — T14′ / 필수 4곳(목표 10곳)의 12월 휴관안내·달력을 브라우저로 직접 보고 `data/manual/closures/2026-12.yaml` 작성 / `build_closures.py` 통과. 직후 s2를 다시 돌려 기대 행동 문장을 실제 결과에 맞춘다 (T10)
+- `[사용자 + Haiku] T15′` 대장 2차 대조 (12/10) — T14u / `_review.md`를 공지·달력과 대조, `rechecked_at`·`calendar_checked` 기입 / `build_closures.py --strict` 통과, 차이 집계(표준데이터로는 열림인데 실제 대출 불가인 날) 확정. 이후 12/21까지 대장 동결
+- `[Opus] T16` 휴관 통합 판정 (구현 완료, 보완만) — T04·T14′ / `closures/resolver.py`는 그대로. `service.py`가 `coverage`의 확인일을 읽어 `PlanSet.warnings`에 "휴관·휴실 정보: 도서관 공지를 운영자가 확인해 입력 (확인일 …). 방문 전 도서관 공지를 확인하세요." 한 줄 추가 (D20) / live 모드 s2에서 판교도서관이 제외되고 상세 공지 URL과 확인일 문구가 붙는다
 
 ### Phase 4 — 에이전트 통합 (12/7)
 
@@ -258,7 +257,8 @@ book-expedition/
   - 문제(부모, 대출 한도, 흩어진 휴관 정보), 대상, 기능, 구성도, 테스트 시나리오
   - 확장안(서울 41계열 → 설정만 추가), 호출 한도 서술(1장)
   - **기획서에 쓴 기능 = 실제로 작동하는 기능**인지 점검표 포함
-- `[Haiku] T23` 시연 영상 대본과 촬영 목록 — T22 / 5분 이내. s2(금요일 자료실 휴실)를 핵심 장면으로
+  - 휴관 정보는 "운영자 확인 휴관 대장"으로 쓴다. "자동 수집·크롤링·실시간·LLM 공지 해석"은 쓰지 않는다. 한계(robots.txt 준수, 반영 범위 M곳·12월, 확인일 이후 미반영)와 확장 경로를 먼저 밝힌다 (`decisions.md` D21)
+- `[Haiku] T23` 시연 영상 대본과 촬영 목록 — T22 / 5분 이내. s2(금요일 자료실 휴실)를 핵심 장면으로. 제외 사유·공지 URL·확인일 문구가 화면에 보이게 하고, 대장 → 검증 → 되읽기 표를 15초 안팎으로 보여 준다 (D21)
 - `[Haiku] T24` 증빙 자료 — 2장 / 외부 데이터와 도구의 출처·이용조건 정리 PDF 원고
 - `[Fable] T25` 최종 정합성 리뷰 — T22~T24 / 기획서 ↔ 엔드포인트 ↔ 영상 일치 확인, 제출 체크리스트 / 12/10 1차 제출, 12/11 15:00 전 최종 제출
 
@@ -272,11 +272,11 @@ book-expedition/
 | 12/2(수) | T01a, T06m, T06pre, T08 (T01b·T03은 키 활성 후) |
 | 12/3(목) | T06~T10 |
 | 12/4(금) | T11, T12 (빌더 오픈) |
-| 12/5~6 | T13~T16 |
+| 12/5~6 | T13′, T14′, T14u(사용자 입력), T16 보완 — Opus 남는 시간은 T18 빌더 연동으로 |
 | 12/7 | T17~T19 |
 | 12/8 | T20, T21 |
 | 12/9 | T22, T23, T24 |
-| 12/10 | T25 → 1차 제출 |
+| 12/10 | T15′(대장 2차 대조, 동결) → T25 → 1차 제출 |
 | 12/11 | 최종 제출 (15:00 전) |
 
 ---
@@ -288,6 +288,8 @@ book-expedition/
 | 정보나루 키 활성화가 늦어짐 | T02~T04, T08, T13은 키 없이 진행. T06·T07·T09는 목업으로 먼저 만든다 (`decisions.md` D15, 전환 조건 D16). 12/4 18:00까지 미활성이면 architect가 대안 결정 (D17). 실제 모드 실패 시 목업으로 자동 전환하지 않는다 |
 | 빌더가 이미지·음성·위치를 지원하지 않음 | 채팅만으로 완결되게 설계됨 (D6). 기획서에는 지원되는 채널만 쓴다 (기획과 실행의 일치) |
 | 카카오 도구 인증 때문에 심사위원이 실행하지 못함 | 캘린더와 나챗방은 선택 기능. 핵심 결과는 로그인 없이 나오게 한다 |
-| 공지가 이미지 파일로만 올라옴 | 플래그를 달고 '방문 전 확인' 표시. 시간이 남으면 비전 OCR (Haiku) |
+| snlib robots.txt가 자동 수집을 전면 금지 | 운영자 확인 휴관 대장으로 대체 (`decisions.md` D19~D21). 필수 4곳·목표 10곳·12월만. 나머지는 "휴관안내 미확인, 정기 규칙만 적용" 경고 |
+| 수기 입력 오타·누락 | 요일 쌍 검증, 표준데이터 규칙 대조, 공지·달력 대조, 12/10 되읽기 (D20) |
+| 확인일 이후 임시 공지가 올라옴 | 대장은 12/10 동결. 결과마다 확인일과 "방문 전 도서관 공지 확인" 문구 |
 | 정기 운영시간이 열람실 기준이라 오해할 수 있음 | 대출 판단은 자료실 기준. 공지와 이용시간 페이지 정보를 우선한다 |
 | 심사 기간 중 데이터가 바뀌어 결과가 달라짐 | 결과에 기준 시각을 표시한다. 제출 후에는 코드를 고치지 않는다 (데이터 캐시 갱신만) |

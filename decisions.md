@@ -219,4 +219,106 @@ libSrch       {"response": {"numFound": n, "libs": [{"lib": {…libSrchByBook과
 
 - 12/2: T01a(Haiku), **T06m**(Haiku: D15의 목업 4파일 + `library_master.mock.json` + `closures/pg_2026-12.json` + `data/origins.json`), **T06pre**(Opus: `models.py` D10 + `d4l.py` D15), T08(Haiku)
 - 12/3: T06·T07(Opus, 목업 기준), T09(Opus). T10은 s1·s2·s5를 목업 ISBN으로 먼저 쓰고 D16 이후 실제 ISBN으로 교체.
-- T13에 수집 항목 추가: 도서관별 자료실 `loan_hours` (이용시간 페이지).
+- T13에 수집 항목 추가: 도서관별 자료실 `loan_hours` (이용시간 페이지). → **D20에서 수기 입력으로 바뀜.**
+
+---
+
+# 추가 결정 — snlib robots.txt 전체 금지 대응 (2026-12-01 저녁, architect)
+
+> 배경: `snlib.go.kr/robots.txt`가 `User-agent: *` / `Disallow: /`. 자동 수집(T13 URL 점검, T14 수집, T15 평가셋)은 하지 않는다. 우회(UA 변경, 검색엔진 캐시·아카이브 경유, 헤드리스 브라우저, **AI 브라우저 에이전트로 페이지 열기 포함**)도 하지 않는다. snlib 페이지는 **사람이 자기 브라우저로 직접** 연다.
+
+## D19. 공지 데이터 확보 방식 — "운영자 확인 휴관 대장" (사람이 읽고, 기계가 검증)
+
+- **결정**:
+  1. **v1(제출본)**: 운영자(사용자)가 도서관별 "M월 휴관안내" 공지와 홈페이지 달력을 직접 열람해, **사실(날짜·범위·게시일·공지 URL)만** 수기 대장에 적는다. 공지 원문·이미지는 저장소에 넣지 않는다. 스크립트가 대장을 검증해 `resolver.load_closures`의 형식 2(`{coverage, events}`)로 만든다. 런타임과 스크립트는 snlib에 요청을 보내지 않는다.
+  2. **범위**: 필수 = 판교아지트 3 km 안 4곳(`sn-cpg`, `sn-pg`, `sn-ct`, `sn-sh`). 목표 = 5 km 안 10곳(+ `sn-uj`, `sn-sn`, `sn-gd`, `sn-bt`, `sn-bd`, `sn-jw`). 나머지 8곳은 입력하지 않고, 이미 있는 경고 "M월 휴관안내 미확인, 정기 규칙만 적용"으로 나간다. 대상 달은 2026-12만 (1월 안내는 마감 전에 올라오지 않을 것으로 본다. 1월 날짜 요청은 같은 경고).
+  3. **병행(제출에 의존하지 않음)**: 사용자가 성남시 도서관에 "휴관 공지의 주기적 수집 허락 또는 공식 제공 경로(공공데이터·RSS)"를 문의한다. 답이 오면 기획서 확장안에 사실대로 적고, 안 오면 "문의함(날짜), 회신 대기"로만 적는다. 허락이 와도 **제출 전에는 자동 수집기를 만들지 않는다** (일정).
+  4. **LLM 공지 추출은 v1에서 뺀다.** 런타임 Anthropic 키도 없고, 사람이 확인한 값이 근거로 더 강하다. 런타임 LLM은 빌더의 입력 해석만 남는다.
+  5. **제출 후 동결**: 12/10 재확인본으로 대장을 고정하고 결과 발표(12/21)까지 바꾸지 않는다 (대장은 배포물의 일부라 코드와 같이 취급). 그 사이 새 임시 공지는 반영되지 않으므로 모든 결과에 확인일과 "방문 전 도서관 공지 확인" 문구를 붙인다.
+- **이유**: (1) robots 규칙을 지키면서 시연 핵심 장면(D12, 12/18 판교 자료실 휴실)을 **실제 데이터**로 유지하는 길이다. (2) 재실행 일관성(30점)에는 고정된 대장이 수집기+LLM보다 유리하다. (3) 12/5~6의 Opus 이틀치(수집기·추출기·평가셋)가 반나절로 줄어 빌더 연동에 시간을 돌릴 수 있다. (4) 입력량이 작다: 도서관 10곳 × 달 1개, 약 1시간으로 추정.
+- **영향**: T13, T14, T15, T16, T17(경고 문구), T19, T22, T23, T24, T25. HANDOFF 2.1·3장 그림·5장·7장.
+
+## D20. 대장 형식·위치·검증 (T13·T14·T15·T16 재정의)
+
+**파일**
+
+| 파일 | 누가 | 내용 |
+|---|---|---|
+| `data/manual/closures/2026-12.yaml` | 사람 (틀은 worker) | 수기 대장 (원본) |
+| `data/processed/closures/2026-12.json` | `scripts/build_closures.py` | `{coverage, events}` — 런타임이 읽는 것. 손으로 고치지 않는다 |
+| `data/processed/closures/2026-12_review.md` | 같은 스크립트 | 되읽기 표 + 정기 규칙과의 차이 집계. (`service.py`는 `*.json`만 읽으므로 같은 폴더에 둬도 된다) |
+| `sources/snlib.yaml` | 사람 | 도서관별 `hours_url`, `loan_hours`, `loan_hours_checked_at` (수기) |
+
+**대장 YAML** (달마다 파일 하나. 날짜는 `일 + 요일` 쌍으로 적는다 — 요일이 오타 검출 장치)
+
+```yaml
+month: "2026-12"
+libraries:
+  sn-pg:
+    status: confirmed            # confirmed | not_posted | unchecked
+    notice_title: "…12월 휴관안내"     # 제목만. 본문은 옮기지 않는다
+    notice_url: "https://www.snlib.go.kr/pg/20001/bbsPostDetail.do?postIdx=…"   # 주소창에서 복사한 상세 URL
+    posted_at: "2026-11-24"
+    checked_at: "2026-12-05"     # 1차 입력일
+    rechecked_at: null           # 2차 대조일 (12/10)
+    calendar_checked: false      # 홈페이지 달력(전체휴관일/자료실휴관일)과 대조했는가
+    weekly_rooms_closed: [금]    # 공지에 "매주 X요일 자료실 휴실" 문장이 있을 때만
+    closed_all:   [{day: 11, wd: 금}, {day: 25, wd: 금, note: 성탄절}]
+    closed_rooms: [{day: 4, wd: 금, note: 일반열람실 개방}, {day: 18, wd: 금}]
+    short_hours:  []             # {day, wd, hours: "09:00-17:00", note}
+    special_open: []             # {day, wd, note}  정기 휴관일인데 여는 날
+    children_room_closed: []     # {day, wd, note}
+    extra: []                    # 월별 안내 밖의 임시 공지: {day, wd, scope: all|rooms, note, url, posted_at}
+    uncertain: []                # 판단이 애매한 날: {day, wd, scope, note} → confidence 0.5 (경고만)
+    rule_exceptions: []          # 정기 규칙과 다른 날을 일부러 둘 때: {day, wd, note}
+```
+
+(위 예시의 값은 형식 설명용이다. 실제 값은 사용자가 화면을 보고 적는다.)
+
+**변환 규칙** (`build_closures.py`. 네트워크 호출 없음, 출력은 정렬하고 실행 시각을 넣지 않는다)
+- `status: confirmed`인 도서관만 `coverage`에 `{library_id, month, notice_url, posted_at, checked_at, rechecked_at}`로 들어간다. (`load_closures`는 `library_id`·`month`만 쓴다.)
+- 이벤트: `closed_all`→`scope=all`, `closed_rooms`→`rooms`, `children_room_closed`→`children_room`, `short_hours`→`type=short_hours`+`hours`, `special_open`→`type=special_service`. 그 밖의 `type`은 공휴일(`rules.holiday_name`)이면 `holiday`, 정기 규칙(`regular_closure_reasons`)에 걸리면 `regular`, 아니면 `temporary`. `confidence`=1.0 (`uncertain`은 0.5). `source_url`=`notice_url`(`extra`는 자기 `url`), `posted_at`은 그대로. `note`는 적은 값, 없으면 범위 이름.
+- 대상 도서관 목록은 `std_seongnam.json`의 공공 + `site_family=snlib`에서 얻는다 (`library_master.json`이 아직 없으므로 T03에 의존하지 않는다).
+
+**검증 (하나라도 걸리면 JSON을 쓰지 않고 한국어 오류로 끝낸다)**
+- V1 스키마. 알 수 없는 `library_id`·키는 오류.
+- V2 `day`가 그 달에 있고 `wd`가 실제 요일과 같다.
+- V3 같은 날이 `closed_all`과 `closed_rooms`(또는 `special_open`)에 동시에 없다.
+- V4 **정기 규칙 대조**: `rules.py`가 그 달에 휴관이라고 한 날은 전부 `closed_all` 또는 `special_open` 또는 `rule_exceptions`에 있어야 한다. 없으면 "표준데이터 규칙과 다름 — 공지를 다시 보거나 rule_exceptions에 사유를 적으세요"로 실패.
+- V5 `weekly_rooms_closed`가 있으면 그 요일의 모든 날이 `closed_all ∪ closed_rooms`에 있어야 한다.
+- V6 `confirmed`면 `notice_url`·`posted_at`·`checked_at` 필수, URL은 `https://www.snlib.go.kr/{그 도서관 path}/`로 시작, `posted_at <= checked_at`.
+- V7 `--strict`(제출용): 필수 4곳이 `confirmed` + `calendar_checked: true` + `rechecked_at` 있음. 목표 6곳은 빠져도 경고만.
+- **되읽기**: `_review.md`에 도서관별 한 줄 달력(1~31일에 `전`/`자`/`단`/`·`)과 "정기 규칙으로는 열림인데 대장으로는 닫힘" 날짜 목록·합계를 낸다. 사람은 2차 대조 때 **대장이 아니라 이 표를** 웹 화면과 맞춰 본다 (자기가 적은 것을 다시 읽는 것보다 오류가 잘 보인다). 합계 숫자는 기획서 문제 정의의 근거로 쓴다.
+
+**카드 재정의**
+- **T13′ `[Haiku + 사용자]` snlib 수기 설정** — 산출물: `sources/snlib.yaml`에 `hours_url`·`loan_hours{weekday,sat,sun,holiday}`·`loan_hours_checked_at`. worker는 틀만 만들고, 값은 사용자가 이용시간 페이지를 보고 적는다. `notice_list_url`·`calendar_url`·`notice_detail_url_pattern`은 선택(증빙 링크용)으로 낮춘다. 완료 기준: 필수 4곳 `loan_hours` 채움(목표 10곳), 형식 `HH:MM-HH:MM|closed` 검증 통과, 나머지는 null(기존 09~18시 가정 경고). **URL 200 점검은 삭제.** `scripts/check_snlib_sources.py`는 더 돌리지 않는다. 마스터 생성(T03) 때 `loan_hours`를 병합하고, snlib 계열은 `notice_coverage=true`를 유지한다 (달별 미확인은 coverage가 처리).
+- **T14′ `[Opus]` 대장 검증·변환기** — 산출물: `scripts/build_closures.py`, `data/manual/closures/2026-12.yaml`(틀), `tests/test_build_closures.py`. `closures/notices.py`·`scripts/crawl_notices.py`·LLM 추출은 **만들지 않는다**. 완료 기준: (a) 테스트용 YAML(HANDOFF 2.2의 판교 4일치) → 12/4·12/18 `rooms`, 12/11·12/25 `all`인 JSON, (b) V2·V4·V5 위반 YAML이 각각 실패하는 테스트, (c) 두 번 실행한 출력이 바이트 단위로 같다.
+- **T15′ `[사용자 + Haiku]` 대장 2차 대조** (추출 평가셋과 마포 2건은 폐기) — 12/10에 사용자가 `_review.md`를 공지·달력과 대조하고 `rechecked_at`·`calendar_checked`를 채운다. worker가 `--strict` 실행과 결과 정리. 완료 기준: `--strict` 통과, `_review.md`의 차이 집계 확정.
+- **T16 (구현 완료, 보완만)** — (1) live 모드에서 실제 `2026-12.json`으로 s2 재실행: 판교가 `excluded`이고 `source_urls`에 상세 공지 URL. (2) `service.py`가 형식 2의 `coverage`에서 가장 늦은 확인일(`rechecked_at`, 없으면 `checked_at`)을 읽어 `PlanSet.warnings`에 고정 문구 한 줄을 넣는다: "휴관·휴실 정보: 도서관 공지를 운영자가 확인해 입력 (확인일 YYYY-MM-DD). 방문 전 도서관 공지를 확인하세요." (3) `_event_label`의 "(공지)"는 그대로 둔다 — 근거가 공지인 것은 사실이다. 판정 규칙(D14)은 바꾸지 않는다. D14의 "T14가 날짜별로 펼친다"는 "사람이 날짜별로 적고 V5가 확인한다"로 읽는다.
+- **s2 기대값 주의 (T10·T23)**: 판교어린이·중앙·서현의 12/18 상태는 대장 입력 뒤에야 확정된다. 넷 다 닫히면 `plans=[]` + 반경 확장 제안이 되는데, 이것도 유효한 장면이다. **대장 입력 직후 s2를 다시 돌려 기대 행동 문장을 실제 결과에 맞춘다** (데이터를 장면에 맞추지 않는다).
+
+**갱신 주기** (기획서에 그대로 쓴다)
+- 정기: 매달 25일~말일에 다음 달 휴관안내 확인 (판교 12월 안내는 11/24 게시).
+- 수시: 매주 월요일 필수 4곳의 공지 목록에서 임시 공지 확인 → `extra`.
+- 공모전: 1차 입력 12/5~6, 2차 대조 12/10, 이후 12/21까지 동결 (D19-5).
+
+- **이유**: 수기 입력의 약점은 오타와 누락이다. 요일 쌍(V2), 표준데이터 규칙 대조(V4), 반복 문장 대조(V5), 공지·달력 두 화면 대조, 날짜를 달리한 되읽기로 다섯 겹을 둔다. 형식 2를 그대로 쓰므로 resolver·solver는 손대지 않는다.
+- **영향**: T13, T14, T15, T16, T10, T03(`loan_hours` 병합), 일정 12/5~6 (Opus 작업이 반나절로 줄어듦)
+
+## D21. 기획서·시연·증빙에서의 표현 (기획과 실행의 일치)
+
+- **결정 — 쓰는 말**: "운영자 확인 휴관 대장", "도서관 공지를 운영자가 직접 확인해 입력하고, 프로그램이 표준데이터 규칙과 대조해 검증", "확인일 YYYY-MM-DD 기준", "성남시 공공도서관 N곳 중 M곳의 12월 휴관안내 반영" (N·M은 `--strict` 통과본의 실제 숫자).
+- **쓰지 않는 말**: "공지 자동 수집", "크롤링", "실시간 휴관 정보", "LLM이 공지를 해석", "성남 전 도서관 공지 반영". 구성도의 `NoticeEvents(공지 수집기, LLM 추출)` 상자는 "운영자 확인 대장 → 검증기"로 바꾼다. LLM 역할은 "입력 해석"만 적는다.
+- **문제 정의는 그대로 쓴다**: "표준데이터만 보면 금요일 판교도서관은 대출 가능으로 보이지만 실제로는 자료실 휴실" + `_review.md`의 집계("12월에 표준데이터로는 열림인데 실제로는 대출 불가인 날: M곳 합계 K일"). 숫자는 대장에서 나온 실제 값만 쓴다.
+- **한계는 먼저 말한다** (기획서 '한계와 확장'): ① 성남시도서관 홈페이지는 robots.txt로 자동 수집을 전면 금지하고 있어 이를 지켰다. ② 그래서 반영 범위는 M곳·12월이고, 확인일 이후의 임시 공지는 반영되지 않는다. ③ 그 밖의 도서관·달은 정기 규칙만 적용하고 결과에 그렇게 표시한다. 확장: 기관의 허락이나 공식 제공 경로가 생기면 같은 `{coverage, events}` 형식으로 자동화한다 — 판정·솔버는 그대로다. 문의 사실은 실제로 한 만큼만 적는다. 서울(마포 등) 확장안에도 "사이트별 robots·이용조건 확인 후"라는 조건을 붙인다.
+- **시연 영상 (T23)**: s2에서 제외 사유·공지 URL·확인일 문구가 화면에 보이게 한다. 15초 안팎으로 "대장 YAML → `build_closures.py` 검증 통과 → 되읽기 표"를 보여 주고, 내레이션에 "운영자가 확인해 입력"을 말로 넣는다. 일부러 요일을 틀리게 적어 검증이 막는 장면은 시간이 남을 때만.
+- **증빙 (T24)**: `docs/evidence_sources.md` 3번을 "자동 수집하지 않음(robots.txt `Disallow: /` 준수). 운영자가 브라우저로 열람해 날짜·범위·게시일·URL만 기록, 원문 전재 없음, 결과에 원문 링크 표기, 확인일 …"로 고치고, 8번 목록 5항을 "이용약관 사용자 열람 / 기관 문의 여부·회신"으로 바꾼다.
+- **T25 점검표 추가 항목**: 금지어 검색(기획서·대본·응답 문구), 기획서의 M·K 숫자 = `_review.md`, 영상의 확인일 = 배포된 `2026-12.json`.
+- **사용자가 직접 할 일** (에이전트·스크립트가 대신하지 않는다)
+  1. 12/5~6: 필수 4곳(가능하면 10곳)의 12월 휴관안내·달력을 브라우저로 열어 `data/manual/closures/2026-12.yaml` 작성 (상세 URL은 주소창에서 복사). 판교 4일치도 기억이나 HANDOFF가 아니라 화면을 다시 보고 적는다.
+  2. 같은 때: 각 도서관 이용시간 페이지에서 자료실 운영시간을 `sources/snlib.yaml`의 `loan_hours`에 적는다.
+  3. 12/10: `_review.md`를 화면과 2차 대조, `rechecked_at`·`calendar_checked` 기입.
+  4. (선택, 이번 주 안) 성남시 도서관에 수집 허락·공식 제공 경로 문의. 보낸 날짜와 회신을 `docs/evidence_sources.md`에 기록. 문의 요지: "공모전 출품작에서 도서관별 월간 휴관안내의 날짜·범위를 이용자에게 안내하려 한다. 홈페이지 robots.txt가 수집을 금지하고 있어 지금은 직접 열람해 옮겨 적는다. 하루 1회·요청 간격 1초 이상의 자동 확인을 허락받을 수 있는지, 또는 공공데이터 등 공식 제공 경로가 있는지 알려 달라."
+  5. snlib 이용약관 열람 (증빙 8번 5항).
+- **이유**: 수기 대장은 숨기면 기획과 실행의 불일치가 되고, 드러내면 "제약을 지키면서 검증 가능한 운영 절차를 만든 것"으로 구성의 적절성·실사용 가치의 근거가 된다.
+- **영향**: T19, T22, T23, T24, T25
