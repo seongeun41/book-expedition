@@ -9,7 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/src \
     D4L_MODE=live \
     BOOKEXP_HOST=0.0.0.0 \
-    BOOKEXP_PORT=8000
+    BOOKEXP_PORT=8000 \n    BOOKEXP_SHOW_EGRESS_IP=1
+# BOOKEXP_SHOW_EGRESS_IP: 정보나루 하루 한도 안내 끝에 서버 IP를 붙인다 (IP 등록용, 등록 후 0으로)
 
 WORKDIR /app
 COPY requirements.txt .
