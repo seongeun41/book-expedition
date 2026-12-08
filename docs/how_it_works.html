@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>책 원정대 동작 구조</title>
+<meta name="claude:search" content="책 원정대 에이전트가 어떻게 만들어졌고 어떻게 동작하는지 그림으로 설명하는 한 장짜리 안내 페이지. Be My Agent 플랫폼 위의 에이전트와 MCP 서버, 공공데이터·카카오 API의 관계를 구조도와 단계별 흐름으로 보여 준다. 시스템 구성도, 아키텍처 설명서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 도서관 안내 데스크처럼 친절하고 분명하게, 처음 보는 사람 기준
+   IDEA: 도서관 대출 카드 — 파란 잉크 도장과 반납일 칸
+   PICTURE: 사람 → Be My Agent(에이전트·우리 서버) → 바깥 데이터로 가는 큰 구조도
+   COLOUR and TYPE: 잉크 남색 띠, 흰 바탕, 주황 도장(우리가 만든 것); Do Hyeon 제목 + IBM Plex Sans KR 본문
+   LAYOUT: 제목 띠 → 구조도 → 한 번의 질문 흐름 → 누가 무엇을 → 서버 안쪽 → 지금 상태 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#141a3a,#e9ecff);--soft:light-dark(#eef1ff,#1a2150);--line:light-dark(#c9d0f2,#34407a);--band:#23307a;--acc:light-dark(#e8590c,#ff8a3d);--mut:light-dark(#4a5280,#aab3e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top p{max-width:62ch;margin:.2em 0 0;color:#dfe4ff;font-size:17px}
+.fig{margin:0}
+.fig svg{width:100%;height:auto;display:block}
+figcaption{color:var(--mut);font-size:14px;margin-top:10px}
+.mine{color:var(--acc);font-weight:600}
+.alt{background:var(--soft)}
+ol.flow{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px}
+ol.flow li{display:grid;grid-template-columns:7.5em 1fr;gap:16px;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+ol.flow .who{font-weight:600;color:var(--mut);font-size:14px}
+ol.flow .who.m{color:var(--acc)}
+ol.flow b{display:block}
+.out{font-size:14px;background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:8px;white-space:pre-line}
+.alt .out{background:var(--bg)}
+table{border-collapse:collapse;width:100%;margin-top:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p,.card ul{margin:0;font-size:15px}
+.card ul{padding-left:1.1em}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.on{color:var(--acc)}.off{color:var(--mut)}
+code{font-size:.92em;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:600px){ol.flow li{grid-template-columns:1fr;gap:4px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top"><div class="wrap">
+<h1>책 원정대는 이렇게 움직입니다</h1>
+<p>“수원역에서 내일 구름빵 빌리고 싶어” 한 마디가 들어오면, 어느 도서관에 언제 어떻게 갈지 계획을 돌려주는 에이전트입니다. 아래 그림은 그 말이 지나가는 길입니다.</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>한 장으로 보는 구조</h2>
+<figure class="fig">
+<svg viewBox="0 0 1000 470" role="img" aria-label="사람의 질문이 Be My Agent 위의 에이전트로 들어가고, 에이전트가 우리 MCP 서버의 도구를 부르며, 서버가 정보나루와 카카오 API에서 자료를 받아 계획을 만든다">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="IBM Plex Sans KR, sans-serif" font-size="13" fill="currentColor">
+<!-- 사람 -->
+<circle cx="62" cy="200" r="22" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M28 262q34-44 68 0" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="62" y="292" text-anchor="middle" font-weight="600">사용자</text>
+<text x="62" y="310" text-anchor="middle" opacity=".75">(심사위원·시민)</text>
+<!-- Be My Agent 영역 -->
+<rect x="140" y="14" width="620" height="442" rx="16" fill="none" stroke="currentColor" stroke-dasharray="6 5" opacity=".7"/>
+<text x="160" y="40" font-size="15" font-weight="600">Be My Agent (카카오엔터프라이즈가 운영하는 플랫폼)</text>
+<!-- 에이전트 -->
+<rect x="165" y="62" width="250" height="236" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="183" y="88" font-size="15" font-weight="600">에이전트 ‘책 원정대’</text>
+<text x="183" y="110" opacity=".8">빌더 화면에서 카드로 조립</text>
+<rect x="183" y="124" width="214" height="30" rx="6" fill="none" stroke="currentColor"/>
+<text x="290" y="144" text-anchor="middle">채팅 입력</text>
+<rect x="183" y="164" width="214" height="56" rx="6" fill="none" stroke="currentColor"/>
+<text x="290" y="186" text-anchor="middle" font-weight="600">Claude Sonnet + 지시문</text>
+<text x="290" y="206" text-anchor="middle" opacity=".8">말을 해석하고 결과를 전함</text>
+<rect x="183" y="230" width="104" height="30" rx="6" fill="none" stroke="currentColor"/>
+<text x="235" y="250" text-anchor="middle">세션 기억</text>
+<rect x="293" y="230" width="104" height="30" rx="6" fill="none" stroke="currentColor"/>
+<text x="345" y="250" text-anchor="middle">채팅 출력</text>
+<text x="290" y="284" text-anchor="middle" class="mine" fill="var(--acc)">지시문은 우리가 씀</text>
+<!-- 플랫폼 서비스 -->
+<rect x="165" y="318" width="250" height="122" rx="12" fill="none" stroke="currentColor" opacity=".8"/>
+<text x="183" y="344" font-weight="600">플랫폼이 해 주는 일</text>
+<text x="183" y="366" opacity=".85">GitHub 코드로 서버 이미지 빌드</text>
+<text x="183" y="386" opacity=".85">검수 → 배포 → 시간당 사용료</text>
+<text x="183" y="406" opacity=".85">API 키 발급 · 호출 주소 · 기록</text>
+<text x="183" y="426" opacity=".85">Marketplace 공개</text>
+<!-- 우리 MCP 서버 -->
+<rect x="490" y="62" width="250" height="378" rx="12" fill="none" stroke="var(--acc)" stroke-width="3"/>
+<text x="508" y="88" font-size="15" font-weight="600" fill="var(--acc)">MCP 서버 ‘책 원정대’ v1.2</text>
+<text x="508" y="110" opacity=".8">우리가 짠 파이썬 코드 (컨테이너)</text>
+<g>
+<rect x="508" y="124" width="214" height="128" rx="6" fill="none" stroke="currentColor"/>
+<text x="520" y="144" font-weight="600">도구 5개</text>
+<text x="520" y="166">책 찾기</text>
+<text x="520" y="186">도서관 방문 계획</text>
+<text x="520" y="206">반경 넓혀 다시 계획</text>
+<text x="520" y="226">도서관 운영 상태</text>
+<text x="520" y="246">도서관 목록</text>
+</g>
+<rect x="508" y="264" width="214" height="56" rx="6" fill="none" stroke="var(--acc)" stroke-width="2"/>
+<text x="615" y="288" text-anchor="middle" font-weight="600">솔버가 판단</text>
+<text x="615" y="308" text-anchor="middle" opacity=".85">어디를 · 언제 · 어떤 순서로</text>
+<rect x="508" y="332" width="214" height="94" rx="6" fill="none" stroke="currentColor" opacity=".85"/>
+<text x="520" y="352" font-weight="600">이미지에 넣어 둔 자료</text>
+<text x="520" y="372" opacity=".85">경기도 공공도서관 283곳</text>
+<text x="520" y="392" opacity=".85">휴관일 · 자료실 시간</text>
+<text x="520" y="412" opacity=".85">(표준데이터·경기데이터드림)</text>
+<!-- 바깥 -->
+<rect x="800" y="62" width="186" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="893" y="90" text-anchor="middle" font-weight="600">도서관 정보나루</text>
+<text x="893" y="112" text-anchor="middle" opacity=".85">책 ISBN · 소장</text>
+<text x="893" y="132" text-anchor="middle" opacity=".85">대출 가능(전날 기준)</text>
+<rect x="800" y="184" width="186" height="92" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="893" y="212" text-anchor="middle" font-weight="600">카카오 API</text>
+<text x="893" y="234" text-anchor="middle" opacity=".85">장소 이름 → 좌표</text>
+<text x="893" y="254" text-anchor="middle" opacity=".85">도보·자전거·대중교통·차</text>
+<rect x="800" y="330" width="186" height="72" rx="12" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="893" y="360" text-anchor="middle" font-weight="600">GitHub 저장소</text>
+<text x="893" y="382" text-anchor="middle" opacity=".85">우리 코드 원본</text>
+<!-- 화살표 -->
+<g stroke="currentColor" stroke-width="2" fill="none">
+<path d="M100 186H160" marker-end="url(#ar)"/>
+<path d="M160 214H100" marker-end="url(#ar)"/>
+<path d="M415 180H486" marker-end="url(#ar)"/>
+<path d="M486 214H419" marker-end="url(#ar)"/>
+<path d="M740 108H796" marker-end="url(#ar)"/>
+<path d="M740 230H796" marker-end="url(#ar)"/>
+<path d="M800 380C640 470 470 470 418 420" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+</g>
+<text x="130" y="178" text-anchor="middle" font-size="12">질문</text>
+<text x="130" y="232" text-anchor="middle" font-size="12">계획</text>
+<text x="452" y="172" text-anchor="middle" font-size="12">도구 호출</text>
+<text x="452" y="232" text-anchor="middle" font-size="12">계획 문장</text>
+<text x="768" y="100" text-anchor="middle" font-size="12">조회</text>
+<text x="768" y="222" text-anchor="middle" font-size="12">조회</text>
+<text x="640" y="462" text-anchor="middle" font-size="12">빌드할 때 가져감</text>
+</g>
+</svg>
+<figcaption><span class="mine">주황 테두리</span>와 지시문이 우리가 만든 부분입니다. 에이전트와 MCP 서버는 둘 다 Be My Agent 위에서 돌아가고, 바깥으로 나가는 건 정보나루와 카카오 조회뿐입니다.</figcaption>
+</figure>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>질문 하나가 지나가는 길</h2>
+<p>12월 8일 Playground에서 실제로 돌린 예입니다. 질문: “수원역에서 출발해서 12월 19일에 구름빵이랑 어린 왕자 빌리고 싶어. 대중교통으로 갈게.” 답이 오기까지 26초 걸렸습니다.</p>
+<ol class="flow">
+<li><span class="who">에이전트 (Claude)</span><div><b>말을 도구 입력으로 바꿉니다</b>책 = 구름빵·어린 왕자, 출발지 = “수원역”(이름 그대로), 날짜 = 2026-12-19, 수단 = 대중교통. 좌표나 도서관은 스스로 정하지 않습니다.</div></li>
+<li><span class="who m">우리 서버</span><div><b>출발지를 좌표로</b>카카오 장소 검색으로 “수원역”의 위치를 찾습니다. 경기도 결과를 먼저 고릅니다.</div></li>
+<li><span class="who m">우리 서버</span><div><b>책을 찾고 가까운 도서관을 추립니다</b>정보나루에서 책의 ISBN을 찾고, 반경 3 km 안 도서관 중 가까운 12곳까지만 봅니다. 그 도서관들의 소장·대출 가능 여부를 정보나루에 묻습니다(전날 기준).</div></li>
+<li><span class="who m">우리 서버</span><div><b>그날 문을 여는지 봅니다</b>미리 넣어 둔 휴관일 규칙과 자료실 시간으로 12월 19일(토)에 빌릴 수 있는 곳만 남깁니다. 못 가는 곳은 사유와 함께 따로 적습니다.</div></li>
+<li><span class="who m">솔버</span><div><b>조합과 순서를 모두 따져 고릅니다</b>도서관 1~3곳의 모든 조합과 방문 순서를 직선거리 추정 시간으로 빠르게 비교해, 가장 많이 빌리는 안·가장 덜 이동하는 안을 고릅니다.</div></li>
+<li><span class="who m">우리 서버</span><div><b>고른 안만 실제 길로 다시 잽니다</b>고른 안의 구간만 카카오 길찾기로 실제 시간을 받습니다(동시에 여러 개). 실패한 구간은 추정 시간으로 남기고 그렇다고 적습니다.</div></li>
+<li><span class="who">에이전트 (Claude)</span><div><b>도구가 쓴 문장을 그대로 전합니다</b>숫자·도서관·시각은 바꾸지 않고 인사 한 줄과 “이 안으로 할까요?”만 붙입니다.
+<div class="out">A안 · 2권 · 이동 19분
+중앙도서관(수원시) · 10:19 도착 (대중교통 19분, 카카오맵 길찾기)
+지금 대출 가능 확인: 도서관 홈페이지 링크
+대출 가능 여부는 12월 7일 기준(전날)입니다.</div></div></li>
+</ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>누가 무엇을 맡나</h2>
+<table class="stack">
+<thead><tr><th>부분</th><th>누가 만들었나</th><th>하는 일</th></tr></thead>
+<tbody>
+<tr><td>MCP 서버 (도구 5개, 솔버)</td><td class="mine">우리</td><td>계획을 실제로 만드는 두뇌. 같은 입력이면 늘 같은 답.</td></tr>
+<tr><td>에이전트 지시문</td><td class="mine">우리</td><td>Claude에게 “판단은 도구가 한다, 결과는 그대로 전한다”를 알려 줌.</td></tr>
+<tr><td>도서관 자료 (283곳·휴관·자료실 시간)</td><td class="mine">우리 (공공데이터로 미리 정리)</td><td>서버 이미지 안에 넣어 두고 바로 씀.</td></tr>
+<tr><td>Claude Sonnet 모델</td><td>Be My Agent가 제공</td><td>사람 말 해석, 결과 전달. 키 없이 씀.</td></tr>
+<tr><td>빌드·배포·검수·API 키·과금</td><td>Be My Agent</td><td>GitHub 코드를 컨테이너로 띄우고, 호출 주소와 키를 줌.</td></tr>
+<tr><td>책 소장·대출 정보</td><td>도서관 정보나루 (공공 API)</td><td>전날 기준. 그래서 계획마다 도서관 홈페이지 확인 링크를 붙임.</td></tr>
+<tr><td>장소 좌표·길찾기 시간</td><td>카카오 API</td><td>장소 검색, 카카오맵(도보·자전거·대중교통), 카카오모빌리티(자동차).</td></tr>
+</tbody>
+</table>
+<p class="note">규칙: 판단(어디를 언제 갈지)은 솔버가 하고, 언어 모델은 입력 해석에만 씁니다. 도서관 홈페이지는 링크만 걸고 내용은 가져오지 않습니다.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Be My Agent 위의 지금 상태</h2>
+<div class="grid2">
+<div class="card"><h3>MCP 서버 릴리즈</h3>
+<ul>
+<li>v1.2 <span class="st on">운영 중</span> 카카오 길찾기·장소 검색</li>
+<li>v1.1.2 · v1.1.1 · v1.1 <span class="st off">중지</span> 사용료 없음</li>
+</ul>
+<p class="note">1 vCPU · 2 GB 한 대. 일은 대부분 바깥 응답을 기다리는 것이라 이걸로 충분합니다.</p></div>
+<div class="card"><h3>에이전트 릴리즈</h3>
+<ul>
+<li>v1.1 <span class="st on">검수 중</span> 서버 v1.2에 연결된 지금 구성</li>
+<li>v1.0 <span class="st off">배포 안 함</span> 옛 구성</li>
+</ul>
+<p class="note">검수가 끝나면 배포 → API 키 발급 → 호출 주소로 시험.</p></div>
+<div class="card"><h3>심사위원이 부르는 방법</h3>
+<p><code>POST &lt;호출 주소&gt;/agent/v1/run</code><br>헤더 <code>x-api-key</code>, 본문 <code>{"input_value": "질문"}</code>. 답은 <code>outputs[0].outputs[0].results.message.text</code>에 옵니다.</p></div>
+<div class="card"><h3>돈이 드는 곳</h3>
+<p>운영 중인 릴리즈마다 시간당 자원 사용료가 붙고, 빌더 홈의 “이번 달 자원 사용료”에 쌓입니다. 정보나루·카카오는 무료 한도 안에서 씁니다.</p></div>
+</div>
+</div></section>
+
+</body>
+</html>
