@@ -346,6 +346,7 @@ class Solver:
                     cand = Candidate(order=order, legs=legs, arrivals=arrivals, assignment=assignment,
                                      travel_min=travel, statuses=statuses)
                     if any(cand.count_at(lb.id) == 0 for lb in order):
+                        rejects["idle_visit"] += 1  # 들러도 빌릴 책이 없는 곳이 생기는 조합
                         continue
                     failed, _ = self.registry.first_failure(cand, ctx)
                     if failed is not None:
@@ -570,6 +571,12 @@ class Solver:
                            f"{near.std_name} {core.first_legs[near.id].minutes}분).")
             if core.rejects.get("finish_by"):
                 out.append(f"{request.finish_by}까지 도착할 수 있는 곳이 없습니다.")
+            if not out and named and core.rejects.get("idle_visit"):
+                names = "·".join(by_id[x].std_name for x in named if x in by_id)
+                last = names[-1]
+                obj = "을" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "를"
+                out.append(f"{names}{obj} 모두 들르면 그중 한 곳에서는 빌릴 책이 남지 않습니다 "
+                           f"(찾는 책을 다른 곳에서 이미 다 빌릴 수 있음).")
         if named:
             relaxed = request.model_copy(update={
                 "visit_order": [], "constraints": [c for c in request.constraints if c.type != "must_visit"]})

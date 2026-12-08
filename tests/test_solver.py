@@ -197,3 +197,15 @@ def test_expansion_probe_gives_same_result(day, kw):
     plain = solver.solve(req, works(), libraries(), fn, data_as_of=AS_OF)
     probed = solver.solve(req, works(), libraries(), fn, data_as_of=AS_OF, probe_fn=probe)
     assert probed == plain
+
+
+def test_no_plan_reason_forced_visit_left_idle():
+    """지정한 두 곳 모두 열려 있어도, 한 곳에서 다 빌리면 다른 곳은 빈손 방문 → 그 이유를 말한다."""
+    from mockdata import BOOKS
+
+    t = [BOOKS[0][0]]
+    ps = solve(request("2026-12-16", titles=t, visit_order=["sn-cpg", "sn-pg"], radius_km=5.0), titles=t)
+    assert ps.plans == []
+    assert ps.no_plan_reasons[0] == ("판교어린이도서관·판교도서관을 모두 들르면 그중 한 곳에서는 빌릴 책이 남지 않습니다 "
+                                     "(찾는 책을 다른 곳에서 이미 다 빌릴 수 있음).")
+    assert ps.no_plan_reasons[-1] == "순서·필수 방문 지정을 빼면 1권을 빌릴 수 있습니다."
