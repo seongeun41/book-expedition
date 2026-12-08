@@ -4,7 +4,8 @@
 
 - `LiveD4LClient`   : http://data4library.kr/api/{endpoint} 호출. 오류·로그에서 키를 가린다.
 - `FixtureD4LClient`: tests/fixtures/d4l/{endpoint}.json 의 `entries`에서 꺼낸다.
-- `CachedD4LClient` : 하루 캐시 + 호출 수 카운터. 위 둘을 모두 감쌀 수 있다.
+- `CachedD4LClient` : 하루 캐시 + 호출 수 카운터. 위 둘을 모두 감쌀 수 있다. 여러 스레드에서 함께 써도 된다.
+- `parallel_map`    : 정보나루 호출을 `D4L_CONCURRENCY`개(기본 3, 1이면 순차)까지 동시에. 결과는 입력 순서 그대로.
 
 `live`에서 실패해도 목업으로 바꾸지 않는다 (가짜 소장 정보가 사용자에게 나가면 안 됨).
 """
@@ -14,8 +15,10 @@ import hashlib
 import json
 import os
 import pathlib
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
-from typing import Any, Callable, Protocol
+from typing import Any, Callable, Protocol, TypeVar
 
 import httpx
 
@@ -25,16 +28,51 @@ from .models import KST
 BASE_URL = "http://data4library.kr/api/"
 ENDPOINTS = ("libSrch", "srchBooks", "libSrchByBook", "bookExist")
 _KEY_EXCLUDE = {"authKey", "format", "pageNo", "pageSize"}
-DAILY_SOFT_LIMIT = 400  # D13-8: 넘으면 반경 확장을 건너뛴다
+DAILY_SOFT_LIMIT = 300  # D13-8: 넘으면 반경 확장을 건너뛴다 (R8: 400 → 300, 본 요청 몫을 남긴다)
 DAILY_HARD_LIMIT = 500  # IP 미등록 한도
+LIMIT_MESSAGE = (
+    "오늘 정보나루 조회 한도에 닿았습니다. 오늘 이미 조회한 책 목록은 다시 볼 수 있고, 새 목록은 내일 가능합니다."
+)
+DEFAULT_CONCURRENCY = 3  # 정보나루 이용 안내에 초당 제한이 적혀 있지 않아 보수적으로 (R7)
+MAX_CONCURRENCY = 6
+
+_T = TypeVar("_T")
+_R = TypeVar("_R")
 
 
 class D4LError(RuntimeError):
     """정보나루가 오류를 돌려줬거나 호출에 실패했다 (메시지는 키가 가려져 있음)."""
 
 
+class D4LLimitReached(D4LError):
+    """오늘 호출 한도에 닿아 새로 부르지 않았다."""
+
+
 class FixtureMissing(KeyError):
     """목업에 없는 요청. 빠진 픽스처가 조용히 지나가지 않게 한다."""
+
+
+def concurrency() -> int:
+    """`D4L_CONCURRENCY` (기본 3, 1이면 순차, 최대 6). 숫자가 아니면 기본값."""
+    raw = get_setting("D4L_CONCURRENCY", str(DEFAULT_CONCURRENCY)).strip()
+    try:
+        n = int(raw)
+    except ValueError:
+        return DEFAULT_CONCURRENCY
+    return max(1, min(MAX_CONCURRENCY, n))
+
+
+def parallel_map(fn: Callable[[_T], _R], items: list[_T], workers: int | None = None) -> list[_R]:
+    """`fn`을 항목마다 부르고 결과를 **입력 순서대로** 돌려준다 (순차 실행과 같은 결과).
+
+    오류가 나면 입력 순서로 가장 앞선 항목의 오류를 올린다. 아직 시작하지 않은 항목은 취소한다.
+    """
+    items = list(items)
+    n = concurrency() if workers is None else max(1, workers)
+    if n == 1 or len(items) <= 1:
+        return [fn(x) for x in items]
+    with ThreadPoolExecutor(max_workers=min(n, len(items)), thread_name_prefix="d4l") as ex:
+        return list(ex.map(fn, items))
 
 
 class D4LClient(Protocol):
@@ -112,11 +150,25 @@ class FixtureD4LClient:
         raise FixtureMissing(f"목업 없음: {endpoint} {key}")
 
 
+# 같은 프로세스의 모든 CachedD4LClient가 함께 쓰는 잠금 (스레드 병렬 호출, R7·L8).
+_STATE_LOCK = threading.Lock()  # _calls.json 읽기·쓰기와 예약 수
+_PENDING: dict[str, int] = {}  # 날짜 폴더 → 지금 진행 중인(예약한) 호출 수
+_KEY_LOCKS: dict[str, threading.Lock] = {}  # 캐시 파일 경로 → 같은 요청을 한 번만 부르게 하는 잠금
+
+
+def _key_lock(path: pathlib.Path) -> threading.Lock:
+    with _STATE_LOCK:
+        return _KEY_LOCKS.setdefault(str(path), threading.Lock())
+
+
 class CachedD4LClient:
     """하루 캐시: data/processed/cache/d4l/{YYYY-MM-DD}/{endpoint}/{sha1(정규 키)}.json.
 
     같은 날 같은 요청은 inner를 부르지 않는다. 오류 응답은 캐시하지 않는다.
     호출 수는 같은 날 폴더의 `_calls.json`에 쌓는다.
+
+    여러 스레드에서 불러도 된다: 같은 요청은 요청별 잠금으로 한 번만 부르고(뒤 스레드는 캐시를 읽음),
+    한도는 "예약" 방식으로 본다 — 호출 전에 잠금 안에서 (기록된 수 + 진행 중인 수 + 1) > 한도면 오류.
     """
 
     def __init__(
@@ -150,23 +202,51 @@ class CachedD4LClient:
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
     def total_calls_today(self) -> int:
-        return self.calls_today().get("total", 0)
+        with _STATE_LOCK:  # 다른 스레드가 _calls.json을 쓰는 중이 아닐 때 읽는다
+            return self.calls_today().get("total", 0)
 
     def _count(self, endpoint: str) -> None:
+        """호출 1건을 기록한다. `_STATE_LOCK` 안에서만 부른다."""
         calls = self.calls_today()
         calls[endpoint] = calls.get(endpoint, 0) + 1
         calls["total"] = calls.get("total", 0) + 1
         _atomic_write(self._calls_path(), json.dumps(calls, ensure_ascii=False, sort_keys=True, indent=1))
 
+    def _reserve(self, day: str) -> None:
+        with _STATE_LOCK:
+            pending = _PENDING.get(day, 0)
+            if self.calls_today().get("total", 0) + pending + 1 > self.hard_limit:
+                raise D4LLimitReached(LIMIT_MESSAGE)
+            _PENDING[day] = pending + 1
+
+    def _settle(self, day: str, endpoint: str | None) -> None:
+        """예약을 푼다. `endpoint`가 있으면 호출 1건으로 기록한다."""
+        with _STATE_LOCK:
+            left = _PENDING.get(day, 1) - 1
+            if left > 0:
+                _PENDING[day] = left
+            else:
+                _PENDING.pop(day, None)
+            if endpoint is not None:
+                self._count(endpoint)
+
     def get(self, endpoint: str, params: dict[str, str]) -> dict:
         key = canonical_key(params)
-        path = self._day_dir() / endpoint / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".json")
-        if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))["response"]
-        if self.total_calls_today() >= self.hard_limit:
-            raise D4LError(f"오늘 정보나루 호출 한도({self.hard_limit}건)에 도달했습니다")
-        payload = self.inner.get(endpoint, params)
-        self._count(endpoint)
+        day_dir = self._day_dir()
+        path = day_dir / endpoint / (hashlib.sha1(key.encode("utf-8")).hexdigest() + ".json")
+        with _key_lock(path):  # 같은 요청이 동시에 오면 하나만 부르고 나머지는 캐시를 읽는다
+            if path.exists():
+                return json.loads(path.read_text(encoding="utf-8"))["response"]
+            return self._fetch(endpoint, params, path, str(day_dir))
+
+    def _fetch(self, endpoint: str, params: dict[str, str], path: pathlib.Path, day: str) -> dict:
+        self._reserve(day)
+        try:
+            payload = self.inner.get(endpoint, params)
+        except BaseException:
+            self._settle(day, None)  # inner가 실패하면 지금처럼 세지 않는다
+            raise
+        self._settle(day, endpoint)
         if response_error(payload):
             return payload
         record = {

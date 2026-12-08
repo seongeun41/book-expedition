@@ -89,8 +89,8 @@ def test_one_library_only():
 
 
 def test_tight_travel_limit():
-    ps = solve(request("2026-12-16", max_travel_min=15))
-    assert all(p.travel_min <= 15 for p in ps.plans)
+    ps = solve(request("2026-12-16", max_travel_min=16))  # 도보 16분 (D30: 도보 20분 이하면 도보)
+    assert all(p.travel_min <= 16 for p in ps.plans)
     assert visits(ps.plans[0]) == ["sn-cpg"]
 
 
@@ -137,9 +137,9 @@ def test_same_input_same_output_10_times(day):
 
 
 def test_expansion_skipped_when_calls_high():
-    ps = solve(request("2026-12-16"), calls_today=lambda: 401)
+    ps = solve(request("2026-12-16"), calls_today=lambda: 301)
     assert ps.radius_suggestion is None
-    assert any("반경 확장 제안을 생략" in w for w in ps.warnings)
+    assert any("반경 넓히기 제안을 생략" in w for w in ps.warnings)
 
 
 def test_no_books():
@@ -147,3 +147,32 @@ def test_no_books():
     ps = Solver(StraightLineRouter(), RegularOnlyResolver()).solve(
         request("2026-12-16"), [], libraries(), availability_fn((o["lat"], o["lng"])))
     assert ps.plans == [] and ps.missing == []
+
+
+# ── 안이 0개일 때 이유 (R3) ─────────────────────────────────────────
+
+
+def test_no_plan_reason_closed_library_in_visit_order():
+    ps = solve(request("2026-12-18", visit_order=["sn-pg"]))
+    assert ps.plans == []
+    assert ps.no_plan_reasons[0].startswith("판교도서관은 이날 빌릴 수 없습니다 — ")
+    assert ps.no_plan_reasons[-1].startswith("순서·필수 방문 지정을 빼면 ") and "권을 빌릴 수 있습니다" in ps.no_plan_reasons[-1]
+
+
+def test_no_plan_reason_outside_radius():
+    ps = solve(request("2026-12-16", constraints=[{"type": "must_visit", "library_id": "sn-gm"}]))
+    if not ps.plans:  # 구미도서관이 반경 3km 밖이면
+        assert any("반경 3km 밖입니다" in r for r in ps.no_plan_reasons)
+
+
+def test_no_plan_reason_late_departure_and_travel_limit():
+    late = solve(request("2026-12-16", depart_at="21:50"))
+    assert late.plans == [] and any(r.startswith("출발 21:50에는 자료실 마감 전에 닿을 곳이 없습니다") for r in late.no_plan_reasons)
+    tight = solve(request("2026-12-16", max_travel_min=10))
+    assert tight.plans == [] and any(r.startswith("이동 10분 안에 갈 수 있는 곳이 없습니다") for r in tight.no_plan_reasons)
+    # 같은 입력 10회 동일
+    assert all(solve(request("2026-12-16", depart_at="21:50")).no_plan_reasons == late.no_plan_reasons for _ in range(10))
+
+
+def test_plans_exist_means_no_reasons():
+    assert solve(request("2026-12-16")).no_plan_reasons == []

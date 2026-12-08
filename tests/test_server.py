@@ -192,3 +192,65 @@ def test_ambiguous_or_unknown_library_name_is_tool_error(use_fixture):
     assert res.is_error and "모르는 도서관" in res.content[0].text
     ok = call("plan_library_trip", {**S1_REQ, "must_visit": ["중앙"]}).structured_content
     assert all("sn-ct" in [v["library_id"] for v in p["visits"]] for p in ok["planset"]["plans"])
+
+
+# ── R1·R4·R12 ─────────────────────────────────────────────────────
+
+
+def test_live_origin_presets_exist():
+    from bookexp.service import PATHS
+    import json as _json
+
+    data = _json.loads(PATHS["live"].origins.read_text(encoding="utf-8"))["origins"]
+    assert {"판교아지트", "판교역", "정자역", "서현역"} <= set(data)
+    assert "_mock" not in PATHS["live"].origins.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("args, want", [
+    ({"books": []}, "한 권 이상"),
+    ({"books": [f"책{i}" for i in range(9)]}, "8권까지"),
+    ({"date": "12/18"}, "YYYY-MM-DD"),
+    ({"radius_km": 15}, "반경은 1~10km"),
+    ({"depart_at": "25:00"}, "HH:MM"),
+    ({"transport": ["bus"]}, "walk(도보)"),
+    ({"max_libraries": 5}, "1~3곳"),
+    ({"cards": 9}, "1~4장"),
+    ({"origin": "강남역"}, "좌표를 모릅니다"),
+])
+def test_input_errors_are_korean_one_liners(use_fixture, args, want):
+    use_fixture(datetime.fromisoformat("2026-12-16T08:00:00+09:00"))
+    res = call("plan_library_trip", {**S1_REQ, **args})
+    text = res.content[0].text
+    assert res.is_error and want in text
+    for bad in ("validation error", "pydantic", "isoformat", "Value error", "http"):
+        assert bad not in text
+
+
+def test_library_status_by_name_and_bad_date(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-17T08:00:00+09:00"))
+    out = call("get_library_status", {"library_id": "판교도서관", "date": "2026-12-18"}).structured_content
+    assert out["library_id"] == "sn-pg" and out["borrowable"] is False
+    bad = call("get_library_status", {"library_id": "판교도서관", "date": "12/18"})
+    assert bad.is_error and "YYYY-MM-DD" in bad.content[0].text
+
+
+def test_no_plan_text_gives_reason(use_fixture):
+    use_fixture(datetime.fromisoformat("2026-12-17T08:00:00+09:00"))
+    res = call("plan_library_trip", {**S1_REQ, "date": "2026-12-18", "visit_order": ["판교도서관"]}).structured_content
+    assert res["planset"]["plans"] == []
+    assert "- 판교도서관은 이날 빌릴 수 없습니다 — " in res["text"]
+    assert "대출 한도·방문 수·시간 때문에" not in res["text"]
+
+
+def test_service_reloads_when_data_file_changes(monkeypatch, tmp_path):
+    made = []
+    monkeypatch.setattr(server, "load_runtime", lambda: made.append(1) or object())
+    monkeypatch.setattr(server, "TripService", lambda rt: ("svc", len(made)))
+    stamp = [1]
+    monkeypatch.setattr(server, "_data_stamp", lambda: tuple(stamp))
+    server.set_service(None)
+    first = server.get_service()
+    assert server.get_service() == first and len(made) == 1  # 그대로면 재사용
+    stamp[0] = 2
+    assert server.get_service() != first and len(made) == 2  # 파일이 바뀌면 다시 읽기
+    server.set_service(None)

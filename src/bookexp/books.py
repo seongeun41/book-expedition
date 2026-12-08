@@ -17,7 +17,7 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Any
 
-from .d4l import D4LClient, D4LError, response_error
+from .d4l import D4LClient, D4LError, parallel_map, response_error
 from .models import MAX_ISBNS_PER_WORK, BookQuery, Disambiguation, Work, WorkDisplay
 
 PAGE_SIZE = "50"
@@ -397,14 +397,15 @@ def resolve_query(client: D4LClient, q: BookQuery) -> Work | Disambiguation | No
 def resolve_books(client: D4LClient, queries: list[BookQuery]) -> ResolveResult:
     """요청 순서를 지켜 해석한다. 같은 작품이 두 번 나오면 처음 것만 남긴다.
 
+    책별 srchBooks는 `d4l.parallel_map`으로 `D4L_CONCURRENCY`개까지 동시에 부르고(R7), 결과는 입력 순서로 모은다.
     목업에 없는 요청(`FixtureMissing`)과 정보나루 오류(`D4LError`)는 삼키지 않고 올려 보낸다.
     """
     works: list[Work] = []
     disamb: list[Disambiguation] = []
     unresolved: list[str] = []
     seen: set[str] = set()
-    for q in queries:
-        r = resolve_query(client, q)
+    results = parallel_map(lambda q: resolve_query(client, q), list(queries))
+    for q, r in zip(queries, results):
         if r is None:
             unresolved.append(q.title)
         elif isinstance(r, Disambiguation):

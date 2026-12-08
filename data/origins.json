@@ -1,0 +1,29 @@
+{
+ "_source": "OpenStreetMap Nominatim 검색 결과 (2026-12-01 조회, ODbL — © OpenStreetMap contributors). 카카오 키가 오면 scripts/build_origins.py로 교체 (D31).",
+ "origins": {
+  "판교아지트": {
+   "lat": 37.39542,
+   "lng": 127.1103906,
+   "matched_name": "카카오 판교아지트",
+   "source": "OpenStreetMap Nominatim, 2026-12-01 조회"
+  },
+  "판교역": {
+   "lat": 37.3943732,
+   "lng": 127.1111517,
+   "matched_name": "판교 (railway station)",
+   "source": "OpenStreetMap Nominatim, 2026-12-01 조회"
+  },
+  "정자역": {
+   "lat": 37.3666515,
+   "lng": 127.1084366,
+   "matched_name": "정자 (railway station)",
+   "source": "OpenStreetMap Nominatim, 2026-12-01 조회"
+  },
+  "서현역": {
+   "lat": 37.3849098,
+   "lng": 127.1233331,
+   "matched_name": "서현 (railway station)",
+   "source": "OpenStreetMap Nominatim, 2026-12-01 조회"
+  }
+ }
+}

@@ -92,8 +92,8 @@ def test_author_given_filters_results_not_api():
     prince, momo = r.works
     assert (prince.author_norm, prince.isbns) == ("생떽쥐베리", [isbn("25")])
     assert (momo.author_norm, momo.isbns) == ("미하엘엔데", [isbn("61")])
-    # 저자는 API에 보내지 않는다 (목업 키가 title= 뿐)
-    assert client.requests == [("srchBooks", "title=어린 왕자"), ("srchBooks", "title=모모")]
+    # 저자는 API에 보내지 않는다 (목업 키가 title= 뿐). 병렬 호출(R7)이라 순서가 아니라 집합으로 본다.
+    assert sorted(client.requests) == sorted([("srchBooks", "title=어린 왕자"), ("srchBooks", "title=모모")])
 
 
 def test_author_suffix_matches_merged_group():

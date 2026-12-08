@@ -17,10 +17,11 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import ValidationError
 
 from .d4l import D4LError, FixtureMissing
 from .router import haversine_km
-from .service import ServiceError, TripService, load_runtime
+from .service import ServiceError, TripService, korean_validation_error, load_runtime
 
 INSTRUCTIONS = (
     "성남시(판교 중심) 공공도서관에서 읽고 싶은 책을 최소 방문·최소 이동으로 빌리는 계획을 만든다. "
@@ -28,6 +29,8 @@ INSTRUCTIONS = (
     "disambiguation이 있으면 사용자에게 고르게 한 뒤 books에 저자나 isbn을 넣어 다시 부른다. "
     "radius_suggestion이 있으면 반경을 넓힐지 물어보고 expand_radius를 부른다. "
     "날짜·출발 시각은 사용자의 말을 YYYY-MM-DD, HH:MM으로 바꿔 넣는다. "
+    "출발지가 저장된 이름이 아니면 카카오맵 장소 검색으로 좌표를 찾아 origin에 {label, lat, lng}로 넣는다. "
+    "안이 없으면 text의 이유를 그대로 전하고, 이유에 맞춰 조건을 바꿀지 묻는다. "
     "이동 수단을 말하면 transport에 넣는다 (walk 도보, bike 자전거, transit 대중교통, car 자동차). "
     "방문 순서를 바꾸고 싶다고 하면 visit_order에 도서관 이름을 가는 순서대로 넣어 다시 부른다. "
     "안을 고른 뒤 길 안내가 필요하면 share의 route_legs 구간마다 카카오맵 길찾기를 부른다."
@@ -35,24 +38,43 @@ INSTRUCTIONS = (
 
 mcp = MCPServer(name="book-expedition", title="책 원정대", instructions=INSTRUCTIONS)
 _service: TripService | None = None
+_pinned = False  # set_service로 끼운 서비스는 파일이 바뀌어도 다시 만들지 않는다
+_stamp: tuple = ()
+
+
+def _data_stamp() -> tuple:
+    """런타임이 읽는 데이터 파일의 수정 시각 (요청마다 stat 몇 번 — 비용 없음)."""
+    from .service import LIBRARY_HOURS, PATHS
+    from .config import get_setting
+
+    paths = PATHS.get(get_setting("D4L_MODE", "live").lower())
+    files = [LIBRARY_HOURS] + ([paths.master, paths.origins] if paths else [])
+    return tuple(f.stat().st_mtime_ns if f.exists() else 0 for f in files)
 
 
 def get_service() -> TripService:
-    global _service
-    if _service is None:
+    """데이터 파일(자료실 시간·도서관 마스터·출발지)이 바뀌면 다음 요청에서 다시 읽는다 (재시작 불필요, R12)."""
+    global _service, _stamp
+    stamp = () if _pinned else _data_stamp()
+    if _service is None or (not _pinned and stamp != _stamp):
         _service = TripService(load_runtime())
+        _stamp = stamp
     return _service
 
 
 def set_service(service: TripService | None) -> None:
     """테스트·스크립트에서 런타임을 바꿔 끼운다."""
-    global _service
+    global _service, _pinned
     _service = service
+    _pinned = service is not None
 
 
 def _run(fn, *args, **kwargs):
+    """도구 공통: 서비스 준비부터 오류 문구까지 한국어 한 줄로 정리한다 (R4)."""
     try:
         return fn(*args, **kwargs)
+    except ValidationError as e:
+        raise ToolError(korean_validation_error(e)) from None
     except (ServiceError, D4LError, FixtureMissing, ValueError) as e:
         raise ToolError(str(e)) from None
 
@@ -82,7 +104,7 @@ def _request(
 @mcp.tool(title="책 찾기")
 def resolve_books(titles: list[str]) -> dict[str, Any]:
     """책 제목 목록을 작품 단위(판본 ISBN 묶음)로 해석한다. 같은 제목의 다른 책이 있으면 선택지를 돌려준다."""
-    res = _run(get_service().resolve, titles)
+    res = _run(lambda: get_service().resolve(titles))
     return {
         "works": [w.model_dump(mode="json") for w in res.works],
         "disambiguation": [d.model_dump(mode="json") for d in res.disambiguation],
@@ -119,7 +141,7 @@ def plan_library_trip(
     """
     raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
                    transport, cards, must_visit, exclude, visit_order)
-    return _run(get_service().plan, raw).to_dict()
+    return _run(lambda: get_service().plan(raw)).to_dict()
 
 
 @mcp.tool(title="반경 넓혀 다시 계획")
@@ -138,26 +160,32 @@ def expand_radius(
     exclude: list[str] | None = None,
     visit_order: list[str] | None = None,
 ) -> dict[str, Any]:
-    """plan_library_trip과 같은 요청을 반경(1~10 km)만 바꿔 다시 계획한다."""
+    """plan_library_trip과 같은 요청을 반경(1~10 km)만 바꿔 다시 계획하는 편의 도구."""
     raw = _request(books, origin, date, depart_at, finish_by, radius_km, max_libraries, max_travel_min,
                    transport, cards, must_visit, exclude, visit_order)
-    return _run(get_service().plan, raw).to_dict()
+    return _run(lambda: get_service().plan(raw)).to_dict()
 
 
 @mcp.tool(title="도서관 운영 상태")
 def get_library_status(library_id: str, date: str) -> dict[str, Any]:
-    """그날 그 도서관에서 대출이 되는지(정기 휴관 + 공지 휴관·자료실 휴실)와 대출 가능 시간, 근거를 돌려준다."""
-    svc = get_service()
-    st = _run(svc.library_status, library_id, date)
-    out = st.model_dump(mode="json")
-    out["library_name"] = svc.libs[library_id].std_name
-    return out
+    """그날 그 도서관에서 대출이 되는지(정기 휴관·자료실 휴실)와 대출 가능 시간, 근거를 돌려준다.
+
+    library_id: 도서관 id 또는 이름(예: "판교도서관", "중앙"). date: YYYY-MM-DD.
+    """
+    def go():
+        svc = get_service()
+        st = svc.library_status(library_id, date)
+        out = st.model_dump(mode="json")
+        out["library_name"] = svc.libs[st.library_id].std_name
+        return out
+
+    return _run(go)
 
 
 @mcp.tool(title="도서관 목록")
 def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
     """계획 대상 도서관의 id와 이름. origin을 주면 거리(km)순."""
-    svc = get_service()
+    svc = _run(get_service)
     libs = [lb for lb in svc.rt.libraries if lb.in_scope]
     rows = []
     o = None

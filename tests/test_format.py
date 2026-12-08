@@ -285,3 +285,38 @@ def test_car_leg_from_kakao_is_labelled_and_stay_matches_solver():
     assert "(판교아지트에서 자동차 9분)" in text
     assert "자동차 시간은 카카오모빌리티 길찾기(출발 시각 기준 예상 교통) 결과입니다." in text
     assert "직선거리 기반 추정" not in text and "머문 뒤" not in text  # 한 곳만이면 머무는 시간 각주 없음
+
+
+# ── R5·R11 ───────────────────────────────────────────────────────────
+
+
+def test_return_date_on_closed_day_is_marked():
+    lib = LIBS["sn-pg"].model_copy(update={"regular_rule": "1월1일"})
+    libs = {**LIBS, "sn-pg": lib}
+    ps = PlanSet(request=_request().model_copy(update={"date": Date(2026, 12, 18)}),
+                 plans=[_plan("A", [_visit("sn-pg", "판교도서관", "10:20", ["w-1"])])])
+    text = format_planset(ps, WORKS, libs)
+    assert "반납 예정 1월 1일 (휴관일 — 실제 반납일은 도서관에서 확인)" in text  # 12/18 + 14일 = 신정
+    memo = summarize_for_memo(ps.plans[0], WORKS, libs, Date(2026, 12, 18))
+    assert "반납 1/1(휴관)" in memo and len(memo) <= 200
+    ev = calendar_events(ps.plans[0], libs, Date(2026, 12, 18))
+    assert "휴관일" in ev[1]["note"]
+    plain = format_planset(_planset(), WORKS, LIBS)
+    assert "반납 예정 12월 30일\n" in plain or "반납 예정 12월 30일 ·" in plain  # 12/30은 표시 없음
+
+
+def test_wait_for_opening_is_explained():
+    v = _visit("sn-pg", "판교도서관", "09:00", ["w-1"]).model_copy(update={"wait_min": 108})
+    text = format_planset(PlanSet(request=_request(), plans=[_plan("A", [v])]), WORKS, LIBS)
+    assert "1. 판교도서관 · 09:00부터 이용 (07:12 도착 · 판교아지트에서 도보 12분)" in text
+
+
+def test_closed_libraries_without_your_books_are_folded():
+    ps = _planset().model_copy(update={"excluded": [
+        Excluded(library_id="sn-ss", library_name="서현도서관", reason="정기 휴관: 셋째 주 금요일 휴관", works_held=["w-3"]),
+        Excluded(library_id="sn-jg", library_name="정자도서관", reason="매주 금요일 자료실 휴실(경기데이터드림 자료실 휴관일)"),
+        Excluded(library_id="sn-x", library_name="구미도서관", reason="정기 휴관: 셋째 주 금요일 휴관"),
+    ]})
+    text = format_planset(ps, WORKS, LIBS)
+    assert "- 서현도서관 — 정기 휴관 · 셋째 주 금요일 · 표준데이터" in text
+    assert "- 그 밖에 이날 쉬는 곳 2곳: 정자도서관, 구미도서관" in text  # 가까운 순(솔버 순서) 그대로

@@ -14,3 +14,6 @@ data/processed/cache/
 sources/snlib.yaml
 data/manual/closures/
 data/processed/closures/
+# 홈페이지 수집 코드는 런타임에 쓰지 않는다 (D26, L3)
+src/bookexp/snlib.py
+scripts/crawl_snlib.py

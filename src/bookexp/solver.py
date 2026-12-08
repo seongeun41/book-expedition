@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from itertools import combinations, permutations
@@ -38,7 +39,7 @@ MAX_CANDIDATES = 12
 STAY_MIN = 20
 CLOSE_MARGIN_MIN = 20
 EXPANSION_RADII = (5.0, 7.0, 10.0)
-EXPANSION_CALL_LIMIT = 400
+EXPANSION_CALL_LIMIT = 300  # 넘으면 반경 확장 재계산 생략 (하루 500건 중 본 요청 몫을 남긴다, D32)
 DEFAULT_LOAN_LIMIT = 1  # 표준데이터에 대출 권수가 없을 때 (성남 40행은 모두 값이 있음)
 LABELS = {"A": "가장 많이 빌리기", "B": "한 곳만 들르기", "C": "가장 가까운 곳"}
 DAY_END = 24 * 60
@@ -181,11 +182,16 @@ class ConstraintRegistry:
         return list(self._items)
 
     def check(self, cand: Candidate, ctx: SolveContext) -> tuple[bool, str]:
+        name, why = self.first_failure(cand, ctx)
+        return name is None, why
+
+    def first_failure(self, cand: Candidate, ctx: SolveContext) -> tuple[str | None, str]:
+        """(처음 걸린 제약 이름, 이유). 다 통과하면 (None, "")."""
         for c in self._items.values():
             ok, why = c.check(cand, ctx)
             if not ok:
-                return False, why
-        return True, ""
+                return c.name, why
+        return None, ""
 
 
 def default_registry() -> ConstraintRegistry:
@@ -249,6 +255,11 @@ class _Core:
     user_excluded: list[Library]
     statuses: dict[str, DayStatus]
     dist: dict[str, float]
+    in_radius: list[Library] = field(default_factory=list)  # 반경 안 전부 (제외 요청 뺀 뒤, 12곳 자르기 전)
+    considered: list[Library] = field(default_factory=list)  # 실제로 살핀 곳 (가까운 12곳)
+    useful: list[Library] = field(default_factory=list)  # 열려 있고 빌릴 책이 있는 곳
+    rejects: Counter = field(default_factory=Counter)  # 제약 이름 → 떨어진 후보 수
+    first_legs: dict[str, Leg] = field(default_factory=dict)  # 출발지 → 도서관 구간
 
 
 @dataclass
@@ -283,7 +294,8 @@ class Solver:
             key=lambda lb: (dist[lb.id], lb.id),
         )
         user_excluded = [lb for lb in in_range if lb.id in excluded_ids]
-        in_range = [lb for lb in in_range if lb.id not in excluded_ids][:MAX_CANDIDATES]
+        in_radius = [lb for lb in in_range if lb.id not in excluded_ids]
+        in_range = in_radius[:MAX_CANDIDATES]
         avail = {(a.library_id, a.isbn): a for a in availability}
 
         statuses = {lb.id: self.resolver.status(lb, request.date) for lb in in_range}
@@ -304,6 +316,7 @@ class Solver:
             return leg_cache[key]
 
         best_by_set: dict[frozenset, Candidate] = {}
+        rejects: Counter = Counter()
         depart = hhmm_to_min(request.depart_at)
         for size in range(1, request.max_libraries + 1):
             for combo in combinations(useful, size):
@@ -334,8 +347,9 @@ class Solver:
                                      travel_min=travel, statuses=statuses)
                     if any(cand.count_at(lb.id) == 0 for lb in order):
                         continue
-                    ok, _ = self.registry.check(cand, ctx)
-                    if not ok:
+                    failed, _ = self.registry.first_failure(cand, ctx)
+                    if failed is not None:
+                        rejects[failed] += 1
                         continue
                     key = frozenset(cand.ids)
                     prev = best_by_set.get(key)
@@ -344,7 +358,8 @@ class Solver:
 
         ranked = sorted(best_by_set.values(), key=Candidate.rank_key)
         return _Core(ranked=ranked, open_libs=open_libs, closed=closed, user_excluded=user_excluded,
-                     statuses=statuses, dist=dist)
+                     statuses=statuses, dist=dist, in_radius=in_radius, considered=in_range, useful=useful,
+                     rejects=rejects, first_legs={lb.id: leg(origin, lb) for lb in useful})
 
     # ── 결과 만들기 ──
 
@@ -354,11 +369,12 @@ class Solver:
             if w.work_id in cand.assignment:
                 lid, isbn = cand.assignment[w.work_id]
                 by_lib[lid].append(VisitBook(work_id=w.work_id, isbn=isbn))
-        visits = [
-            Visit(library_id=lb.id, library_name=lb.std_name, arrive_at=min_to_hhmm(t), mode=lg.mode,
-                  leg_min=lg.minutes, books=by_lib[lb.id], leg_source=lg.source)
-            for lb, lg, t in zip(cand.order, cand.legs, cand.arrivals)
-        ]
+        visits, prev_leave = [], hhmm_to_min(request.depart_at)
+        for lb, lg, t in zip(cand.order, cand.legs, cand.arrivals):
+            visits.append(Visit(library_id=lb.id, library_name=lb.std_name, arrive_at=min_to_hhmm(t), mode=lg.mode,
+                                leg_min=lg.minutes, books=by_lib[lb.id], leg_source=lg.source,
+                                wait_min=t - (prev_leave + lg.minutes)))
+            prev_leave = t + STAY_MIN
         reasons = [f"{lb.std_name}에서 {len(by_lib[lb.id])}권" for lb in cand.order]
         reasons.append(f"이동 합계 {cand.travel_min}분 (편도, 체류 제외)")
         warnings: list[str] = []
@@ -450,8 +466,12 @@ class Solver:
         plans = [self._plan(pid, cand, works, request) for pid, cand in picks]
         best = picks[0][1] if picks else None
         warnings: list[str] = []
-        if works and not core.open_libs:
-            warnings.append(f"반경 {request.radius_km:g} km 안에 그날 대출 가능한 도서관이 없음")
+        no_plan: list[str] = []
+        if works and not plans:
+            no_plan = self._no_plan_reasons(request, works, libraries, availability, core)
+        if len(core.in_radius) > MAX_CANDIDATES:
+            warnings.append(f"반경 {request.radius_km:g}km 안 도서관 {len(core.in_radius)}곳 중 가까운 "
+                            f"{MAX_CANDIDATES}곳만 살폈습니다")
 
         suggestion = None
         got = best.books if best else 0
@@ -460,7 +480,7 @@ class Solver:
                 if r <= request.radius_km:
                     continue
                 if calls_today is not None and calls_today() > EXPANSION_CALL_LIMIT:
-                    warnings.append("오늘 정보나루 조회가 많아 반경 확장 제안을 생략함")
+                    warnings.append("오늘 도서관 정보나루 조회가 많아 반경 넓히기 제안을 생략했습니다")
                     break
                 wider = request.model_copy(update={"radius_km": r})
                 core_r = self._core(wider, works, libraries, availability_fn(r))
@@ -481,4 +501,57 @@ class Solver:
             disambiguation=disambiguation or None,
             data_as_of=data_as_of,
             warnings=warnings,
+            no_plan_reasons=no_plan,
         )
+
+    def _no_plan_reasons(self, request: BookRequest, works: list[Work], libraries: list[Library],
+                         availability: list[Availability], core: _Core) -> list[str]:
+        """안이 0개일 때 이유 (고정 순서): 지정 도서관 문제 → 열린 곳 없음 → 시간·이동 제약 → 완화 안내."""
+        from .format import _topic, reason_display  # 표시 문구만 빌려 쓴다 (format은 solver를 import하지 않음)
+
+        by_id = {lb.id: lb for lb in libraries}
+        considered = {lb.id for lb in core.considered}
+        useful = {lb.id for lb in core.useful}
+        out: list[str] = []
+        named = list(dict.fromkeys(request.visit_order + [c.library_id for c in request.constraints
+                                                            if c.type == "must_visit"]))
+        for lid in named:
+            lb = by_id.get(lid)
+            if lb is None:
+                continue
+            name = lb.std_name + _topic(lb.std_name)
+            d = core.dist.get(lid, 0.0)
+            if d > request.radius_km + 1e-9:
+                out.append(f"{name} 반경 {request.radius_km:g}km 밖입니다 ({d:.1f}km).")
+            elif lid not in considered:
+                out.append(f"{name} 가까운 {MAX_CANDIDATES}곳에 들지 않아 살피지 못했습니다.")
+            elif not core.statuses[lid].borrowable:
+                why = reason_display("; ".join(core.statuses[lid].reasons)) or "대출 불가"
+                out.append(f"{name} 이날 빌릴 수 없습니다 — {why}.")
+            elif lid not in useful:
+                out.append(f"{lb.std_name}에는 지금 빌릴 수 있는 책이 없습니다 (소장했어도 모두 대출 중).")
+        if not core.open_libs:
+            out.append(f"반경 {request.radius_km:g}km 안에 이날 대출할 수 있는 도서관이 없습니다.")
+        elif not core.useful:
+            out.append(f"반경 {request.radius_km:g}km 안 열린 도서관에 빌릴 수 있는 책이 없습니다.")
+        elif not named or not out:
+            if core.rejects.get("loan_window"):
+                latest = max(core.useful, key=lambda lb: (hhmm_to_min(core.statuses[lb.id].loan_window[1]), lb.id))
+                close = core.statuses[latest.id].loan_window[1]
+                out.append(f"출발 {request.depart_at}에는 자료실 마감 전에 닿을 곳이 없습니다 (가장 늦게 닫는 곳: "
+                           f"{latest.std_name} {close}, 마감 {CLOSE_MARGIN_MIN}분 전까지 도착해야 합니다).")
+            if core.rejects.get("max_travel_min"):
+                near = min(core.useful, key=lambda lb: (core.first_legs[lb.id].minutes, lb.id))
+                out.append(f"이동 {request.max_travel_min}분 안에 갈 수 있는 곳이 없습니다 (가장 가까운 곳: "
+                           f"{near.std_name} {core.first_legs[near.id].minutes}분).")
+            if core.rejects.get("finish_by"):
+                out.append(f"{request.finish_by}까지 도착할 수 있는 곳이 없습니다.")
+        if named:
+            relaxed = request.model_copy(update={
+                "visit_order": [], "constraints": [c for c in request.constraints if c.type != "must_visit"]})
+            core_r = self._core(relaxed, works, libraries, availability)
+            if core_r.ranked:
+                out.append(f"순서·필수 방문 지정을 빼면 {core_r.ranked[0].books}권을 빌릴 수 있습니다.")
+        if not out:
+            out.append("조건을 모두 만족하는 조합이 없습니다. 반경·방문 수·이동 시간 상한을 넓혀 보세요.")
+        return out

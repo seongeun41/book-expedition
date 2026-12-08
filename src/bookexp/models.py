@@ -280,12 +280,14 @@ class Visit(_Model):
     leg_min: int  # 직전 지점(출발지 또는 앞 도서관)에서 이 도서관까지
     books: list[VisitBook] = Field(default_factory=list)
     leg_source: Literal["estimate", "kakao"] = "estimate"  # kakao = 카카오모빌리티 자동차 길찾기
+    wait_min: int = 0  # 자료실이 열기 전에 도착하면 기다리는 시간 (arrive_at은 대출을 시작하는 시각)
 
 
 def plan_signature(visits: list[Visit]) -> str:
     """방문 목록의 고정 서명 (D10: sha1(정렬 키를 고정한 visits JSON)[:12])."""
     payload = json.dumps(  # leg_source는 기본값(estimate)이면 빼서 이전 서명과 같게 둔다
-        [v.model_dump(mode="json", exclude={"leg_source"} if v.leg_source == "estimate" else None) for v in visits],
+        [v.model_dump(mode="json", exclude={k for k, d in (("leg_source", "estimate"), ("wait_min", 0))
+                                            if getattr(v, k) == d} or None) for v in visits],
         ensure_ascii=False, sort_keys=True, separators=(",", ":"),
     )
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:12]
@@ -339,3 +341,4 @@ class PlanSet(_Model):
     disambiguation: list[Disambiguation] | None = None
     data_as_of: Date | None = None
     warnings: list[str] = Field(default_factory=list)
+    no_plan_reasons: list[str] = Field(default_factory=list)  # 안이 0개일 때만: 왜 없는지와 무엇을 풀면 되는지 (R3)

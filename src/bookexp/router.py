@@ -8,7 +8,8 @@
   지금이면 실시간 길찾기). 도보·자전거·대중교통은 카카오 공개 REST API가 없어 추정을 쓴다.
   실패·한도 초과면 추정으로 돌아가고 구간에 source="estimate"를 남긴다. 하루 캐시라 같은 날 같은 입력은 같은 결과.
 
-규칙: 이동 시간은 분 단위 올림 정수, 거리는 소수 둘째 자리. 구간 시간 = 허용된 수단 중 최솟값,
+규칙: 이동 시간은 분 단위 올림 정수, 거리는 소수 둘째 자리. 도보가 허용되고 도보 {WALK_PREFER_MAX_MIN}분
+이하면 도보 (900m를 "대중교통 14분"이라 하지 않게, D30). 그 밖에는 허용된 수단 중 최솟값,
 동률이면 MODES 순서(도보 > 자전거 > 대중교통 > 자동차)로 앞쪽.
 """
 
@@ -39,6 +40,7 @@ TRANSIT_SPEED_KMH = 20.0
 TRANSIT_WAIT_MIN = 10
 CAR_SPEED_KMH = 25.0  # 시내 평균 (신호 포함)
 CAR_OVERHEAD_MIN = 3  # 주차
+WALK_PREFER_MAX_MIN = 20  # 도보가 이 시간 이하면 더 빠른 수단이 있어도 도보 (D30)
 
 KNOWN_MODES = MODES
 
@@ -77,7 +79,10 @@ def _check_modes(modes: Sequence[str]) -> None:
 
 
 def _best(legs: Sequence[Leg]) -> Leg:
-    """최솟값, 동률이면 MODES 순서로 앞쪽."""
+    """도보 20분 이하면 도보, 아니면 최솟값 (동률이면 MODES 순서로 앞쪽)."""
+    walk = [lg for lg in legs if lg.mode == "walk" and lg.minutes <= WALK_PREFER_MAX_MIN]
+    if walk:
+        return walk[0]
     return min(legs, key=lambda lg: (lg.minutes, KNOWN_MODES.index(lg.mode)))
 
 

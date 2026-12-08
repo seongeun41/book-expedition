@@ -4,18 +4,21 @@ ISBN마다 libSrchByBook(지역) 1건 → 소장 도서관 중 **범위 안**(`i
 bookExist(`isbn13`, `libCode`). 하루 캐시·호출 수 카운터·키 마스킹은 `d4l.CachedD4LClient`가 맡는다.
 
 - 결과에 없는 (도서관, ISBN) 조합은 '소장하지 않음'이다.
-- `availability`는 (library_id, isbn) 순. 호출 순서도 ISBN 첫 등장 순 → 도서관 id 순으로 고정.
+- `availability`는 (library_id, isbn) 순. 호출은 1단계 libSrchByBook (ISBN × 구 코드), 2단계 bookExist
+  (ISBN × 범위 안 소장 도서관)를 `d4l.parallel_map`으로 `D4L_CONCURRENCY`개까지 동시에 부른다 (R7).
+  결과는 입력 순서로 모으므로 순차 실행과 같다. 1이면 순차.
 - 휴관 여부는 보지 않는다 (D13-2: 휴관 도서관도 소장 조회는 한다).
 - 응답 필드는 아직 실제 API로 검증되지 않았다 (D15). 없는 필드·숫자 문자열에 관대하게 읽는다.
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any
 
 from .config import get_setting
-from .d4l import D4LClient, D4LError, response_error
+from .d4l import D4LClient, D4LError, parallel_map, response_error
 from .models import Availability, Library, Work
 from .router import haversine_km
 
@@ -122,9 +125,11 @@ class _Counting:
     def __init__(self, inner: D4LClient):
         self.inner = inner
         self.n = 0
+        self._lock = threading.Lock()
 
     def get(self, endpoint: str, params: dict[str, str]) -> dict:
-        self.n += 1
+        with self._lock:
+            self.n += 1
         return self.inner.get(endpoint, params)
 
 
@@ -177,16 +182,22 @@ def lookup_holdings(
     if in_range:  # 범위 안 도서관이 없으면 호출하지 않는다
         addresses = [lib.address for libs in in_range.values() for lib in libs]
         param_sets = region_param_sets(region, addresses)
-        for isbn in isbns:
-            codes: set[str] = set()
-            for params in param_sets:
-                codes |= set(parse_lib_codes(counted.get("libSrchByBook", {"isbn": isbn, **params})))
-            for code in sorted(c for c in codes if c in in_range):
-                has, loan = parse_book_exist(counted.get("bookExist", {"isbn13": isbn, "libCode": code}))
-                for lib in in_range[code]:
-                    rows.append(
-                        Availability(library_id=lib.id, isbn=isbn, has_book=has, loan_available=loan, as_of=as_of)
-                    )
+        # 1단계: (ISBN × 구 코드) libSrchByBook → ISBN별 소장 도서관 코드
+        by_book = [(isbn, params) for isbn in isbns for params in param_sets]
+        found = parallel_map(
+            lambda t: parse_lib_codes(counted.get("libSrchByBook", {"isbn": t[0], **t[1]})), by_book
+        )
+        codes: dict[str, set[str]] = {isbn: set() for isbn in isbns}
+        for (isbn, _), libs in zip(by_book, found):
+            codes[isbn].update(libs)
+        # 2단계: (ISBN × 범위 안 소장 도서관) bookExist
+        pairs = [(isbn, code) for isbn in isbns for code in sorted(c for c in codes[isbn] if c in in_range)]
+        exists = parallel_map(
+            lambda t: parse_book_exist(counted.get("bookExist", {"isbn13": t[0], "libCode": t[1]})), pairs
+        )
+        for (isbn, code), (has, loan) in zip(pairs, exists):
+            for lib in in_range[code]:
+                rows.append(Availability(library_id=lib.id, isbn=isbn, has_book=has, loan_available=loan, as_of=as_of))
     rows.sort(key=lambda a: (a.library_id, a.isbn))
 
     total = getattr(client, "total_calls_today", None)

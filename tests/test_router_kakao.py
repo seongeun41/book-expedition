@@ -119,3 +119,18 @@ def test_make_router_needs_live_and_key(monkeypatch):
     assert isinstance(make_router("live"), KakaoCarRouter)
     monkeypatch.setenv("KAKAO_REST_API_KEY", " ")
     assert isinstance(make_router("live"), StraightLineRouter)
+
+
+def test_walk_preferred_up_to_20_minutes():
+    from bookexp.router import WALK_PREFER_MAX_MIN
+
+    r = StraightLineRouter()
+    # 도보 20분 이하 → 대중교통이 더 빨라도 도보
+    near = (A[0] - 0.0100, A[1])  # 약 1.1km → 경로 1.45km → 도보 20분
+    leg = r.leg(A, near, ["walk", "transit"])
+    assert leg.mode == "walk" and leg.minutes <= WALK_PREFER_MAX_MIN
+    far = (A[0] - 0.0115, A[1])  # 도보 21분 이상 → 가장 빠른 것
+    leg = r.leg(A, far, ["walk", "transit"])
+    walk = r.leg(A, far, ["walk"]).minutes
+    assert walk > WALK_PREFER_MAX_MIN and leg.mode == "transit"
+    assert r.leg(A, near, ["car"]).mode == "car"  # 도보를 고르지 않으면 영향 없음

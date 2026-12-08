@@ -95,6 +95,54 @@ class ServiceError(RuntimeError):
     """사용자에게 그대로 보여 줄 수 있는 오류 (키·내부 경로 없음)."""
 
 
+# 입력 검증 오류를 한국어 한 줄로 (R4). 필드 → 안내 문구. 표에 없으면 "입력값을 확인해 주세요: {필드}".
+FIELD_HINTS = {
+    "radius_km": "반경은 1~10km로 넣어 주세요",
+    "max_libraries": "방문할 도서관 수는 1~3곳으로 넣어 주세요",
+    "max_travel_min": "이동 시간 상한은 10~120분으로 넣어 주세요",
+    "transport": "이동 수단은 walk(도보)·bike(자전거)·transit(대중교통)·car(자동차) 중에서 골라 주세요",
+    "depart_at": "출발 시각은 HH:MM(예: 10:00)으로 넣어 주세요",
+    "finish_by": "도착 마감 시각은 HH:MM(예: 15:00)으로 넣어 주세요",
+    "cards": "도서관 카드는 1~4장으로 넣어 주세요",
+    "books": "책은 1~8권까지 넣어 주세요",
+    "visit_order": "방문 순서는 서로 다른 도서관 3곳까지 넣어 주세요",
+    "date": "날짜는 YYYY-MM-DD(예: 2026-12-18)로 넣어 주세요",
+    "origin": "출발지는 저장된 이름이나 {label, lat, lng}로 넣어 주세요",
+}
+
+
+def korean_validation_error(e) -> str:
+    """pydantic ValidationError → 한국어 한 줄 (영어 원문·URL 없음)."""
+    errs = e.errors()
+    first = errs[0] if errs else {}
+    loc = [str(x) for x in first.get("loc", ())]
+    field = loc[0] if loc else ""
+    if field in FIELD_HINTS:
+        return FIELD_HINTS[field]
+    msg = str(first.get("msg", ""))
+    if msg.startswith("Value error, "):  # 우리 검증기가 낸 한국어 문장
+        return msg[len("Value error, "):]
+    return f"입력값을 확인해 주세요: {field or '요청'}"
+
+
+MAX_BOOKS_TEXT = 8
+
+
+def precheck_request(data: dict[str, Any]) -> None:
+    """모델 검증 전에 자주 틀리는 입력을 한국어로 막는다."""
+    books = data.get("books") or []
+    if not books:
+        raise ServiceError("빌릴 책 제목을 한 권 이상 알려 주세요")
+    if len(books) > MAX_BOOKS_TEXT:
+        raise ServiceError(f"한 번에 {MAX_BOOKS_TEXT}권까지 찾을 수 있습니다. 지금 {len(books)}권입니다")
+    day = data.get("date")
+    if isinstance(day, str):
+        try:
+            date.fromisoformat(day)
+        except ValueError:
+            raise ServiceError(f"날짜는 YYYY-MM-DD(예: 2026-12-18)로 넣어 주세요: '{day}'") from None
+
+
 @dataclass
 class Runtime:
     mode: str
@@ -189,7 +237,8 @@ class TripService:
             preset = self.rt.origins.get(origin.get("label", ""))
             if not preset or preset.get("lat") is None:
                 known = ", ".join(sorted(self.rt.origins)) or "없음"
-                raise ServiceError(f"출발지 좌표를 알 수 없습니다: {origin.get('label')!r} (프리셋: {known})")
+                raise ServiceError(f"출발지 '{origin.get('label')}'의 좌표를 모릅니다. 장소 검색으로 좌표를 찾아 "
+                                   f"{{label, lat, lng}}로 넘겨 주세요. 저장된 출발지: {known}")
             origin.update(source="preset", lat=preset["lat"], lng=preset["lng"])
         return origin
 
@@ -213,6 +262,7 @@ class TripService:
 
     def normalize(self, raw: dict[str, Any]):
         data = dict(raw)
+        precheck_request(data)
         data["books"] = [{"title": b} if isinstance(b, str) else b for b in data.get("books", [])]
         data["origin"] = self._origin(data.get("origin", ""))
         data["constraints"] = [{**c, "library_id": self.library_ref(c["library_id"])}
@@ -278,7 +328,10 @@ class TripService:
         return PlanResult(planset=ps, works=works, text=text, share=share)
 
     def library_status(self, library_id: str, day: str | date) -> DayStatus:
-        lib = self.libs.get(library_id)
-        if lib is None:
-            raise ServiceError(f"모르는 도서관 id: {library_id}")
-        return self.rt.resolver.status(lib, day if isinstance(day, date) else date.fromisoformat(day))
+        lib = self.libs[self.library_ref(library_id)]
+        if not isinstance(day, date):
+            try:
+                day = date.fromisoformat(day)
+            except ValueError:
+                raise ServiceError(f"날짜는 YYYY-MM-DD(예: 2026-12-18)로 넣어 주세요: '{day}'") from None
+        return self.rt.resolver.status(lib, day)

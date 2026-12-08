@@ -1,7 +1,7 @@
 """사용자에게 보이는 문구와 포맷터 (HANDOFF T19, decisions.md D10·D12·D13).
 
 - 모든 출력은 입력(PlanSet·Plan·works·libraries·날짜)만으로 정해진다. 현재 시각·난수·UUID를 넣지 않는다.
-- 목록은 고정 키로 정렬해 출력한다 (안은 plan_id순, 못 빌리는 책은 work_id순, 제외 도서관은 library_id순).
+- 목록 순서: 안은 plan_id순, 못 빌리는 책은 요청한 순서, 뺀 도서관은 가까운 순 (솔버가 정한 순서 그대로).
 - 사용자에게 보이는 문구는 전부 한국어.
 """
 from __future__ import annotations
@@ -10,6 +10,7 @@ import re
 from datetime import date as Date
 from datetime import timedelta
 
+from bookexp.closures.rules import WEEKDAY_NAMES, holiday_name, regular_closure_reasons
 from bookexp.models import Disambiguation, Library, MissingBook, Plan, PlanSet, Visit, Work
 
 WEEKDAYS = "월화수목금토일"
@@ -56,6 +57,19 @@ def _return_date(library_id: str, visit_date: Date, libraries: dict[str, Library
     return visit_date + timedelta(days=lib.loan_days)
 
 
+def closed_on(lib: Library | None, d: Date) -> bool:
+    """그날 그 도서관에서 반납(자료실 이용)이 안 될 것 같은지: 정기 휴관, 매주 자료실 휴실, 공휴일 자료실 휴실.
+    반납일을 옮기지는 않는다 (연장 규칙은 공공데이터에 없다)."""
+    if lib is None:
+        return False
+    if regular_closure_reasons(lib, d) or WEEKDAY_NAMES[d.weekday()] in lib.rooms_closed_weekdays:
+        return True
+    return bool(holiday_name(d) and lib.loan_hours is not None and lib.loan_hours.holiday == "closed")
+
+
+RETURN_CLOSED_NOTE = "휴관일 — 실제 반납일은 도서관에서 확인"
+
+
 # ── 채팅 응답 본문 ──────────────────────────────────────────────────
 
 
@@ -66,8 +80,10 @@ def _return_date(library_id: str, visit_date: Date, libraries: dict[str, Library
 # - 휴관 사유는 "무엇 · 언제 · 출처" 한 줄.
 
 
-def _cause_line(m: MissingBook, works: dict, libraries: dict[str, Library]) -> str:
+def _cause_line(m: MissingBook, works: dict, libraries: dict[str, Library], no_plan: bool = False) -> str:
     title = _work_title(works, m.work_id)
+    if no_plan and m.cause == "capacity":  # 안이 없을 때는 '한도' 탓이 아니다 — 위의 이유 때문
+        return f"- {title} — 위 이유로 담지 못함"
     names = ", ".join(_lib_name(libraries, lid) for lid in m.library_ids)
     text = {
         "closed_only": f"휴관·휴실 도서관에만 있음 ({names})" if names else "휴관·휴실 도서관에만 있음",
@@ -104,13 +120,22 @@ def reason_display(reason: str) -> str:
 
 
 def _return_line(plan: Plan, libraries: dict[str, Library], visit_date: Date) -> str:
-    rets = [(v.library_name, _return_date(v.library_id, visit_date, libraries)) for v in plan.visits]
-    known = {r for _, r in rets if r is not None}
-    if len(known) == 1 and all(r is not None for _, r in rets):
+    rets = [(v.library_id, v.library_name, _return_date(v.library_id, visit_date, libraries)) for v in plan.visits]
+    closed = {lid for lid, _, r in rets if r is not None and closed_on(libraries.get(lid), r)}
+    known = {r for _, _, r in rets if r is not None}
+    if len(known) == 1 and all(r is not None for _, _, r in rets):
         r = known.pop()
-        return f"반납 예정 {r.month}월 {r.day}일"
-    return "반납 예정 " + ", ".join(
-        f"{name} {r.month}월 {r.day}일" if r else f"{name} 대출기간 미확인" for name, r in rets)
+        mark = f" ({RETURN_CLOSED_NOTE})" if closed and len(closed) == len(rets) else (
+            f" ({'·'.join(n for lid, n, _ in rets if lid in closed)} {RETURN_CLOSED_NOTE})" if closed else "")
+        return f"반납 예정 {r.month}월 {r.day}일{mark}"
+    parts = []
+    for lid, name, r in rets:
+        if r is None:
+            parts.append(f"{name} 대출기간 미확인")
+        else:
+            parts.append(f"{name} {r.month}월 {r.day}일" + (" (휴관일)" if lid in closed else ""))
+    tail = f" — 휴관일은 실제 반납일을 도서관에서 확인" if closed else ""
+    return "반납 예정 " + ", ".join(parts) + tail
 
 
 def _plan_block(
@@ -126,7 +151,13 @@ def _plan_block(
     prev = ps.request.origin.label
     for i, v in enumerate(plan.visits, 1):
         # 구간은 이어진다: 첫 곳은 출발지에서, 다음 곳은 앞 도서관에서
-        out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({prev}에서 {MODE_TEXT[v.mode]} {v.leg_min}분)")
+        how = f"{prev}에서 {MODE_TEXT[v.mode]} {v.leg_min}분"
+        if v.wait_min > 0:  # 자료실이 열기 전에 도착: 대출 시작 시각과 실제 도착 시각을 함께
+            h, mi = (int(x) for x in v.arrive_at.split(":"))
+            raw = h * 60 + mi - v.wait_min
+            out.append(f"{i}. {v.library_name} · {v.arrive_at}부터 이용 ({raw // 60:02d}:{raw % 60:02d} 도착 · {how})")
+        else:
+            out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({how})")
         prev = v.library_name
         out.append("   - " + " · ".join(_work_title(works, b.work_id) for b in v.books))
     tail = _return_line(plan, libraries, visit_date)
@@ -173,17 +204,26 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
             out += _plan_block(plan, ps, works, libraries)
     else:
         out += ["조건에 맞는 방문 안을 찾지 못했습니다.", ""]
+        if ps.no_plan_reasons:
+            out += [f"- {r}" for r in ps.no_plan_reasons] + [""]
 
     if ps.missing:
         out += ["못 빌리는 책", ""]
-        out += [_cause_line(m, works, libraries) for m in sorted(ps.missing, key=lambda x: (x.work_id, x.cause))]
+        out += [_cause_line(m, works, libraries, no_plan=not plans) for m in ps.missing]  # 요청한 순서
         out.append("")
 
     if ps.excluded:
+        # 찾는 책이 있던 곳만 한 줄씩, 나머지는 이름만 한 줄로 접는다 (가까운 순)
+        holding = [e for e in ps.excluded if e.works_held or not e.reason or "사용자가" in e.reason]
+        others = [e for e in ps.excluded if e not in holding]
         out += ["이날 뺀 도서관", ""]
-        for e in sorted(ps.excluded, key=lambda x: x.library_id):
+        for e in holding:
             basis = f" (근거: {e.source_url})" if e.source_url else ""
             out.append(f"- {e.library_name} — {reason_display(e.reason)}{basis}")
+        if others:
+            names = ", ".join(e.library_name for e in others)
+            out.append(f"- 그 밖에 이날 쉬는 곳 {len(others)}곳: {names}" if holding
+                       else f"- 이날 쉬는 곳 {len(others)}곳: {names}")
         out.append("")
 
     if ps.radius_suggestion is not None:
@@ -260,7 +300,8 @@ def summarize_for_memo(plan: Plan, works: dict[str, Work], libraries: dict[str, 
                     shown.append(_clip(titles[idx], title_limit))
                 idx += 1
             ret = _return_date(v.library_id, date, libraries)
-            ret_txt = f"반납 {_md(ret)}" if ret else "반납 미확인"
+            ret_txt = (f"반납 {_md(ret)}" + ("(휴관)" if closed_on(libraries.get(v.library_id), ret) else "")
+                       if ret else "반납 미확인")
             name = _clip(v.library_name, name_limit)
             out.append(f"{i}. {name} {v.arrive_at} · {len(v.books)}권 · {ret_txt}")
             if shown:
@@ -306,7 +347,8 @@ def calendar_events(plan: Plan, libraries: dict[str, Library], date: Date) -> li
                     "title": f"반납 예정: {v.library_name}",
                     "date": ret.isoformat(),
                     "time": "",
-                    "note": f"대출일 {date.isoformat()} + 대출기간 {libraries[v.library_id].loan_days}일",
+                    "note": f"대출일 {date.isoformat()} + 대출기간 {libraries[v.library_id].loan_days}일"
+                            + (f" ({RETURN_CLOSED_NOTE})" if closed_on(libraries.get(v.library_id), ret) else ""),
                 }
             )
     return events
