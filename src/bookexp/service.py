@@ -309,10 +309,16 @@ class TripService:
                                           origin, r, self.rt.region).availability
             return memo[r]
 
+        def probe(r: float, work_ids: list[str]):
+            """못 빌린 작품만, 반경 r 안에서 (반경 확장 미리 보기 — 호출을 크게 줄인다)."""
+            sub = [w for w in resolved.works if w.work_id in set(work_ids)]
+            return lookup_holdings(self.rt.client, sub, self._nearby(origin, r, excluded),
+                                   origin, r, self.rt.region).availability
+
         ps = self.solver.solve(
             req, resolved.works, self.rt.libraries, availability,
             data_as_of=self.rt.client.as_of(), calls_today=self.rt.client.total_calls_today,
-            disambiguation=resolved.disambiguation,
+            disambiguation=resolved.disambiguation, probe_fn=probe,
         )
         extra = [f"'{t}'을(를) 찾지 못했습니다" for t in resolved.unresolved] + self.rt.notes
         if extra:

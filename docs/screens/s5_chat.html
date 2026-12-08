@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=470">
+<title>책 원정대 — 반경 확장 제안 (12/23 수, 판교역, 걸어서 1km)</title><style>
+:root { color-scheme: light; --ink: #1d1d1f; --ink2: #6e6e73; --ink3: #86868b; --line: rgba(60,60,67,.14);
+  --accent: #0071e3; --bg: #f5f5f7; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: linear-gradient(180deg, #fbfbfd 0%, #eeeef2 100%); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR",
+    sans-serif;
+  color: var(--ink); -webkit-font-smoothing: antialiased; letter-spacing: -0.012em;
+  padding: 36px 0 28px; display: flex; flex-direction: column; align-items: center;
+}
+.phone { width: 390px; background: var(--bg); border-radius: 44px; overflow: hidden;
+  box-shadow: 0 0 0 10px #1d1d1f, 0 0 0 11px #3a3a3c, 0 30px 60px -20px rgba(0,0,0,.28); }
+.bar { height: 92px; padding-top: 44px; text-align: center; font-size: 16px; font-weight: 600;
+  background: rgba(245,245,247,.86); border-bottom: .5px solid var(--line); }
+.bar small { display: block; font-size: 11px; font-weight: 400; color: var(--ink3); margin-top: 1px; }
+main { padding: 16px 14px 26px; display: flex; flex-direction: column; gap: 10px; }
+.stamp { text-align: center; font-size: 11px; color: var(--ink3); margin: 0 0 4px; }
+.me { align-self: flex-end; max-width: 80%; background: var(--accent); color: #fff; font-size: 15px; line-height: 1.42;
+  padding: 10px 14px; border-radius: 20px 20px 6px 20px; }
+.who { font-size: 12px; color: var(--ink3); margin: 8px 0 -3px 4px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 18px; height: 18px; border-radius: 6px; display: inline-block;
+  background: linear-gradient(140deg, #5ac8fa, #0071e3); }
+.card { background: #fff; border-radius: 22px; padding: 16px 18px 14px; }
+.meta { font-size: 12.5px; color: var(--ink2); }
+hr { border: 0; height: .5px; background: var(--line); margin: 15px 0 14px; }
+.plan { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.plan b { font-size: 17px; font-weight: 650; letter-spacing: -0.022em; }
+.plan b em { font-style: normal; color: var(--accent); margin-right: 5px; }
+.plan span { font-size: 12.5px; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+ol.visits { list-style: none; margin-top: 12px; counter-reset: v; }
+ol.visits li { position: relative; padding-left: 30px; margin-bottom: 12px; counter-increment: v; }
+ol.visits li::before { content: counter(v); position: absolute; left: 0; top: 1px; width: 20px; height: 20px;
+  border-radius: 10px; background: var(--bg); font-size: 11.5px; font-weight: 600; display: grid; place-items: center; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lib { font-size: 15px; font-weight: 600; }
+.time { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.books { font-size: 14px; color: #3a3a3c; margin-top: 3px; line-height: 1.45; }
+.how { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+.note { font-size: 12.5px; color: var(--ink2); line-height: 1.5; }
+.label { font-size: 12px; font-weight: 600; color: var(--ink3); margin-bottom: 9px; }
+ul.items { list-style: none; }
+ul.items li { margin-bottom: 9px; }
+ul.items li b { display: block; font-size: 14.5px; font-weight: 600; }
+ul.items li span { display: block; font-size: 13px; color: var(--ink2); margin-top: 2px; line-height: 1.45; }
+p.text { font-size: 14px; line-height: 1.5; }
+.foot { font-size: 11.5px; color: var(--ink3); line-height: 1.55; margin-top: 6px; }
+hr + .foot { margin-top: 0; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 0 2px; }
+.chip { font-size: 13px; color: var(--accent); background: #fff; padding: 7px 13px; border-radius: 16px;
+  box-shadow: inset 0 0 0 .5px rgba(0,113,227,.35); }
+.caption { font-size: 11px; color: var(--ink3); text-align: center; margin-top: 26px; line-height: 1.6; }
+</style></head>
+<body>
+<div class="phone">
+  <div class="bar">책 원정대<small>성남 공공도서관 19곳</small></div>
+  <main>
+    <div class="stamp">오늘</div>
+    <div class="me">판교역에서 걸어갈 수 있는 곳만요. 12월 23일 오전 10시, 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점.</div>
+    <div class="who"><i class="dot"></i>책 원정대</div>
+    <div class="card">
+<div class="meta">12월 23일 (수) 10:00 · 판교역 출발 · 반경 1km</div>
+<hr><div class="plan"><b><em>A안</em>가장 많이 빌리기</b><span>2권 · 이동 15분</span></div>
+<ol class="visits"><li><div class="row"><span class="lib">판교어린이도서관</span><span class="time">10:15 도착</span></div><div class="books">아몬드 · 불편한 편의점</div><div class="how">판교역에서 도보 15분</div></li></ol>
+<div class="note">반납 예정 1월 6일</div>
+<hr><div class="label">못 빌리는 책</div>
+<ul class="items"><li><b>구름빵</b><span>모두 대출 중 (판교어린이도서관)</span></li><li><b>어린 왕자</b><span>모두 대출 중 (판교어린이도서관)</span></li><li><b>긴긴밤</b><span>모두 대출 중 (판교어린이도서관)</span></li></ul>
+<hr><div class="label">반경 넓히기</div><p class="text">반경을 5km로 넓히면 3권을 더 빌릴 수 있습니다 (판교도서관).</p>
+<hr>
+<div class="foot">도보 시간은 직선거리 기반 추정입니다.</div>
+<div class="foot">대출 가능 여부는 12월 7일 기준(전날)입니다.</div>
+<div class="foot">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.</div>
+    </div>
+    <div class="chips"><span class="chip">5km로 넓혀 줘</span><span class="chip">A안으로 할게요</span></div>
+  </main>
+</div>
+<div class="caption">본문은 실제 실행 결과 그대로 · 스타일은 미리보기용<br>빠른 답장 버튼과 일정 등록은 빌더 연결 후 확정</div>
+<script>document.title = "H" + Math.ceil(document.documentElement.scrollHeight);</script>
+</body></html>

@@ -458,6 +458,7 @@ class Solver:
         data_as_of: date | None = None,
         calls_today: Callable[[], int] | None = None,
         disambiguation: list[Disambiguation] | None = None,
+        probe_fn: Callable[[float, list[str]], list[Availability]] | None = None,
     ) -> PlanSet:
         availability = availability_fn(request.radius_km)
         avail = {(a.library_id, a.isbn): a for a in availability}
@@ -475,6 +476,11 @@ class Solver:
 
         suggestion = None
         got = best.books if best else 0
+        missing = self._missing(works, best, core, avail)
+        # 못 빌린 이유가 휴관·대출 중·소장 없음뿐이면, 더 빌리려면 그 책이 새로 닿는 열린 도서관에 있어야 한다.
+        # 그래서 그 책들만 먼저 넓은 반경에서 찾아보고(호출 적음), 있을 때만 전체를 다시 계산한다. 결과는 같다.
+        missing_ids = [m.work_id for m in missing]
+        can_probe = probe_fn is not None and missing_ids and all(m.cause != "capacity" for m in missing)
         if works and got < len(works):
             for r in EXPANSION_RADII:
                 if r <= request.radius_km:
@@ -483,6 +489,9 @@ class Solver:
                     warnings.append("오늘 도서관 정보나루 조회가 많아 반경 넓히기 제안을 생략했습니다")
                     break
                 wider = request.model_copy(update={"radius_km": r})
+                if can_probe and not self._ring_has(wider, request.radius_km, missing_ids, works, libraries,
+                                                    probe_fn(r, missing_ids)):
+                    continue
                 core_r = self._core(wider, works, libraries, availability_fn(r))
                 if core_r.ranked and core_r.ranked[0].books > got:
                     top = core_r.ranked[0]
@@ -495,7 +504,7 @@ class Solver:
         return PlanSet(
             request=request,
             plans=plans,
-            missing=self._missing(works, best, core, avail),
+            missing=missing,
             excluded=self._excluded(works, core, avail),
             radius_suggestion=suggestion,
             disambiguation=disambiguation or None,
@@ -503,6 +512,21 @@ class Solver:
             warnings=warnings,
             no_plan_reasons=no_plan,
         )
+
+    def _ring_has(self, wider: BookRequest, inner_r: float, missing_ids: list[str], works: list[Work],
+                  libraries: list[Library], sub: list[Availability]) -> bool:
+        """넓힌 반경에서 새로 닿는(안쪽 반경 밖) 그날 열린 도서관에 못 빌린 책이 대출 가능한지."""
+        origin = (wider.origin.lat, wider.origin.lng)
+        excluded = {c.library_id for c in wider.constraints if c.type == "exclude"}
+        avail = {(a.library_id, a.isbn): a for a in sub}
+        want = [w for w in works if w.work_id in set(missing_ids)]
+        ring = sorted((lb for lb in libraries if lb.in_scope and lb.id not in excluded
+                       and inner_r + 1e-9 < haversine_km(origin, (lb.lat, lb.lng)) <= wider.radius_km + 1e-9),
+                      key=lambda lb: lb.id)
+        for lb in ring:
+            if any(self._borrowable_isbn(w, lb.id, avail) for w in want) and                     self.resolver.status(lb, wider.date).borrowable:
+                return True
+        return False
 
     def _no_plan_reasons(self, request: BookRequest, works: list[Work], libraries: list[Library],
                          availability: list[Availability], core: _Core) -> list[str]:

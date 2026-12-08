@@ -176,3 +176,24 @@ def test_no_plan_reason_late_departure_and_travel_limit():
 
 def test_plans_exist_means_no_reasons():
     assert solve(request("2026-12-16")).no_plan_reasons == []
+
+
+@pytest.mark.parametrize("day, kw", [("2026-12-16", {}), ("2026-12-18", {}), ("2026-12-16", {"max_libraries": 1}),
+                                     ("2026-12-18", {"max_libraries": 1, "radius_km": 1.0}),
+                                     ("2026-12-16", {"radius_km": 1.0})])
+def test_expansion_probe_gives_same_result(day, kw):
+    """못 빌린 책만 먼저 찾아보는 반경 확장 미리 보기는 결과를 바꾸지 않는다 (호출만 줄인다)."""
+    req = request(day, **kw)
+    o = (req.origin.lat, req.origin.lng)
+    fn = availability_fn(o)
+    calls = []
+
+    def probe(r, ids):
+        calls.append((r, tuple(ids)))
+        wanted = {w.work_id: set(w.isbns) for w in works() if w.work_id in ids}
+        return [a for a in fn(r) if any(a.isbn in s for s in wanted.values())]
+
+    solver = Solver(StraightLineRouter(), Resolver(EVENTS, COVERAGE))
+    plain = solver.solve(req, works(), libraries(), fn, data_as_of=AS_OF)
+    probed = solver.solve(req, works(), libraries(), fn, data_as_of=AS_OF, probe_fn=probe)
+    assert probed == plain

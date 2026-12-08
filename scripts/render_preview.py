@@ -24,9 +24,9 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 from bookexp.service import TripService, load_runtime  # noqa: E402
 
-BROWSERS = [
-    pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
+BROWSERS = [  # Chrome 먼저 (이 PC의 Edge headless는 2026-12-08부터 빈 결과를 돌려줌)
     pathlib.Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+    pathlib.Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
 ]
 LABELS = {"못 빌리는 책", "이날 뺀 도서관", "확인할 점"}
 PLAN = re.compile(r"^([A-C]안) · (.+?) — (.+)$")
@@ -140,6 +140,8 @@ def render_answer(text: str) -> str:
             if not parts[-1].startswith('<div class="foot">'):
                 parts.append("<hr>")  # 각주 묶음 위에 가는 선 하나
             parts.append(f'<div class="foot">{html.escape(" ".join(block))}</div>')
+        elif first.startswith("반경을 "):  # 반경 넓히기 제안 — 따로 한 덩어리로
+            parts.append(f'<hr><div class="label">반경 넓히기</div><p class="text">{html.escape(" ".join(block))}</p>')
         elif first.startswith("반납 예정"):
             parts.append(f'<div class="note">{html.escape(" ".join(block))}</div>')
         else:
@@ -163,7 +165,8 @@ def user_message(req: dict) -> str:
 WIDTH = 470  # 캡처 폭 (휴대폰 390 + 테두리·여백)
 
 
-DEFAULT_CHIPS = ("A안으로 할게요", "중앙도서관 먼저", "자동차로 갈게요")
+DEFAULT_CHIPS = ("A안으로 할게요", "판교도서관은 왜 안 돼요?", "자동차로 갈게요")
+RADIUS_CHIPS = ("5km로 넓혀 줘", "A안으로 할게요")
 FOLLOWUP_CHIPS = ("A안으로 할게요", "원래 순서로", "대중교통으로")
 
 
@@ -197,8 +200,13 @@ def _browser() -> str | None:
 
 
 def _run(exe: str, *args: str) -> str:
-    return subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", *args],
-                          check=True, capture_output=True, text=True, encoding="utf-8", timeout=60).stdout
+    import tempfile
+
+    profile = pathlib.Path(tempfile.gettempdir()) / "bookexp-preview-profile"  # 사용자 브라우저와 분리
+    return subprocess.run([exe, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                           f"--user-data-dir={profile}", *args],
+                          check=False, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=90).stdout
 
 
 def screenshot(html_path: pathlib.Path, png_path: pathlib.Path) -> bool:
@@ -208,9 +216,17 @@ def screenshot(html_path: pathlib.Path, png_path: pathlib.Path) -> bool:
         print("브라우저가 없어 PNG는 건너뜀")
         return False
     url = html_path.resolve().as_uri()
-    dom = _run(exe, f"--window-size={WIDTH},900", "--virtual-time-budget=2000", "--dump-dom", url)
-    m = re.search(r"<title>H(\d+)</title>", dom)
-    height = int(m.group(1)) if m else 1800
+    height = None
+    for _ in range(3):  # Edge가 가끔 빈 DOM을 돌려준다 — 몇 번 다시 잰다
+        dom = _run(exe, f"--window-size={WIDTH},900", "--virtual-time-budget=3000", "--dump-dom", url)
+        m = re.search(r"<title>H(\d+)</title>", dom)
+        if m:
+            height = int(m.group(1))
+            break
+    if height is None:
+        print(f"높이를 재지 못해 PNG를 만들지 않음: {html_path.name}")
+        return False
+    png_path.unlink(missing_ok=True)
     _run(exe, "--force-device-scale-factor=2", f"--window-size={WIDTH},{height}", "--virtual-time-budget=2000",
          f"--screenshot={png_path}", url)
     return png_path.exists()
@@ -240,7 +256,8 @@ def main(argv: list[str] | None = None) -> int:
         text = TripService(rt).plan(req).text
         stem = f"{sid}_chat" + ("" if args.mode == "live" else "_fixture") + (f"_{args.suffix}" if args.suffix else "")
         html_path, png_path = args.out / f"{stem}.html", args.out / f"{stem}.png"
-        html_path.write_text(page(sc, text, args.say, FOLLOWUP_CHIPS if (args.order or args.transport) else DEFAULT_CHIPS), encoding="utf-8", newline="\n")
+        html_path.write_text(page(sc, text, args.say, FOLLOWUP_CHIPS if (args.order or args.transport)
+                                        else RADIUS_CHIPS if "km로 넓히면" in text else DEFAULT_CHIPS), encoding="utf-8", newline="\n")
         ok = screenshot(html_path, png_path)
         print(f"→ {html_path.relative_to(ROOT)}" + (f", {png_path.relative_to(ROOT)}" if ok else ""))
     return 0
