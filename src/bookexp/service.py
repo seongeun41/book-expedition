@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+from collections import Counter
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -179,6 +180,9 @@ def load_runtime(
     libraries = [Library.model_validate(r) for r in json.loads(paths.master.read_text(encoding="utf-8"))]
     if hours_json is not None and hours_json.exists():
         libraries = apply_hours(libraries, hours_json)
+    same_name = Counter(lb.std_name for lb in libraries if lb.in_scope)
+    for lb in libraries:
+        lb.name_city = same_name[lb.std_name] > 1
     cdir = closures_dir or paths.closures_dir
     closure_files = sorted(p for p in cdir.glob("*.json")) if cdir is not None and cdir.exists() else []
     notes: list[str] = []
@@ -326,7 +330,7 @@ class TripService:
         out, prev = [], {"name": origin.label, "lat": origin.lat, "lng": origin.lng}
         for v in plan.visits:
             lb = self.libs[v.library_id]
-            here = {"name": lb.std_name, "lat": lb.lat, "lng": lb.lng}
+            here = {"name": lb.name, "lat": lb.lat, "lng": lb.lng}
             out.append({"from": prev, "to": here, "mode": v.mode, "minutes": v.leg_min, "source": v.leg_source})
             prev = here
         return out

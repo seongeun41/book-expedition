@@ -135,6 +135,16 @@ def test_library_ref_accepts_city_qualified_names():
         svc.library_ref("없는시 중앙도서관")
 
 
+@pytest.mark.skipif(not (PROCESSED / "library_master.json").exists(), reason="마스터 없음")
+def test_display_name_adds_city_only_for_repeated_names(tmp_path):
+    """계획·사유에 보이는 이름: 경기도에 같은 이름이 여러 곳이면 '중앙도서관(성남시)', 하나뿐이면 그대로."""
+    from bookexp.service import load_runtime
+    libs = {lb.id: lb for lb in load_runtime("live", cache_dir=tmp_path).libraries}
+    assert libs["sn-ct"].name == "중앙도서관(성남시)"
+    assert libs["sn-pg"].name == "판교도서관"
+    assert libs["sn-ct"].std_name == "중앙도서관"  # 이름 찾기는 원래 이름으로
+
+
 # ── 휴관 문장에서 못 읽은 조각 → 경고 ───────────────────────────────
 
 

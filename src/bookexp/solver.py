@@ -92,7 +92,7 @@ class LoanLimit:
     def check(self, cand, ctx):
         for lb in cand.order:
             if cand.count_at(lb.id) > ctx.capacity(lb):
-                return False, f"{lb.std_name} 대출 한도 초과"
+                return False, f"{lb.name} 대출 한도 초과"
         return True, ""
 
 
@@ -103,7 +103,7 @@ class LoanWindow:
         for lb, t in zip(cand.order, cand.arrivals):
             window = cand.statuses[lb.id].loan_window
             if window is None or t > hhmm_to_min(window[1]) - CLOSE_MARGIN_MIN or t >= DAY_END:
-                return False, f"{lb.std_name} 자료실 마감 전 도착 불가"
+                return False, f"{lb.name} 자료실 마감 전 도착 불가"
         return True, ""
 
 
@@ -372,16 +372,16 @@ class Solver:
                 by_lib[lid].append(VisitBook(work_id=w.work_id, isbn=isbn))
         visits, prev_leave = [], hhmm_to_min(request.depart_at)
         for lb, lg, t in zip(cand.order, cand.legs, cand.arrivals):
-            visits.append(Visit(library_id=lb.id, library_name=lb.std_name, arrive_at=min_to_hhmm(t), mode=lg.mode,
+            visits.append(Visit(library_id=lb.id, library_name=lb.name, arrive_at=min_to_hhmm(t), mode=lg.mode,
                                 leg_min=lg.minutes, books=by_lib[lb.id], leg_source=lg.source,
                                 wait_min=t - (prev_leave + lg.minutes)))
             prev_leave = t + STAY_MIN
-        reasons = [f"{lb.std_name}에서 {len(by_lib[lb.id])}권" for lb in cand.order]
+        reasons = [f"{lb.name}에서 {len(by_lib[lb.id])}권" for lb in cand.order]
         reasons.append(f"이동 합계 {cand.travel_min}분 (편도, 체류 제외)")
         warnings: list[str] = []
         for lb in cand.order:
             for wmsg in cand.statuses[lb.id].warnings:
-                msg = f"{lb.std_name}: {wmsg}"
+                msg = f"{lb.name}: {wmsg}"
                 if msg not in warnings:
                     warnings.append(msg)
         return Plan(
@@ -412,7 +412,7 @@ class Solver:
     def _missing(self, works: list[Work], best: Candidate | None, core: _Core,
                  avail: dict[tuple[str, str], Availability]) -> list[MissingBook]:
         got = best.assignment if best else {}
-        name = {lb.id: lb.std_name for lb in core.open_libs + [lb for lb, _ in core.closed]}
+        name = {lb.id: lb.name for lb in core.open_libs + [lb for lb, _ in core.closed]}
         out: list[MissingBook] = []
         for w in works:
             if w.work_id in got:
@@ -438,13 +438,13 @@ class Solver:
         items: list[Excluded] = []
         for lb, st in core.closed:
             items.append(Excluded(
-                library_id=lb.id, library_name=lb.std_name, reason="; ".join(st.reasons) or "대출 불가",
+                library_id=lb.id, library_name=lb.name, reason="; ".join(st.reasons) or "대출 불가",
                 source_url=st.source_urls[0] if st.source_urls else None,
                 works_held=[w.work_id for w in works if self._held(w, lb.id, avail)],
             ))
         for lb in core.user_excluded:
             items.append(Excluded(
-                library_id=lb.id, library_name=lb.std_name, reason="사용자가 제외한 도서관",
+                library_id=lb.id, library_name=lb.name, reason="사용자가 제외한 도서관",
                 works_held=[w.work_id for w in works if self._held(w, lb.id, avail)],
             ))
         return sorted(items, key=lambda e: (core.dist[e.library_id], e.library_id))
@@ -544,7 +544,7 @@ class Solver:
             lb = by_id.get(lid)
             if lb is None:
                 continue
-            name = lb.std_name + _topic(lb.std_name)
+            name = lb.name + _topic(lb.std_name)
             d = core.dist.get(lid, 0.0)
             if d > request.radius_km + 1e-9:
                 out.append(f"{name} 반경 {request.radius_km:g}km 밖입니다 ({d:.1f}km).")
@@ -554,7 +554,7 @@ class Solver:
                 why = reason_display("; ".join(core.statuses[lid].reasons)) or "대출 불가"
                 out.append(f"{name} 이날 빌릴 수 없습니다 — {why}.")
             elif lid not in useful:
-                out.append(f"{lb.std_name}에는 지금 빌릴 수 있는 책이 없습니다 (소장했어도 모두 대출 중).")
+                out.append(f"{lb.name}에는 지금 빌릴 수 있는 책이 없습니다 (소장했어도 모두 대출 중).")
         if not core.open_libs:
             out.append(f"반경 {request.radius_km:g}km 안에 이날 대출할 수 있는 도서관이 없습니다.")
         elif not core.useful:
@@ -564,15 +564,15 @@ class Solver:
                 latest = max(core.useful, key=lambda lb: (hhmm_to_min(core.statuses[lb.id].loan_window[1]), lb.id))
                 close = core.statuses[latest.id].loan_window[1]
                 out.append(f"출발 {request.depart_at}에는 자료실 마감 전에 닿을 곳이 없습니다 (가장 늦게 닫는 곳: "
-                           f"{latest.std_name} {close}, 마감 {CLOSE_MARGIN_MIN}분 전까지 도착해야 합니다).")
+                           f"{latest.name} {close}, 마감 {CLOSE_MARGIN_MIN}분 전까지 도착해야 합니다).")
             if core.rejects.get("max_travel_min"):
                 near = min(core.useful, key=lambda lb: (core.first_legs[lb.id].minutes, lb.id))
                 out.append(f"이동 {request.max_travel_min}분 안에 갈 수 있는 곳이 없습니다 (가장 가까운 곳: "
-                           f"{near.std_name} {core.first_legs[near.id].minutes}분).")
+                           f"{near.name} {core.first_legs[near.id].minutes}분).")
             if core.rejects.get("finish_by"):
                 out.append(f"{request.finish_by}까지 도착할 수 있는 곳이 없습니다.")
             if not out and named and core.rejects.get("idle_visit"):
-                names = "·".join(by_id[x].std_name for x in named if x in by_id)
+                names = "·".join(by_id[x].name for x in named if x in by_id)
                 last = names[-1]
                 obj = "을" if "가" <= last <= "힣" and (ord(last) - 0xAC00) % 28 else "를"
                 out.append(f"{names}{obj} 모두 들르면 그중 한 곳에서는 빌릴 책이 남지 않습니다 "

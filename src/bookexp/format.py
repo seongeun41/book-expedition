@@ -30,7 +30,7 @@ def _work_title(works: dict, work_id: str) -> str:
 
 def _lib_name(libraries: dict[str, Library], library_id: str) -> str:
     lib = libraries.get(library_id)
-    return lib.std_name if lib is not None else library_id
+    return lib.name if lib is not None else library_id
 
 
 def _date_long(d: Date) -> str:

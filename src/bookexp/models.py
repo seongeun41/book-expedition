@@ -225,6 +225,12 @@ class Library(BaseModel):
     hours_source: str | None = None  # 자료실 시간·휴관일 출처 이름 (예: '경기데이터드림') — 휴실 사유에 붙인다
     in_scope: bool = False
     notice_coverage: bool = False
+    name_city: bool = False  # 경기도 안에 같은 이름 도서관이 있음 → 보이는 이름에 시군을 붙인다 (런타임이 채움)
+
+    @property
+    def name(self) -> str:
+        """사용자에게 보이는 이름. 같은 이름이 여러 시군에 있으면 '중앙도서관(수원시)'처럼 시군을 붙인다."""
+        return f"{self.std_name}({self.region.split()[-1]})" if self.name_city else self.std_name
 
     @property
     def is_children(self) -> bool:

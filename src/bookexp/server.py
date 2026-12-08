@@ -179,7 +179,7 @@ def get_library_status(library_id: str, date: str) -> dict[str, Any]:
         svc = get_service()
         st = svc.library_status(library_id, date)
         out = st.model_dump(mode="json")
-        out["library_name"] = svc.libs[st.library_id].std_name
+        out["library_name"] = svc.libs[st.library_id].name
         return out
 
     return _run(go)
@@ -196,7 +196,7 @@ def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
         od = _run(svc._origin, origin)
         o = (od["lat"], od["lng"])
     for lb in libs:
-        row = {"library_id": lb.id, "name": lb.std_name, "region": lb.region, "address": lb.address}
+        row = {"library_id": lb.id, "name": lb.name, "region": lb.region, "address": lb.address}
         if o:
             row["distance_km"] = round(haversine_km(o, (lb.lat, lb.lng)), 2)
         rows.append(row)
