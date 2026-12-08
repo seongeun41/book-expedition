@@ -7,6 +7,10 @@
 - 같은 입력이면 항상 같은 결과가 나온다 (현재 시각·난수에 의존하지 않음).
 - "둘째 주 금"은 그 달의 둘째 금요일이다 (판교도서관 12월 공지의 12/11·12/25 휴관과 일치).
 - 공휴일은 `holidays.KR` (requirements.txt에서 버전 고정)을 쓴다.
+- 경기도 공공도서관 307행(2026-12-08)으로 검증했다. 끝내 날짜로 바꿀 수 없는 조각(예: '재단창립기념일')은
+  `unknown`에 남기고, resolver가 그 도서관에 "방문 전 확인" 경고를 단다 (정기 휴관 없음으로 보지 않음).
+- '일요일을 제외한 법정공휴일'·'국가지정공휴일(일요일제외, …)'은 법정공휴일 전체로 본다. 보통 일요일은
+  공휴일 목록에 없어 그대로 열림이고, 일요일과 겹친 공휴일까지 닫힘으로 보는 쪽이 헛걸음을 막는다.
 """
 from __future__ import annotations
 
@@ -14,7 +18,7 @@ import re
 import unicodedata
 from calendar import monthrange
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from typing import Any
 
@@ -40,7 +44,23 @@ _NTH = re.compile(rf"^(?:매월)?(?P<ords>(?:(?:{_ORD})주?)+)(?P<wd>{_WD})(?:�
 _ORD_ONLY = re.compile(rf"^(?:매월)?(?P<ords>(?:(?:{_ORD})주?)+)$")
 _ORD_ITEM = re.compile(rf"({_ORD})")
 _WEEKLY = re.compile(rf"^(?:매주)?(?P<wds>{_WD}+)(?:요일)?$")
-_PUBLIC_HOLIDAY = re.compile(r"^(?:법정|관공서)?공휴일$|^국경일$|^법정휴일$")
+_PUBLIC_HOLIDAY = re.compile(
+    r"^(?:법정|관공서|국가지정)?공휴일$|^국경일$|^법정휴일$|^일요일을?제외한(?:법정|국가지정)?공휴일$")
+_SUBSTITUTE = re.compile(r"^대체(?:공휴일|휴일)$")
+_ELECTION = re.compile(r"^(?:각종|공직)?선거일$")
+_FESTIVAL_WEEKEND = "명절연휴와이어지는주말"  # 아래 _PRE에서 '명절 연휴와 이어지는 토·일'을 이 토큰으로 바꾼다
+_IGNORED = re.compile(r"^임시(?:휴관일?)?$")  # 임시 휴관은 정기 규칙이 아니다 (결과 전체에 '임시 휴관 미반영' 안내)
+
+# 나누기 전에 고쳐 쓰기 (공백을 없앤 문자열에)
+_PRE: tuple[tuple[re.Pattern, str], ...] = (
+    # '월(1+3주째)' → '1주월+3주월'
+    (re.compile(rf"({_WD})(?:요일)?\((\d)\+(\d)주째?\)"), r"\g<2>주\g<1>+\g<3>주\g<1>"),
+    # '1)매주금요일 2)국가지정공휴일' — 번호 매기기
+    (re.compile(r"(?:(?<=^)|(?<=[^0-9(]))\d\)"), "+"),
+    (re.compile(r"명절(?:연휴)?(?:와|과)?이어지는토[·ㆍ,]?일(?:요일)?"), _FESTIVAL_WEEKEND),
+    # 설명 괄호 (뜻이 위 규칙과 같은 것만 지운다; 모르는 괄호는 남겨 unknown으로)
+    (re.compile(r"\([^()]*(?:일요일제외|일요일은개관|대체공휴일포함|특별한사유)[^()]*\)"), ""),
+)
 _SEOLLAL = re.compile(r"^(?:설날?|구정)(?:연휴|당일)?$")
 _CHUSEOK = re.compile(r"^추석(?:연휴|당일)?$")
 _HOLIDAY_SEASON = re.compile(r"^명절(?:연휴)?$")
@@ -62,6 +82,9 @@ class RegularRule:
     public_holidays: bool = False
     seollal: bool = False
     chuseok: bool = False
+    substitute_holidays: bool = False  # 대체공휴일
+    elections: bool = False  # 선거일 (holidays.KR의 선거일 공휴일)
+    festival_weekends: bool = False  # 설·추석 연휴와 이어지는 토·일
     unknown: tuple[str, ...] = ()  # 해석하지 못한 조각
 
     @property
@@ -97,15 +120,26 @@ def parse_rule(raw: str | None) -> RegularRule:
     weekly: set[int] = set()
     nth: set[tuple[int, int]] = set()
     fixed: set[tuple[int, int]] = set()
-    public = seollal = chuseok = False
+    public = seollal = chuseok = substitute = elections = festival_weekends = False
     unknown: list[str] = []
     pending: list[int] = []  # "둘째·넷째 금요일"의 '둘째'처럼 요일이 뒤 조각에 있는 서수
 
-    for piece in _SPLIT.split(_normalize(raw)):
+    text = _normalize(raw)
+    for pattern, repl in _PRE:
+        text = pattern.sub(repl, text)
+    for piece in _SPLIT.split(text):
         tok = _SUFFIX.sub("", piece)
         if not tok:
             continue
-        if m := _FIXED_DATE.match(tok):
+        if tok == _FESTIVAL_WEEKEND:
+            festival_weekends = True
+        elif _IGNORED.match(tok):
+            pass
+        elif _SUBSTITUTE.match(tok):
+            substitute = True
+        elif _ELECTION.match(tok):
+            elections = True
+        elif m := _FIXED_DATE.match(tok):
             fixed.add((int(m.group(1)), int(m.group(2))))
         elif tok == "신정":
             fixed.add((1, 1))
@@ -139,6 +173,9 @@ def parse_rule(raw: str | None) -> RegularRule:
         public_holidays=public,
         seollal=seollal,
         chuseok=chuseok,
+        substitute_holidays=substitute,
+        elections=elections,
+        festival_weekends=festival_weekends,
         unknown=tuple(unknown),
     )
 
@@ -157,6 +194,27 @@ def _kr_holidays_ko(year: int) -> dict[date, str]:
 def holiday_name(d: date) -> str | None:
     """한국 공휴일이면 한국어 이름, 아니면 None."""
     return _kr_holidays_ko(d.year).get(d)
+
+
+def _is_festival(d: date) -> bool:
+    """설·추석 연휴(대체공휴일 포함)인 날."""
+    en = _kr_holidays(d.year).get(d) or ""
+    return _SEOLLAL_KEY in en or _CHUSEOK_KEY in en
+
+
+def _festival_weekend(d: date) -> bool:
+    """토·일인 `d`가 주말끼리 이어져 설·추석 연휴에 닿으면 True."""
+    if d.weekday() < 5:
+        return False
+    for step in (-1, 1):
+        x = d + timedelta(days=step)
+        while x.weekday() >= 5:
+            if _is_festival(x):
+                return True
+            x += timedelta(days=step)
+        if _is_festival(x):
+            return True
+    return False
 
 
 def _nth_matches(n: int, d: date) -> bool:
@@ -209,8 +267,14 @@ def regular_closure_reasons(lib: Any, d: date) -> list[str]:
             reasons.append("설 연휴 휴관")
         if rule.chuseok and _CHUSEOK_KEY in en:
             reasons.append("추석 연휴 휴관")
+        if rule.substitute_holidays and not rule.public_holidays and "Alternative holiday" in en:
+            reasons.append(f"대체공휴일 휴관({ko})")
+        if rule.elections and not rule.public_holidays and "Election" in en:
+            reasons.append(f"선거일 휴관({ko})")
         if _hours_closed(lib, "holiday") and not rule.public_holidays:
             reasons.append(f"공휴일 휴관({ko}, 공휴일 운영시간 00:00~00:00)")
+    if rule.festival_weekends and _festival_weekend(d) and not _is_festival(d):
+        reasons.append("명절 연휴와 이어지는 주말 휴관")
     if wd == 5 and _hours_closed(lib, "sat") and 5 not in rule.weekly:
         reasons.append("토요일 휴관(토요일 운영시간 00:00~00:00)")
     return reasons

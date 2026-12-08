@@ -3,7 +3,8 @@
 공공데이터만 쓴다 (D26):
 - 경기데이터드림 공공도서관 현황(자료실 시간·휴관일) + 경기 API에 없는 도서관은 정보나루 자료실 시간
   → data/processed/library_hours.json (scripts/build_hours.py)
-- 정기 휴관 규칙은 전국도서관표준데이터(library_master.json)에 있다 — 표준데이터가 바뀌면 build_std_seongnam.py부터 다시.
+- 정기 휴관 규칙은 전국도서관표준데이터(library_master.json)에 있다 — 표준데이터가 바뀌면
+  fetch_std_libraries.py → build_std_gyeonggi.py → build_master.py --mode live → build_hours.py 순서로 다시.
 - 정보나루 소장·대출 여부는 여기서 다루지 않는다: 요청 때 하루 캐시로 자동 갱신된다.
 - 실패하면 이전 파일을 그대로 둔다.
 - 도서관 홈페이지(snlib)는 수집하지 않는다 (약관, D26).

@@ -8,13 +8,17 @@
 --with-snlib: 성남시도서관 홈페이지 이용시간(sources/snlib.yaml)과 합친다. 도서관 승낙을 받은 뒤에만 쓴다 (D26).
 합치는 규칙 (헛걸음을 막는 쪽으로): 시간이 다르면 더 좁은 창, 매주 휴실 요일은 합집합, 공휴일 휴실은 한쪽이라도.
 
-사용: .venv/Scripts/python scripts/build_hours.py [--month 2026-12] [--with-snlib]
+범위: 경기도 공공도서관 (library_master.json의 in_scope). 경기 API 행은 같은 시군 안에서 이름(build_master.norm_name·별칭)으로
+맞추고, 같은 이름이 여럿이면 좌표가 가장 가까운 것(300 m 안). 맞춘 결과는 보고서 첫 표에 남긴다.
+
+사용: .venv/Scripts/python scripts/build_hours.py [--month 2026-12] [--sigun 성남시] [--with-snlib]
 산출물: data/processed/library_hours.json, data/processed/library_hours_report.md
 """
 from __future__ import annotations
 
 import argparse
 import glob
+from collections import Counter
 import json
 import pathlib
 import re
@@ -22,14 +26,15 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 sys.stdout.reconfigure(encoding="utf-8")
 
 import yaml  # noqa: E402
 
 from bookexp.gg import _TIME, GGError, fetch_libraries, library_hours  # noqa: E402
 from bookexp.models import KST  # noqa: E402
+from bookexp.router import haversine_km  # noqa: E402
 
-STD = ROOT / "data" / "processed" / "std_seongnam.json"
 MASTER = ROOT / "data" / "processed" / "library_master.json"
 SNLIB_YAML = ROOT / "sources" / "snlib.yaml"
 D4L_CACHE = ROOT / "data" / "processed" / "cache" / "d4l"
@@ -96,16 +101,14 @@ def parse_d4l_operating(text: str, children: bool = False) -> tuple[str | None, 
 
 
 def _libsrch_payloads(client=None) -> list[dict]:
-    """성남 세 구의 libSrch 응답. 정보나루를 못 부르면 가장 최근 하루 캐시를 쓴다."""
-    from bookexp.holdings import DEFAULT_DTL_REGION, DEFAULT_REGION
+    """경기도 전체 libSrch 응답 (build_master와 같은 요청 — 같은 날이면 캐시). 못 부르면 가장 최근 하루 캐시."""
+    from bookexp.holdings import DEFAULT_REGION
 
     try:
         if client is None:
             from bookexp.d4l import make_client
             client = make_client("live")
-        return [client.get("libSrch", {"region": DEFAULT_REGION, "dtl_region": code, "pageNo": "1",
-                                       "pageSize": "300"})
-                for code in DEFAULT_DTL_REGION.split(",")]
+        return [client.get("libSrch", {"region": DEFAULT_REGION, "pageNo": "1", "pageSize": "1000"})]
     except Exception as e:  # noqa: BLE001 — 키 없음·한도 초과·네트워크: 캐시로 대신한다
         print(f"정보나루 libSrch 호출 실패 — 최근 캐시를 씁니다 ({type(e).__name__})")
     days = sorted(glob.glob(str(D4L_CACHE / "*" / "libSrch")))
@@ -171,6 +174,49 @@ def merge(gg_row: dict | None, sn_entry: dict | None, month: int, d4l: dict | No
     }
 
 
+# ── 경기 API 행 ↔ 마스터 ────────────────────────────────────────────
+
+
+def match_gg(gg_rows: list[dict], master: dict[str, dict]) -> tuple[dict[str, dict], list[str]]:
+    """(마스터 id → 경기 API 행, 맞추지 못한 경기 API 행 이름). 같은 시군 + 정규화 이름(별칭·앞머리 시군 이름 뗀
+    이름 포함), 1:1.
+
+    같은 이름이 여럿이면 좌표 거리 300 m 안에서 가까운 순. 같은 입력이면 같은 결과 (후보 정렬 키 고정).
+    """
+    from build_master import ALIASES, MAX_DIST_M, norm_name, row_city
+
+    def keys(name: str | None, city: str) -> set[str]:
+        """정규화 이름과, 같은 시군 안이므로 앞머리 시군 이름('용인중앙도서관' → '중앙도서관')을 뗀 이름."""
+        n = norm_name(name)
+        stem = city[:-1]
+        out = {n, ALIASES.get(n, n)}
+        return out | {k[len(stem):] for k in out if stem and k.startswith(stem) and len(k) > len(stem) + 3}
+
+    pairs: list[tuple[float, str, int]] = []
+    for i, g in enumerate(gg_rows):
+        city = (g.get("SIGUN_NM") or "").strip()
+        gk = keys(g.get("LIBRRY_NM"), city)
+        same = [r for r in master.values() if row_city(r) == city and gk & keys(r.get("std_name"), city)]
+        for r in same:
+            try:
+                d = haversine_km((float(g["REFINE_WGS84_LAT"]), float(g["REFINE_WGS84_LOGT"])),
+                                 (r["lat"], r["lng"])) * 1000
+            except (KeyError, TypeError, ValueError):
+                d = float("inf")
+            if len(same) == 1 or d <= MAX_DIST_M:
+                pairs.append((d, r["id"], i))
+    pairs.sort()
+    out: dict[str, dict] = {}
+    used: set[int] = set()
+    for _, lid, i in pairs:
+        if lid in out or i in used:
+            continue
+        out[lid] = gg_rows[i]
+        used.add(i)
+    skipped = sorted(f"{g.get('SIGUN_NM', '')} {g.get('LIBRRY_NM', '')}" for i, g in enumerate(gg_rows) if i not in used)
+    return out, skipped
+
+
 def month_check(month: str, hours_path: pathlib.Path = OUT) -> list[str]:
     """표준데이터 정기 규칙만으로는 열림인데, 자료실 시간·휴관일(이 파일)을 더하면 대출 불가인 날 (기획서 1.2 숫자)."""
     import calendar
@@ -206,21 +252,20 @@ def month_check(month: str, hours_path: pathlib.Path = OUT) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="자료실 시간 (경기데이터드림 + 정보나루, 선택: snlib)")
     ap.add_argument("--month", default="2026-12")
-    ap.add_argument("--sigun", default="성남시")
+    ap.add_argument("--sigun", default=None, help="경기 API를 이 시군만 (기본: 경기도 전체)")
     ap.add_argument("--with-snlib", action="store_true",
                     help="성남시도서관 홈페이지 이용시간과 합친다 (도서관 승낙 뒤에만, D26)")
     args = ap.parse_args(argv)
     month = int(args.month.split("-")[1])
 
-    std = json.loads(STD.read_text(encoding="utf-8"))
-    by_name = {r["std_name"]: r for r in std if r["std_type"] == "공공도서관"}
-    master = {r["id"]: r for r in json.loads(MASTER.read_text(encoding="utf-8")) if r.get("in_scope")}
+    all_rows = json.loads(MASTER.read_text(encoding="utf-8"))
+    master = {r["id"]: r for r in all_rows if r.get("in_scope")}
     try:
         gg_rows = fetch_libraries(args.sigun)
     except GGError as e:
         print(f"경기데이터드림 실패 — 이전 파일을 그대로 둡니다: {e}")
         return 1
-    gg_by_id = {by_name[r["LIBRRY_NM"]]["id"]: r for r in gg_rows if r.get("LIBRRY_NM") in by_name}
+    gg_by_id, skipped = match_gg(gg_rows, master)
     sn = {}
     if args.with_snlib:
         sn = {e["library_id"]: e for e in (yaml.safe_load(SNLIB_YAML.read_text(encoding="utf-8")) or {})["libraries"]}
@@ -232,8 +277,9 @@ def main(argv: list[str] | None = None) -> int:
     libs = {}
     for lid in sorted(set(master) | set(gg_by_id) | set(sn)):
         row = master.get(lid, {})
+        children = str(row.get("site_path") or "").startswith("c") or "어린이" in str(row.get("std_name", ""))
         libs[lid] = merge(gg_by_id.get(lid), sn.get(lid), month, ops.get(str(row.get("d4l_code") or "")),
-                          children=str(row.get("site_path", "")).startswith("c"))
+                          children=children)
     sources = {"gg": "경기데이터드림 TBGGIBLLBR (경기도 공공도서관 현황)",
                "d4l": "도서관 정보나루 libSrch operatingTime (경기 API에 없는 도서관만)"}
     if args.with_snlib:
@@ -243,11 +289,15 @@ def main(argv: list[str] | None = None) -> int:
     OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8",
                    newline="\n")
 
-    names = {r["id"]: r["std_name"] for r in std}
+    names = {r["id"]: f"{r['std_name']} ({r['region'].split()[-1]})" for r in all_rows}
     intro = ("경기데이터드림 공공도서관 현황 API(자료실 시간·휴관일)를 쓰고, 그 API에 없는 도서관은 "
              "도서관 정보나루 operatingTime으로 자료실 시간만 채운 결과 (공공데이터만, D26).")
     if args.with_snlib:
         intro += " 도서관 홈페이지 이용시간과 합쳤고, 시간이 다르면 더 좁은 쪽을 쓴다."
+    counts = Counter(tuple(v["sources"]) for v in libs.values())
+    filled = sum(1 for v in libs.values() if any(x is not None for x in v["loan_hours"].values()))
+    intro += (f" 대상 {len(master)}곳 중 자료실 시간을 채운 곳 {filled}곳 "
+              f"(경기데이터드림 {counts.get(('gg',), 0)}곳, 정보나루 {counts.get(('d4l',), 0)}곳, 없음 {counts.get((), 0)}곳).")
     lines = [f"# 자료실(대출) 시간 — {args.month} (확인일 {payload['checked_at']})", "", intro, "",
              "| 도서관 | 출처 | 평일 | 토 | 일 | 공휴일 | 매주 휴실 | 충돌 |", "|---|---|---|---|---|---|---|---|"]
     for lid, v in libs.items():
@@ -258,9 +308,8 @@ def main(argv: list[str] | None = None) -> int:
                      f"{lh['sat'] or '?'} | {lh['sun'] or '?'} | {lh['holiday'] or '?'} | "
                      f"{rest} | {'; '.join(v['conflicts']) or '-'} |")
     lines += ["", "`?` = 공공데이터에 없음 → 계획에서는 운영시간 ∩ 09~18시로 가정하고 경고를 단다."]
-    skipped = sorted(r["LIBRRY_NM"] for r in gg_rows if r.get("LIBRRY_NM") not in by_name)
     if skipped:
-        lines += ["", f"경기 API에만 있고 표준데이터 공공도서관이 아닌 곳(제외): {', '.join(skipped)}"]
+        lines += ["", f"경기 API에만 있고 계획 대상(in_scope)과 맞추지 못한 곳(제외, {len(skipped)}곳): {', '.join(skipped)}"]
     lines += month_check(args.month)
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines[4:]))

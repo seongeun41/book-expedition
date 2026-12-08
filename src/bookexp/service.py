@@ -91,6 +91,9 @@ def latest_checked_date(paths: list[pathlib.Path]) -> date | None:
     return best
 
 
+NEAR_KM = 10.0  # 도서관 이름 일부로 찾을 때 출발지에서 이 거리 안만 (요청 반경 최대값과 같음)
+
+
 class ServiceError(RuntimeError):
     """사용자에게 그대로 보여 줄 수 있는 오류 (키·내부 경로 없음)."""
 
@@ -242,22 +245,37 @@ class TripService:
             origin.update(source="preset", lat=preset["lat"], lng=preset["lng"])
         return origin
 
-    def library_ref(self, ref: str) -> str:
-        """도서관 id 또는 이름('중앙도서관', '중앙', '판교어린이') → id. 여러 곳에 맞으면 오류로 후보를 알려 준다."""
+    def library_ref(self, ref: str, origin: tuple[float, float] | None = None) -> str:
+        """도서관 id 또는 이름('중앙도서관', '중앙', '판교어린이') → id. 여러 곳에 맞으면 오류로 후보를 알려 준다.
+
+        경기도에는 '중앙도서관'처럼 시군마다 있는 이름이 있다. 출발지(`origin`)를 알면 이름이 같은 곳 중 가장
+        가까운 곳을, 이름 일부만 맞으면 출발지에서 최대 반경(NEAR_KM) 안의 곳만 후보로 본다.
+        """
         ref = str(ref).strip()
         if ref in self.libs:
             return ref
-        scoped = [lb for lb in self.rt.libraries if lb.in_scope]
+        scoped = sorted((lb for lb in self.rt.libraries if lb.in_scope), key=lambda lb: lb.id)
+
+        def dist(lb: Library) -> float:
+            return haversine_km(origin, (lb.lat, lb.lng)) if origin is not None else 0.0
+
+        def ambiguous(hits: list[Library]) -> ServiceError:
+            names = ", ".join(sorted(f"{lb.std_name}({lb.region.split()[-1]})" for lb in hits))
+            return ServiceError(f"'{ref}'에 해당하는 도서관이 여러 곳입니다: {names}")
+
         for want in (ref, ref + "도서관"):
-            exact = [lb.id for lb in scoped if lb.std_name == want]
+            exact = [lb for lb in scoped if lb.std_name == want]
+            if len(exact) == 1 or (exact and origin is not None):
+                return min(exact, key=lambda lb: (dist(lb), lb.id)).id
             if exact:
-                return exact[0]
+                raise ambiguous(exact)
         hits = [lb for lb in scoped if ref and ref in lb.std_name]
+        if len(hits) > 1 and origin is not None:
+            hits = [lb for lb in hits if dist(lb) <= NEAR_KM] or hits
         if len(hits) == 1:
             return hits[0].id
         if hits:
-            names = ", ".join(sorted(lb.std_name for lb in hits))
-            raise ServiceError(f"'{ref}'에 해당하는 도서관이 여러 곳입니다: {names}")
+            raise ambiguous(hits)
         raise ServiceError(f"모르는 도서관: '{ref}' (list_libraries로 이름 확인)")
 
     def normalize(self, raw: dict[str, Any]):
@@ -265,10 +283,11 @@ class TripService:
         precheck_request(data)
         data["books"] = [{"title": b} if isinstance(b, str) else b for b in data.get("books", [])]
         data["origin"] = self._origin(data.get("origin", ""))
-        data["constraints"] = [{**c, "library_id": self.library_ref(c["library_id"])}
+        here = (data["origin"]["lat"], data["origin"]["lng"])
+        data["constraints"] = [{**c, "library_id": self.library_ref(c["library_id"], here)}
                                for c in data.get("constraints") or []]
         if data.get("visit_order"):
-            data["visit_order"] = [self.library_ref(x) for x in data["visit_order"]]
+            data["visit_order"] = [self.library_ref(x, here) for x in data["visit_order"]]
             data["max_libraries"] = max(int(data.get("max_libraries", 2)), len(data["visit_order"]))
         return normalize_request(data, self.rt.clock())
 

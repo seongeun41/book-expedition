@@ -196,12 +196,13 @@ class Hours(_Model):
 
 
 class Library(BaseModel):
-    """std_seongnam.json 필드 + D10 추가 필드. 데이터 파일의 여분 필드(hours_raw 등)는 받아 둔다."""
+    """std_gyeonggi.json 필드 + D10 추가 필드. 데이터 파일의 여분 필드(hours_raw 등)는 받아 둔다."""
 
     model_config = ConfigDict(extra="allow")
 
     id: str
     d4l_code: str | None = None
+    d4l_dtl_region: str | None = None  # 정보나루 세부 지역 코드 (libSrch 코드별 조회에서 이 도서관이 나온 코드)
     std_name: str
     std_type: str
     region: str

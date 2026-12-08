@@ -24,7 +24,7 @@ from .router import haversine_km
 from .service import ServiceError, TripService, korean_validation_error, load_runtime
 
 INSTRUCTIONS = (
-    "성남시(판교 중심) 공공도서관에서 읽고 싶은 책을 최소 방문·최소 이동으로 빌리는 계획을 만든다. "
+    "경기도 공공도서관에서 읽고 싶은 책을 최소 방문·최소 이동으로 빌리는 계획을 만든다. "
     "먼저 plan_library_trip을 부르고, 결과의 text를 사용자에게 보여 준다. "
     "disambiguation이 있으면 사용자에게 고르게 한 뒤 books에 저자나 isbn을 넣어 다시 부른다. "
     "radius_suggestion이 있으면 반경을 넓힐지 물어보고 expand_radius를 부른다. "
@@ -196,7 +196,7 @@ def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
         od = _run(svc._origin, origin)
         o = (od["lat"], od["lng"])
     for lb in libs:
-        row = {"library_id": lb.id, "name": lb.std_name, "address": lb.address}
+        row = {"library_id": lb.id, "name": lb.std_name, "region": lb.region, "address": lb.address}
         if o:
             row["distance_km"] = round(haversine_km(o, (lb.lat, lb.lng)), 2)
         rows.append(row)

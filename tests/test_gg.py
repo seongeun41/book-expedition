@@ -139,11 +139,32 @@ def test_fetch_caches_and_masks(tmp_path, monkeypatch):
         return httpx.Response(200, json=_payload(rows=[{"LIBRRY_NM": "판교도서관"}]))
 
     clock = lambda: datetime(2026, 12, 1, 9, tzinfo=KST)  # noqa: E731
-    rows = fetch_libraries(cache_dir=tmp_path, clock=clock, transport=httpx.MockTransport(handler))
-    again = fetch_libraries(cache_dir=tmp_path, clock=clock, transport=httpx.MockTransport(handler))
+    rows = fetch_libraries("성남시", cache_dir=tmp_path, clock=clock, transport=httpx.MockTransport(handler))
+    again = fetch_libraries("성남시", cache_dir=tmp_path, clock=clock, transport=httpx.MockTransport(handler))
     assert rows == again == [{"LIBRRY_NM": "판교도서관"}] and len(calls) == 1
     cached = next(tmp_path.rglob("*.json")).read_text(encoding="utf-8")
     assert "FAKE-GG-KEY" not in cached
+
+
+def test_fetch_all_gyeonggi_pages(tmp_path, monkeypatch):
+    """시군 없이 부르면 경기도 전체를 페이지를 넘겨 받는다 (pSize 1000, list_total_count까지)."""
+    monkeypatch.setenv("GG_DATA_API_KEY", "FAKE-GG-KEY-123456")
+    monkeypatch.setattr(gg.time, "sleep", lambda s: None)
+    pages = []
+
+    def handler(request):
+        assert "SIGUN_NM" not in request.url.params and request.url.params["pSize"] == str(gg.PAGE_SIZE)
+        page = int(request.url.params["pIndex"])
+        pages.append(page)
+        rows = [{"LIBRRY_NM": f"도서관{page}-{i}"} for i in range(2)]
+        body = _payload(rows=rows)
+        body["TBGGIBLLBR"][0]["head"][0]["list_total_count"] = 3
+        return httpx.Response(200, json=body)
+
+    rows = fetch_libraries(cache_dir=tmp_path, clock=lambda: datetime(2026, 12, 8, 9, tzinfo=KST),
+                           transport=httpx.MockTransport(handler))
+    assert pages == [1, 2] and len(rows) == 4
+    assert next(tmp_path.rglob("*.json")).name == "TBGGIBLLBR_%EC%A0%84%EC%B2%B4.json"  # '전체'
 
 
 def test_fetch_errors_hide_key(tmp_path, monkeypatch):

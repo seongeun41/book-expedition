@@ -170,14 +170,20 @@ RADIUS_CHIPS = ("5km로 넓혀 줘", "A안으로 할게요")
 FOLLOWUP_CHIPS = ("A안으로 할게요", "원래 순서로", "대중교통으로")
 
 
-def page(sc: dict, text: str, say: str | None = None, chips: tuple[str, ...] = DEFAULT_CHIPS) -> str:
+def scope_label(libraries) -> str:
+    """머리줄 범위 문구: 계획 대상(in_scope) 도서관 수 그대로."""
+    return f"경기도 공공도서관 {sum(1 for lb in libraries if lb.in_scope)}곳"
+
+
+def page(sc: dict, text: str, say: str | None = None, chips: tuple[str, ...] = DEFAULT_CHIPS,
+         scope: str = "경기도 공공도서관") -> str:
     chip_html = "".join(f'<span class="chip">{html.escape(c)}</span>' for c in chips)
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width={WIDTH}">
 <title>책 원정대 — {html.escape(sc['title'])}</title><style>{CSS}</style></head>
 <body>
 <div class="phone">
-  <div class="bar">책 원정대<small>성남 공공도서관 19곳</small></div>
+  <div class="bar">책 원정대<small>{html.escape(scope)}</small></div>
   <main>
     <div class="stamp">오늘</div>
     <div class="me">{html.escape(say or user_message(sc['request']))}</div>
@@ -257,7 +263,8 @@ def main(argv: list[str] | None = None) -> int:
         stem = f"{sid}_chat" + ("" if args.mode == "live" else "_fixture") + (f"_{args.suffix}" if args.suffix else "")
         html_path, png_path = args.out / f"{stem}.html", args.out / f"{stem}.png"
         html_path.write_text(page(sc, text, args.say, FOLLOWUP_CHIPS if (args.order or args.transport)
-                                        else RADIUS_CHIPS if "km로 넓히면" in text else DEFAULT_CHIPS), encoding="utf-8", newline="\n")
+                                        else RADIUS_CHIPS if "km로 넓히면" in text else DEFAULT_CHIPS,
+                                        scope_label(rt.libraries)), encoding="utf-8", newline="\n")
         ok = screenshot(html_path, png_path)
         print(f"→ {html_path.relative_to(ROOT)}" + (f", {png_path.relative_to(ROOT)}" if ok else ""))
     return 0

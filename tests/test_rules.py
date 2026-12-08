@@ -241,3 +241,67 @@ def test_all_seongnam_rules_parse():
         if not parse_rule(r["regular_rule"]).fully_parsed
     }
     assert not failed, failed
+
+
+# ── 경기도 표준데이터 전수 (2026-12-08, 공공 305행·고유 문자열 81개) ─────
+
+STD_GYEONGGI = ROOT / "data" / "processed" / "std_gyeonggi.json"
+
+# 경기 문자열 중 성남에 없던 모양 → (weekly, nth, fixed, public, seollal·chuseok, 대체, 선거, 명절 주말)
+GYEONGGI_RULES = {
+    "월+국가지정공휴일": ({0}, set(), set(), True, False, False, False, False),
+    "월(1+3주째)+국가지정공휴일": (set(), {(1, 0), (3, 0)}, set(), True, False, False, False, False),
+    "1)매주금요일 2)국가지정공휴일": ({4}, set(), set(), True, False, False, False, False),
+    "금+일요일을 제외한 법정공휴일": ({4}, set(), set(), True, False, False, False, False),
+    "금+국가지정공휴일(일요일제외, 단 일요일이 다른 법정공휴일과 겹치는 경우에는 휴관함)":
+        ({4}, set(), set(), True, False, False, False, False),
+    "월+국가지정 공휴일(일요일은 개관하되, 일요일과 다른 공휴일이겹치는 경우에는 휴관)":
+        ({0}, set(), set(), True, False, False, False, False),
+    "매주 월,신정,설,추석연휴 및 대체공휴일": ({0}, set(), {(1, 1)}, False, True, True, False, False),
+    "1월 1일+설 연휴+선거일+추석연휴": (set(), set(), {(1, 1)}, False, True, False, True, False),
+    "둘째·넷째 금요일+1월 1일+설날·추석 연휴(대체공휴일 포함)":
+        (set(), {(2, 4), (4, 4)}, {(1, 1)}, False, True, False, False, False),
+    "첫째 주 월+셋째 주 월+1월 1일+설 연휴+추석 연휴+명절 연휴와 이어지는 토·일+임시 휴관일(특별한 사유)":
+        (set(), {(1, 0), (3, 0)}, {(1, 1)}, False, True, False, False, True),
+}
+
+
+@pytest.mark.parametrize("raw", sorted(GYEONGGI_RULES))
+def test_gyeonggi_rule_strings(raw):
+    weekly, nth, fixed, public, seasons, sub, elect, fest = GYEONGGI_RULES[raw]
+    r = parse_rule(raw)
+    assert r.fully_parsed, r.unknown
+    assert (r.weekly, r.nth, r.fixed) == (weekly, nth, fixed)
+    assert r.public_holidays is public and r.seollal is seasons and r.chuseok is seasons
+    assert (r.substitute_holidays, r.elections, r.festival_weekends) == (sub, elect, fest)
+
+
+def test_festival_weekend_is_not_every_sunday():
+    """'명절 연휴와 이어지는 토·일'의 '일'을 매주 일요일로 읽지 않는다."""
+    lb = lib("첫째 주 월+셋째 주 월+1월 1일+설 연휴+추석 연휴+명절 연휴와 이어지는 토·일")
+    assert not is_regular_closed(lb, date(2026, 12, 20))  # 평범한 일요일
+    assert regular_closure_reasons(lb, date(2026, 9, 27)) == ["명절 연휴와 이어지는 주말 휴관"]  # 추석(금·토) 다음 일
+    assert regular_closure_reasons(lb, date(2026, 2, 14)) == ["명절 연휴와 이어지는 주말 휴관"]  # 설(월~수) 앞 토
+    assert regular_closure_reasons(lb, date(2026, 9, 26)) == ["추석 연휴 휴관"]
+
+
+def test_substitute_and_election_days():
+    sub = lib("매주 월,신정,설,추석연휴 및 대체공휴일")
+    assert regular_closure_reasons(sub, date(2026, 8, 17)) == ["매주 월요일 휴관", "대체공휴일 휴관(광복절 대체 휴일)"]
+    assert not is_regular_closed(sub, date(2026, 8, 15))  # 광복절 당일은 휴관 목록에 없음
+    elect = lib("1월 1일+설 연휴+선거일+추석연휴")
+    assert regular_closure_reasons(elect, date(2026, 6, 3)) == ["선거일 휴관(지방선거일)"]
+
+
+def test_unknown_piece_kept_for_warning():
+    r = parse_rule("매월 첫 번째, 세 번째 월요일, 일요일을 제외한 법정공휴일, 재단창립기념일")
+    assert r.unknown == ("재단창립기념일",)
+    assert r.nth == {(1, 0), (3, 0)} and r.public_holidays
+
+
+@pytest.mark.skipif(not STD_GYEONGGI.exists(), reason="std_gyeonggi.json 없음")
+def test_all_gyeonggi_rules_parse_except_foundation_day():
+    rows = json.loads(STD_GYEONGGI.read_text(encoding="utf-8"))
+    assert len(rows) > 300
+    unknown = {piece for r in rows for piece in parse_rule(r["regular_rule"]).unknown}
+    assert unknown == {"재단창립기념일"}  # 날짜를 알 수 없음 → resolver가 경고 (화성시 15곳)

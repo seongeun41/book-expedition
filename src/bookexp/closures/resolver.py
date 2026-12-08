@@ -18,7 +18,7 @@ from datetime import date
 from typing import Iterable, Protocol
 
 from ..models import ClosureEvent, DayStatus, Library, hhmm_to_min, min_to_hhmm
-from .rules import WEEKDAY_NAMES, holiday_name, regular_closure_reasons
+from .rules import WEEKDAY_NAMES, holiday_name, parse_rule, regular_closure_reasons
 
 MIN_CONFIDENCE = 0.6
 DEFAULT_LOAN_WINDOW = ("09:00", "18:00")
@@ -26,6 +26,8 @@ WARN_LOAN_HOURS = "자료실 운영시간 미확인, 09~18시로 가정"
 WARN_NO_NOTICE_SOURCE = "공지 미수집 도서관, 방문 전 확인"
 WARN_REGULAR_ONLY = "임시 휴관 공지는 반영되지 않음 (공공데이터의 정기 휴관·자료실 휴실만 적용)"
 WARN_ROOMS_REST_UNKNOWN = "자료실 정기 휴실 요일이 공공데이터에 없음, 방문 전 도서관에 확인"
+# 표준데이터 휴관일 문장에서 날짜로 바꾸지 못한 조각 (예: '재단창립기념일'). 정기 휴관 없음으로 보지 않고 경고한다.
+WARN_RULE_UNPARSED = "정기 휴관일 안내 중 '{parts}'은(는) 날짜를 알 수 없음, 방문 전 도서관에 확인"
 
 
 class ClosureResolver(Protocol):
@@ -175,6 +177,9 @@ class Resolver:
             closed = True
             reasons.append(f"매주 {weekday_char}요일 자료실 휴실({_rooms_basis(lib)})")
 
+        unparsed = parse_rule(lib.regular_rule).unknown
+        if unparsed:
+            warnings.append(WARN_RULE_UNPARSED.format(parts=", ".join(unparsed)))
         if not lib.rooms_rest_known:
             warnings.append(WARN_ROOMS_REST_UNKNOWN)
         if self._coverage is None:

@@ -4,6 +4,9 @@
 출력:  data/processed/std_seongnam.json
        data/processed/std_seongnam_closed_strings.txt
 
+서비스 범위는 2026-12-08부터 경기도 전체다 (scripts/build_std_gyeonggi.py → std_gyeonggi.json). 이 파일은
+성남 홈페이지 관련 도구(build_closures·snlib 테스트)와 목업(make_mock_fixtures, build_master --mode fixture)용으로 남긴다.
+
 표준 라이브러리만 쓴다. 다시 돌려도 같은 결과가 나온다.
 실행: .venv/Scripts/python scripts/build_std_seongnam.py
 """

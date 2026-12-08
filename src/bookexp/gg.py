@@ -1,6 +1,7 @@
 """경기데이터드림 '경기도 공공도서관 현황' OpenAPI (TBGGIBLLBR) — 자료실·열람실 운영시간과 휴관일 (decisions.md D23).
 
-- 호출: https://openapi.gg.go.kr/TBGGIBLLBR?KEY=…&Type=json&pIndex=1&pSize=100&SIGUN_NM=성남시
+- 호출: https://openapi.gg.go.kr/TBGGIBLLBR?KEY=…&Type=json&pIndex=1&pSize=1000 (경기도 전체, 페이지 넘김;
+  SIGUN_NM=성남시처럼 시군만도 가능)
 - 키: `.env`의 GG_DATA_API_KEY. 오류·로그에서 가린다.
 - 하루 캐시(data/processed/cache/gg/{YYYY-MM-DD}/), 요청 간 1초 이상.
 - 자료실(대출) 시간과 열람실 시간이 따로 있다: RECSROOM_* = 자료실, READROOM_* = 열람실.
@@ -31,35 +32,52 @@ class GGError(RuntimeError):
     pass
 
 
-def fetch_libraries(sigun: str = "성남시", *, cache_dir: Path | None = None,
+PAGE_SIZE = 1000  # 경기데이터드림 OpenAPI 한 페이지 최대 행 수
+ALL = "전체"
+
+
+def fetch_libraries(sigun: str | None = None, *, cache_dir: Path | None = None,
                     clock: Callable[[], datetime] | None = None,
                     transport: httpx.BaseTransport | None = None) -> list[dict]:
-    """시군의 공공도서관 현황 행 목록. 같은 날 다시 부르면 캐시에서."""
+    """경기도 공공도서관 현황 행 목록. `sigun`(예: '성남시')을 주면 그 시군만, 없으면 경기도 전체(페이지를 넘김).
+
+    같은 날 다시 부르면 캐시에서. 페이지 요청 사이 1초 이상.
+    """
     now = (clock or (lambda: datetime.now(KST)))()
     day = now.astimezone(KST).date().isoformat()
-    path = (cache_dir or (CACHE / "gg")) / day / f"TBGGIBLLBR_{urllib.parse.quote(sigun)}.json"
+    path = (cache_dir or (CACHE / "gg")) / day / f"TBGGIBLLBR_{urllib.parse.quote(sigun or ALL)}.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     key = get_setting("GG_DATA_API_KEY")
     if not key:
         raise GGError("경기데이터드림 인증키(GG_DATA_API_KEY)가 없습니다")
-    params = {"KEY": key, "Type": "json", "pIndex": 1, "pSize": 100, "SIGUN_NM": sigun}
+    rows: list[dict] = []
+    page = 1
     with httpx.Client(timeout=30, verify=ssl.create_default_context(), transport=transport) as c:
-        try:
-            r = c.get(URL, params=params)
-            r.raise_for_status()
-            payload = r.json()
-        except (httpx.HTTPError, ValueError) as e:
-            raise GGError(mask(f"경기데이터드림 호출 실패: {e!r}", [key])) from None
-    time.sleep(1.0)
-    body = payload.get("TBGGIBLLBR")
-    if not body:
-        raise GGError(mask(f"경기데이터드림 오류: {json.dumps(payload, ensure_ascii=False)[:300]}", [key]))
-    head = body[0]["head"]
-    code = next((h["RESULT"]["CODE"] for h in head if "RESULT" in h), "")
-    if code != "INFO-000":
-        raise GGError(f"경기데이터드림 응답 코드 {code}")
-    rows = body[1]["row"]
+        while True:
+            params = {"KEY": key, "Type": "json", "pIndex": page, "pSize": PAGE_SIZE}
+            if sigun:
+                params["SIGUN_NM"] = sigun
+            try:
+                r = c.get(URL, params=params)
+                r.raise_for_status()
+                payload = r.json()
+            except (httpx.HTTPError, ValueError) as e:
+                raise GGError(mask(f"경기데이터드림 호출 실패: {e!r}", [key])) from None
+            time.sleep(1.0)
+            body = payload.get("TBGGIBLLBR")
+            if not body:
+                raise GGError(mask(f"경기데이터드림 오류: {json.dumps(payload, ensure_ascii=False)[:300]}", [key]))
+            head = body[0]["head"]
+            code = next((h["RESULT"]["CODE"] for h in head if "RESULT" in h), "")
+            if code != "INFO-000":
+                raise GGError(f"경기데이터드림 응답 코드 {code}")
+            total = next((int(h["list_total_count"]) for h in head if "list_total_count" in h), 0)
+            got = body[1]["row"] if len(body) > 1 else []
+            rows += got
+            if not got or len(rows) >= total:
+                break
+            page += 1
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     return rows

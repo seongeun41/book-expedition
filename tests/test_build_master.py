@@ -33,7 +33,7 @@ PUBLIC = sorted((r for r in STD_ROWS if r["std_type"] != "작은도서관"), key
 BY_ID = {r["id"]: r for r in STD_ROWS}
 SMALL_ID = "sn-0ba29af5"  # 작은도서관 '한솔'
 AS_OF = date(2026, 12, 1)
-LIVE_PRIMARY, LIVE_FALLBACK = bm.QUERIES["live"]
+LIVE_PRIMARY, LIVE_DISTRICTS = bm.QUERIES["live"]
 PRIMARY_KEY = canonical_key(LIVE_PRIMARY[0])
 
 
@@ -112,6 +112,11 @@ def reason(pairs, key):
         ("중앙 도서관", "중앙도서관"),
         ("（성남）수내도서관", "수내도서관"),
         ("경기성남교육도서관", "경기성남교육도서관"),
+        ("경기도교육청성남도서관", "경기성남교육도서관"),
+        ("부천시립꿈빛도서관", "꿈빛도서관"),
+        ("가평군 설악도서관", "설악도서관"),
+        ("안산시 상록수도서관", "상록수도서관"),
+        ("오산시 소리울도서관", "소리울도서관"),
     ],
 )
 def test_norm_name(raw, want):
@@ -132,7 +137,7 @@ def test_mock_libsrch_matches_all_19_public(tmp_path):
     for r in result.master:
         Library.model_validate(r)
         original = BY_ID[r["id"]]
-        assert {k: v for k, v in r.items() if k not in ("d4l_code", "in_scope", "notice_coverage")} == {
+        assert {k: v for k, v in r.items() if k not in ("d4l_code", "d4l_dtl_region", "in_scope", "notice_coverage")} == {
             k: v for k, v in original.items() if k != "d4l_code"
         }
         if r["std_type"] == "작은도서관":
@@ -250,7 +255,7 @@ def test_one_to_one_nearest_wins():
 def test_error_response_raises():
     client = DictClient({PRIMARY_KEY: {"response": {"error": "API 활성화 상태가아닙니다."}}})
     with pytest.raises(D4LError):
-        bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_FALLBACK)
+        bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_DISTRICTS)
 
 
 def test_truncated_page_is_warned():
@@ -260,45 +265,67 @@ def test_truncated_page_is_warned():
     ]
     assert "## 경고" in bm.render_report(result, mode="live", as_of=AS_OF)
     assert client.calls == [("libSrch", PRIMARY_KEY)]
-    assert dict(p.split("=", 1) for p in PRIMARY_KEY.split("&")) == {"region": "31", "dtl_region": "31020"}
+    assert dict(p.split("=", 1) for p in PRIMARY_KEY.split("&")) == {"region": "31"}  # 경기도 전체
 
 
-# ── live 구 코드 보충 ───────────────────────────────────────────────
+# ── live 세부 지역 코드 ─────────────────────────────────────────────
 
 
-def test_fallback_to_gu_codes_when_city_code_is_short():
-    first, rest = PUBLIC[:10], PUBLIC[10:]
-    gu_keys = [canonical_key(q) for q in LIVE_FALLBACK]
-    responses = {
-        PRIMARY_KEY: payload([from_std(r["id"]) for r in first]),
-        gu_keys[0]: payload([from_std(r["id"]) for r in rest[:4]] + [from_std(first[0]["id"])]),  # 겹침
-        gu_keys[1]: payload([from_std(r["id"]) for r in rest[4:]]),
-        gu_keys[2]: payload([]),
-    }
-    client = DictClient(responses)
-    result = bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_FALLBACK)
+def _district_responses(items_by_code, primary=None):
+    """세부 지역 코드 → 도서관들. 나머지 코드는 빈 응답."""
+    out = {PRIMARY_KEY: payload(primary if primary is not None else [i for v in items_by_code.values() for i in v])}
+    for q in LIVE_DISTRICTS:
+        out[canonical_key(q)] = payload(items_by_code.get(q["dtl_region"], []))
+    return out
+
+
+def test_live_queries_are_region_then_every_district():
+    from bookexp.holdings import DISTRICTS
+
+    assert LIVE_PRIMARY == [{"region": "31"}]
+    assert [q["dtl_region"] for q in LIVE_DISTRICTS] == list(DISTRICTS)
+    assert len(DISTRICTS) == 41 and "31020" not in DISTRICTS  # 성남시 코드는 0건, 구 코드로 등록
+
+
+def test_districts_record_code_and_address_mismatch():
+    by_gu = {"31021": [], "31022": [], "31023": []}
+    for r in PUBLIC:
+        gu = next((c for c, n in (("31021", "수정구"), ("31022", "중원구"), ("31023", "분당구")) if n in r["address"]))
+        by_gu[gu].append(from_std(r["id"]))
+    # 주소는 수정구인데 분당구 코드로 등록된 도서관 (실제: 고등도서관)
+    moved = by_gu["31021"].pop()
+    by_gu["31023"].append(moved)
+    client = DictClient(_district_responses(by_gu))
+    result = bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_DISTRICTS)
     assert result.missing_public == []
-    assert len(result.libs) == 19
-    assert [k for _, k in client.calls] == [PRIMARY_KEY, *gu_keys]
-    assert gu_keys == ["dtl_region=31021&region=31", "dtl_region=31022&region=31", "dtl_region=31023&region=31"]
-    assert result.queries == [PRIMARY_KEY, *gu_keys]
+    assert len(client.calls) == 1 + len(LIVE_DISTRICTS)
+    moved_id = moved["lib"]["libCode"].removeprefix("C_")
+    assert row(result, moved_id)["d4l_dtl_region"] == "31023"
+    assert all(row(result, r["id"])["d4l_dtl_region"] in by_gu for r in PUBLIC)
+    check = next(d for d in result.districts if d.code == "31023")
+    assert len(check.codes) == len(by_gu["31023"]) and len(check.mismatched) == 1
+    report = bm.render_report(result, mode="live", as_of=AS_OF)
+    assert "## 세부 지역 코드 확인" in report and "코드별 합집합 19곳 / 시도 전체(region만) 19곳" in report
+    assert "`region=31` + 세부 지역 코드 41건" in report
 
 
-def test_fallback_also_when_count_enough_but_public_missing():
-    small = [r for r in STD_ROWS if r["std_type"] == "작은도서관"][:5]
-    items = all_public(**{"sn-wr": None}) + [lib_item(f"S{i}", f"작은{i}", r["lat"] + 1, r["lng"]) for i, r in enumerate(small)]
-    gu_keys = [canonical_key(q) for q in LIVE_FALLBACK]
-    responses = {PRIMARY_KEY: payload(items), gu_keys[0]: payload([from_std("sn-wr")]), gu_keys[1]: payload([]),
-                 gu_keys[2]: payload([])}
-    client = DictClient(responses)
-    result = bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_FALLBACK)
-    assert len(client.calls) == 4 and result.missing_public == []
+def test_district_only_library_is_merged():
+    """시도 전체 조회에 빠진 도서관도 세부 지역 조회에 나오면 합친다."""
+    wr = from_std("sn-wr")
+    primary = [i for i in all_public() if i["lib"]["libCode"] != "C_sn-wr"]
+    client = DictClient(_district_responses({"31021": [wr]}, primary=primary))
+    result = bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_DISTRICTS)
+    assert result.missing_public == [] and row(result, "sn-wr")["d4l_dtl_region"] == "31021"
+    assert "C_sn-wr" not in result.region_codes
 
 
-def test_no_fallback_when_city_code_is_complete():
-    client = DictClient({PRIMARY_KEY: payload(all_public())})
-    result = bm.build(client, STD_ROWS, LIVE_PRIMARY, LIVE_FALLBACK)
-    assert result.missing_public == [] and client.calls == [("libSrch", PRIMARY_KEY)]
+def test_same_name_in_other_city_does_not_match():
+    """경기도에는 '중앙도서관'이 시군마다 있다: 다른 시군의 같은 이름은 후보가 아니다."""
+    ct = BY_ID["sn-ct"]
+    other = lib_item("C_YI", "중앙도서관", ct["lat"], ct["lng"], "경기도 용인시 처인구 중부대로 1199")
+    result, _ = run(all_public(**{"sn-ct": None}) + [other])
+    assert result.missing_public == ["sn-ct"]
+    assert reason(result.std_unmatched, "sn-ct") == "이름 불일치: 300 m 안 정보나루 '중앙도서관'(C_YI, 0 m)"
 
 
 # ── 결정성 ──────────────────────────────────────────────────────────
@@ -319,6 +346,24 @@ def _cli(*args):
     return subprocess.run(
         [sys.executable, str(SCRIPT), *map(str, args)], capture_output=True, text=True, encoding="utf-8", cwd=ROOT
     )
+
+
+# ── 실제 마스터 (data/processed, 2026-12-08 경기도 전체) ────────────
+
+
+def test_repo_master_is_gyeonggi_and_keeps_seongnam():
+    from bookexp.holdings import DISTRICTS, district_code
+
+    master = json.loads((ROOT / "data" / "processed" / "library_master.json").read_text(encoding="utf-8"))
+    scoped = [r for r in master if r["in_scope"]]
+    assert all(r["region"].startswith("경기도 ") and r["std_type"] == "공공도서관" for r in master)
+    assert len(scoped) > 250 and len({r["region"] for r in scoped}) >= 30
+    assert all(r["d4l_dtl_region"] in DISTRICTS for r in scoped)
+    sn = sorted(r["id"] for r in scoped if r["region"] == "경기도 성남시")
+    assert len(sn) == 19 and {"sn-pg", "sn-sh", "sn-ct", "sn-cpg"} <= set(sn)
+    # 주소로 고른 코드와 등록 코드가 다른 곳은 몇 곳뿐 (holdings는 등록 코드를 먼저 쓴다)
+    assert sum(district_code(r["address"]) != r["d4l_dtl_region"] for r in scoped) <= 10
+    assert len({r["id"] for r in master}) == len(master)
 
 
 def test_cli_fixture_run_writes_only_to_out(tmp_path):

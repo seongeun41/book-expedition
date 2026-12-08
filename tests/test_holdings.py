@@ -164,7 +164,10 @@ def test_region_defaults_and_multiple_districts(monkeypatch):
     from bookexp.holdings import region_param_sets
 
     monkeypatch.setattr(holdings, "get_setting", lambda name, default="": default)
-    assert region_params("live") == {"region": "31", "dtl_region": "31021,31022,31023"}  # 성남 구 코드 (실조회 확인)
+    live = region_params("live")
+    codes = live["dtl_region"].split(",")
+    assert live["region"] == "31" and len(codes) == 41  # 경기도 세부 지역 코드 전부 (2026-12-08 실조회 확인)
+    assert {"31021", "31022", "31023", "31050", "31240", "31550", "31570"} <= set(codes) and "31020" not in codes
     sets = region_param_sets({"region": "31", "dtl_region": "31021,31022,31023"})
     assert [s["dtl_region"] for s in sets] == ["31021", "31022", "31023"]
     assert region_param_sets({"region": "MOCK"}) == [{"region": "MOCK"}]
@@ -188,15 +191,18 @@ def test_lookup_merges_district_codes():
             from datetime import date
             return date(2026, 12, 15)
 
-    libs = [Library(id=i, std_name=i, std_type="공공도서관", region="r", lat=37.39, lng=127.11, d4l_code=c, in_scope=True)
-            for i, c in (("sn-a", "A"), ("sn-b", "B"))]
+    libs = [Library(id=i, std_name=i, std_type="공공도서관", region="r", lat=37.39, lng=127.11, d4l_code=c,
+                    address=addr, in_scope=True)
+            for i, c, addr in (("sn-a", "A", "경기도 성남시 수정구 1"), ("sn-b", "B", "경기도 성남시 분당구 2"))]
     from bookexp.models import Work, WorkDisplay
     work = Work(work_id="w-1", title_norm="t", author_norm="a", isbns=["9790000000011"],
                 display=WorkDisplay(title="t", author="a"))
     res = lookup_holdings(Fake(), [work], libs, (37.39, 127.11), 3.0,
                           {"region": "31", "dtl_region": "31021,31022,31023"})
     assert sorted(a.library_id for a in res.availability) == ["sn-a", "sn-b"]
-    assert sum(1 for e, _ in calls if e == "libSrchByBook") == 3
+    by_book = [p for e, p in calls if e == "libSrchByBook"]
+    assert [p["dtl_region"] for p in by_book] == ["31021", "31023"]  # 반경 안 도서관이 있는 구만
+    assert all(p["pageSize"] == holdings.LIBSRCHBYBOOK_PAGE_SIZE for p in by_book)  # 기본 10이면 잘린다
 
 
 def test_region_sets_only_needed_districts():
@@ -205,4 +211,24 @@ def test_region_sets_only_needed_districts():
     region = {"region": "31", "dtl_region": "31021,31022,31023"}
     sets = region_param_sets(region, ["경기도 성남시 분당구 판교로 546", "경기도 성남시 분당구 불정로 110"])
     assert [s["dtl_region"] for s in sets] == ["31023"]
-    assert len(region_param_sets(region, ["주소 모름"])) == 3  # 구를 모르면 전부
+    # 지역을 모르는 도서관이 있으면 세부 지역 없이 시도 전체로 한 번 (코드 41개를 다 부르지 않는다)
+    assert region_param_sets(region, ["주소 모름"]) == [{"region": "31"}]
+    assert region_param_sets(region, ["경기도 성남시 분당구 판교로 546", "주소 모름"]) == [
+        {"region": "31", "dtl_region": "31023"}, {"region": "31"}]
+    # 등록 코드(마스터 d4l_dtl_region)가 주소보다 먼저: 주소는 수정구지만 분당구로 등록된 고등도서관
+    assert [s["dtl_region"] for s in region_param_sets(region, codes=["31023"])] == ["31023"]
+
+
+def test_district_code_and_library_district():
+    from bookexp.holdings import district_code, library_district
+    from bookexp.models import Library
+
+    assert district_code("경기도 성남시 분당구 판교로 546") == "31023"
+    assert district_code("경기도 수원시 영통구 청명로 151") == "31014"
+    assert district_code("경기도 화성시 동탄구 동탄대로 1") == "31240"  # 정보나루는 화성을 시 코드로
+    assert district_code("경기도 가평군 가평읍 문화로 187") == "31570"
+    assert district_code("경기도 양평군 양평읍 1") is None and district_code("") is None
+    gd = Library(id="sn-gd", std_name="고등도서관", std_type="공공도서관", region="경기도 성남시", lat=0, lng=0,
+                 address="경기도 성남시 수정구 대왕판교로 985", d4l_dtl_region="31023")
+    assert library_district(gd) == "31023"
+    assert library_district(gd.model_copy(update={"d4l_dtl_region": None})) == "31021"
