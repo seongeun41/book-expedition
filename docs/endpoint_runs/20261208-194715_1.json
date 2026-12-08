@@ -1,0 +1,201 @@
+{
+  "message": "안녕",
+  "status": 200,
+  "elapsed_s": 2.0,
+  "response": {
+    "outputs": [
+      {
+        "inputs": {
+          "input_value": "안녕"
+        },
+        "outputs": [
+          {
+            "results": {
+              "message": {
+                "text_key": "text",
+                "data": {
+                  "timestamp": "2026-12-08 10:47:16 UTC",
+                  "sender": "Machine",
+                  "sender_name": "AI",
+                  "session_id": "19860169-78a3-4bb1-bc1c-d468889059d6",
+                  "context_id": "",
+                  "text": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요.",
+                  "files": [],
+                  "error": false,
+                  "edit": false,
+                  "properties": {
+                    "text_color": null,
+                    "background_color": null,
+                    "edited": false,
+                    "source": {
+                      "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                      "display_name": "Agent",
+                      "source": "claude-sonnet-5-5"
+                    },
+                    "icon": "Bot",
+                    "allow_markdown": false,
+                    "positive_feedback": null,
+                    "state": "complete",
+                    "targets": [],
+                    "usage": null,
+                    "build_duration": null,
+                    "attachment_text_limit": null,
+                    "attachment_workspace_files": null
+                  },
+                  "category": "message",
+                  "content_blocks": [
+                    {
+                      "title": "Agent Steps",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Input",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "안녕"
+                        },
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Output",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요."
+                        }
+                      ],
+                      "allow_markdown": true,
+                      "media_url": null
+                    }
+                  ],
+                  "id": "f0d8e174-4f1d-4ea4-8330-444c884c7225",
+                  "agent_id": null,
+                  "duration": null
+                },
+                "default_value": "",
+                "text": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요.",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "files": [],
+                "session_id": "19860169-78a3-4bb1-bc1c-d468889059d6",
+                "context_id": "",
+                "timestamp": "2026-12-08T10:47:16+00:00",
+                "agent_id": null,
+                "error": false,
+                "edit": false,
+                "properties": {
+                  "text_color": null,
+                  "background_color": null,
+                  "edited": false,
+                  "source": {
+                    "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                    "display_name": "Agent",
+                    "source": "claude-sonnet-5-5"
+                  },
+                  "icon": "Bot",
+                  "allow_markdown": false,
+                  "positive_feedback": null,
+                  "state": "complete",
+                  "targets": [],
+                  "usage": null,
+                  "build_duration": null,
+                  "attachment_text_limit": null,
+                  "attachment_workspace_files": null
+                },
+                "category": "message",
+                "content_blocks": [
+                  {
+                    "title": "Agent Steps",
+                    "contents": [
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Input",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "안녕"
+                      },
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Output",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요."
+                      }
+                    ],
+                    "allow_markdown": true,
+                    "media_url": null
+                  }
+                ],
+                "duration": null
+              }
+            },
+            "artifacts": {
+              "message": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요.",
+              "sender": "Machine",
+              "sender_name": "AI",
+              "files": [],
+              "type": "object"
+            },
+            "outputs": {
+              "message": {
+                "message": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요.",
+                "type": "text"
+              }
+            },
+            "logs": {
+              "message": []
+            },
+            "messages": [
+              {
+                "message": "안녕하세요! 책 원정대예요. 📚 읽고 싶은 책 제목과 출발 장소, 가고 싶은 날짜를 알려 주시면 도서관 방문 계획을 짜 드릴게요.",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "session_id": "19860169-78a3-4bb1-bc1c-d468889059d6",
+                "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+                "files": [],
+                "type": "text"
+              }
+            ],
+            "component_display_name": "Chat Output",
+            "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+            "used_frozen_result": false
+          }
+        ]
+      }
+    ],
+    "session_id": "19860169-78a3-4bb1-bc1c-d468889059d6",
+    "guardrail": {
+      "blocked": false,
+      "input": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "input_text",
+        "fallback_used": false,
+        "latency_ms": 105.819,
+        "policy_version": 1,
+        "decision_id": "59a4bd754adb4952bba785575ed6802e",
+        "categories": []
+      },
+      "output": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "output_text",
+        "fallback_used": false,
+        "latency_ms": 117.548,
+        "policy_version": 1,
+        "decision_id": "48ab3511c25e43708555c8e834eed028",
+        "categories": []
+      },
+      "policy_version": 1,
+      "policy_checksum": "6858a6f79286247a15eada7298d653f5690fc7e45afa98e27aea7ca8652d964e"
+    }
+  }
+}

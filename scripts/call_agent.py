@@ -1,6 +1,6 @@
 """빌더에 배포한 에이전트 엔드포인트를 부른다 (POST <주소>/agent/v1/run).
 
-환경 변수
+환경 변수 (없으면 .env에서 읽는다. .env는 커밋하지 않는다)
   BMA_API_KEY    빌더에서 발급한 API 키 (출력하지 않는다)
   BMA_AGENT_URL  에이전트 릴리즈의 API 주소 (끝의 /agent/v1/run은 있어도 없어도 됨)
 
@@ -16,16 +16,18 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from bookexp.config import get_setting  # noqa: E402
+
 
 def _endpoint() -> str:
-    url = os.environ.get("BMA_AGENT_URL", "").strip().rstrip("/")
+    url = get_setting("BMA_AGENT_URL").strip().rstrip("/")
     if not url:
         sys.exit("BMA_AGENT_URL 환경 변수가 비어 있습니다 (에이전트 릴리즈의 API 주소).")
     if not url.endswith("/agent/v1/run"):
@@ -34,7 +36,7 @@ def _endpoint() -> str:
 
 
 def _key() -> str:
-    key = os.environ.get("BMA_API_KEY", "").strip()
+    key = get_setting("BMA_API_KEY").strip()
     if not key:
         sys.exit("BMA_API_KEY 환경 변수가 비어 있습니다.")
     return key
