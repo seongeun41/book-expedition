@@ -232,6 +232,9 @@ def main(argv: list[str] | None = None) -> None:
     """`--http`: streamable-http (경로 /mcp), 설정은 `http_options`. 인자 없으면 stdio."""
     argv = sys.argv[1:] if argv is None else argv
     if "--http" in argv:
+        from .refresh import start as start_refresh
+
+        start_refresh(lambda raw: get_service().plan(raw))  # 주간 데이터 갱신·아침 미리 채우기 (D35)
         mcp.run("streamable-http", **http_options())
     else:
         mcp.run()

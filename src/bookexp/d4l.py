@@ -29,12 +29,31 @@ BASE_URL = "http://data4library.kr/api/"
 ENDPOINTS = ("libSrch", "srchBooks", "libSrchByBook", "bookExist")
 _KEY_EXCLUDE = {"authKey", "format", "pageNo", "pageSize"}
 DAILY_SOFT_LIMIT = 300  # D13-8: 넘으면 반경 확장을 건너뛴다 (R8: 400 → 300, 본 요청 몫을 남긴다)
-DAILY_HARD_LIMIT = 500  # IP 미등록 한도
+DAILY_HARD_LIMIT = 500  # IP 미등록 한도 (기본값. 한도가 늘면 환경 변수 D4L_DAILY_LIMIT, D35)
+SOFT_RATIO = DAILY_SOFT_LIMIT / DAILY_HARD_LIMIT  # 확장 생략 기준 = 하루 한도의 60%
+# 자주 바뀌지 않는 조회는 7일 캐시 (D35): 제목→ISBN(srchBooks), 소장 도서관(libSrchByBook), 도서관 목록(libSrch).
+# 대출 가능 여부(bookExist)는 정보나루가 하루 단위로 갱신하므로 하루 캐시 그대로.
+WEEKLY_ENDPOINTS = frozenset({"srchBooks", "libSrchByBook", "libSrch"})
+WEEKLY_DAYS = 7
 LIMIT_MESSAGE = (
     "오늘 정보나루 조회 한도에 닿았습니다. 오늘 이미 조회한 책 목록은 다시 볼 수 있고, 새 목록은 내일 가능합니다."
 )
 DEFAULT_CONCURRENCY = 3  # 정보나루 이용 안내에 초당 제한이 적혀 있지 않아 보수적으로 (R7)
 MAX_CONCURRENCY = 6
+
+def daily_hard_limit() -> int:
+    """하루 호출 상한. 기본 500(IP 미등록). 등록 뒤 늘어난 한도를 확인하면 D4L_DAILY_LIMIT로 준다 (D35)."""
+    try:
+        v = int(get_setting("D4L_DAILY_LIMIT", str(DAILY_HARD_LIMIT)))
+    except ValueError:
+        return DAILY_HARD_LIMIT
+    return v if v > 0 else DAILY_HARD_LIMIT
+
+
+def daily_soft_limit() -> int:
+    """넘으면 반경 확장 재계산을 건너뛰는 기준 (하루 상한의 60%, 기본 300)."""
+    return int(daily_hard_limit() * SOFT_RATIO)
+
 
 _T = TypeVar("_T")
 _R = TypeVar("_R")
@@ -198,12 +217,12 @@ class CachedD4LClient:
         inner: D4LClient,
         cache_dir: pathlib.Path | None = None,
         clock: Callable[[], datetime] | None = None,
-        hard_limit: int = DAILY_HARD_LIMIT,
+        hard_limit: int | None = None,
     ):
         self.inner = inner
         self.cache_dir = cache_dir or (CACHE / "d4l")
         self.clock = clock or (lambda: datetime.now(KST))
-        self.hard_limit = hard_limit
+        self.hard_limit = hard_limit if hard_limit is not None else daily_hard_limit()
 
     def today(self) -> date:
         now = self.clock()
@@ -259,7 +278,21 @@ class CachedD4LClient:
         with _key_lock(path):  # 같은 요청이 동시에 오면 하나만 부르고 나머지는 캐시를 읽는다
             if path.exists():
                 return json.loads(path.read_text(encoding="utf-8"))["response"]
+            older = self._weekly_hit(endpoint, path.name)
+            if older is not None:
+                return json.loads(older.read_text(encoding="utf-8"))["response"]
             return self._fetch(endpoint, params, path, str(day_dir))
+
+    def _weekly_hit(self, endpoint: str, name: str) -> pathlib.Path | None:
+        """자주 바뀌지 않는 조회는 지난 6일 안의 가장 최근 캐시를 쓴다 (호출 0건, D35). 복사하지 않으므로 7일이 지나면 다시 부른다."""
+        if endpoint not in WEEKLY_ENDPOINTS:
+            return None
+        today = self.today()
+        for back in range(1, WEEKLY_DAYS):
+            p = self.cache_dir / (today - timedelta(days=back)).isoformat() / endpoint / name
+            if p.exists():
+                return p
+        return None
 
     def _fetch(self, endpoint: str, params: dict[str, str], path: pathlib.Path, day: str) -> dict:
         self._reserve(day)

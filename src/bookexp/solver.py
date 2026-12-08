@@ -41,6 +41,13 @@ STAY_MIN = 20
 CLOSE_MARGIN_MIN = 20
 EXPANSION_RADII = (5.0, 7.0, 10.0)
 EXPANSION_CALL_LIMIT = 300  # 넘으면 반경 확장 재계산 생략 (하루 500건 중 본 요청 몫을 남긴다, D32)
+
+
+def expansion_call_limit() -> int:
+    """반경 확장을 건너뛰는 호출 수. 하루 한도(D4L_DAILY_LIMIT, 기본 500)의 60% — 한도가 늘면 같이 는다 (D35)."""
+    from .d4l import daily_soft_limit
+
+    return daily_soft_limit()
 DEFAULT_LOAN_LIMIT = 1  # 표준데이터에 대출 권수가 없을 때 (경기 공공 305행은 모두 값이 있음)
 LABELS = {"A": "가장 많이 빌리기", "B": "한 곳만 들르기", "C": "가장 가까운 곳"}
 DAY_END = 24 * 60
@@ -535,7 +542,7 @@ class Solver:
             for r in EXPANSION_RADII:
                 if r <= request.radius_km:
                     continue
-                if calls_today is not None and calls_today() > EXPANSION_CALL_LIMIT:
+                if calls_today is not None and calls_today() > expansion_call_limit():
                     warnings.append("오늘 도서관 정보나루 조회가 많아 반경 넓히기 제안을 생략했습니다")
                     break
                 wider = request.model_copy(update={"radius_km": r})

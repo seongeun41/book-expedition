@@ -5,6 +5,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 토일 09:00~17:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -24,6 +25,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이자료실) / 09:00~22:00(종합자료실) / 09:00~22:00(우리동네 사랑방) / 토일 09:00~17:00(어린이자료실, 종합자료실, 우리동네 사랑방) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -43,6 +45,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-21:00(종합자료실), 09:00-18:00(어린이자료실, 디지털자료실) / 주말 09:00-17:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -62,6 +65,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 둘째, 넷째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -79,6 +83,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -98,6 +103,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일,토일 : 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -117,21 +123,27 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": null,
+   "homepage_note": "자료실 9:00~18:00 (평일 월~목, 주말 토~일), 휴관 매주 금요일·법정공휴일(일요일 제외). 표준데이터 09:00~22:00은 열람실 시간 (https://www.libyj.go.kr/jhlib/menu/10723/contents/40041/contents.do, 확인일 2026-12-08)",
    "loan_hours": {
-    "holiday": null,
-    "sat": null,
-    "sun": null,
-    "weekday": null
+    "holiday": "closed",
+    "sat": "09:00-18:00",
+    "sun": "09:00-18:00",
+    "weekday": "09:00-18:00"
    },
-   "rooms_closed_weekdays": [],
-   "rooms_rest_known": false,
+   "rooms_closed_weekdays": [
+    "금"
+   ],
+   "rooms_rest_known": true,
    "snlib_note": null,
-   "sources": []
+   "sources": [
+    "homepage"
+   ]
   },
   "gg-0837432b": {
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -151,6 +163,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00 토요일 09:00~18:00 / 휴관 매주 일, 월 및 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-19:00",
@@ -171,6 +184,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일09:00~18:00(어린이자료실),주말09:00~17:00(어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -190,6 +204,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 07:00~23:00(종합자료실) 주말 09:00~18:00(어린이실), 07:00~21:00(종합자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -209,6 +224,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(일반자료실), 09:00~18:00(어린이실·창작실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-20:00",
@@ -228,6 +244,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(문헌정보실), 평일 09:00~18:00(어린이실, 디지털자료실) 휴일 10:00~18:00(문헌정보실, 어린이실, 디지털자료실) / 휴관 신정, 설연휴, 추석연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -245,6 +262,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 종합자료실 09:00-22:00(평일)/ 09:00-20:00(주말) 어린이자료실 09:00-18:00(평일, 주말) / 휴관 매월 1/3주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -262,6 +280,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 08:00~20:00 / 휴관 매주 토,일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "08:00-20:00",
@@ -282,6 +301,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00(어린이실, 멀티미디어실) / 주말 09:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -301,6 +321,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이실 주말 09:00~17:00 / 휴관 매월 2,4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -318,6 +339,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실),09:00~18:00(어린이자료실), 휴일09:00~18:00(종합자료실,어린이자료실,디지털자료실) / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -337,6 +359,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(통합자료실), 주말 09:00~18:00(통합자료실) / 휴관 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -354,6 +377,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -372,22 +396,26 @@
   "gg-1169e9bd": {
    "conflicts": [],
    "d4l_note": null,
-   "gg_note": null,
+   "gg_note": "자료실 평일 09:00~22:00(종합자료실, 전자정보자료실), 09:00~18:00(어린이자료실), 주말 09:00~18:00(전체) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
-    "holiday": null,
-    "sat": null,
-    "sun": null,
-    "weekday": null
+    "holiday": "closed",
+    "sat": "09:00-18:00",
+    "sun": "09:00-18:00",
+    "weekday": "09:00-22:00"
    },
    "rooms_closed_weekdays": [],
-   "rooms_rest_known": false,
+   "rooms_rest_known": true,
    "snlib_note": null,
-   "sources": []
+   "sources": [
+    "gg"
+   ]
   },
   "gg-12a7e44e": {
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실2), 08:00~22:00(종합자료실1), 09:00~18:00(어린이자료실) / 주말 09:00~18:00(종합자료실2, 어린이자료실), 08:00~22:00(종합자료실1) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -407,6 +435,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 09:00~22:00(종합자료실) 주말 09:00~18:00(종합자료실,어린이실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -426,6 +455,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실) 09:00~18:00(어린이실,디지털실) / 주말 및 휴일 09:00-18:00(어린이실,문헌정보실,디지털실) / 휴관 1/3주 월요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -443,6 +473,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌자료실) / 09:00~18:00(한옥어린이자료실,미디어정보실) 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -462,6 +493,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(종합자료실, 어린이자료실), 09:00~18:00(연속간행물실, 전자정보실) 주말 09:00~17:00(종합자료실, 어린이자료실, 연속간행물실, 전자정보실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -481,6 +513,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(어린이자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -498,23 +531,27 @@
   },
   "gg-17456da6": {
    "conflicts": [],
-   "d4l_note": null,
+   "d4l_note": "평일 09:00~22:00, 주말 09:00~17:00 / 휴관 매주 월요일 / 일요일을 제외한 법정공휴일",
    "gg_note": null,
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
-    "sat": null,
-    "sun": null,
-    "weekday": null
+    "sat": "09:00-17:00",
+    "sun": "09:00-17:00",
+    "weekday": "09:00-22:00"
    },
    "rooms_closed_weekdays": [],
    "rooms_rest_known": false,
    "snlib_note": null,
-   "sources": []
+   "sources": [
+    "d4l"
+   ]
   },
   "gg-1991ac5e": {
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 둘째, 넷째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -532,6 +569,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(종합), 09:00~18:00(어린이), 주말 09:00~18:00(종합, 어린이) / 휴관 매주 월요일, 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -551,6 +589,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실, 디지털자료실), 09:00~18:00(유아 및 어린이자료실) / 휴일 09:00~18:00(유아, 어린이, 디지털, 문헌정보실) / 휴관 1/3주 금요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -568,6 +607,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,어린이자료실), 09:00~18:00(전자정보자료실), 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -585,6 +625,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-18:00(아동실, 제1자료실, 제2자료실, 역사자료실) 토ㆍ일 09:00~17:00(아동실, 제1자료실, 제2자료실, 역사자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -604,6 +645,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00-19:00 / 일요일 09:00-17:00 / 휴관 매주 토요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-19:00",
@@ -623,6 +665,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~19:00(아동자료실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -642,6 +685,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 종합자료실 평일 09:00~22:00 어린이자료실 09:00~18:00 주말(종합/어린이) 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -661,6 +705,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실) 09:00~18:00(어린이자료실, 연속간행물실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -678,23 +723,27 @@
   },
   "gg-1e468a7a": {
    "conflicts": [],
-   "d4l_note": null,
+   "d4l_note": "평일,주말 09:00~18:00 / 휴관 매주 월요일 / 법정공휴일",
    "gg_note": null,
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
-    "sat": null,
-    "sun": null,
-    "weekday": null
+    "sat": "09:00-18:00",
+    "sun": "09:00-18:00",
+    "weekday": "09:00-18:00"
    },
    "rooms_closed_weekdays": [],
    "rooms_rest_known": false,
    "snlib_note": null,
-   "sources": []
+   "sources": [
+    "d4l"
+   ]
   },
   "gg-1f036ee5": {
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -714,6 +763,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 첫째, 셋째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -731,6 +781,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~18:00(어린이자료실, 디지털자료실) 주말 09:00~17:00(종합·어린이·멀티자료실) / 휴관 매월 둘째, 넷째 월요일 / 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -748,6 +799,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 휴일 09:00~18:00 / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -765,6 +817,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00(어린이자료실, 디지털자료실) / 휴일 09:00~18:00(어린이, 디지털, 문헌정보실) / 휴관 2/4주 금요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -782,6 +835,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(푸름이도서관, 연속간행물실) / 09:00~20:00(디지털자료실, 메이커스페이스) / 09:00~22:00(인문자연과학실, 어문학실) / 토일 09:00~17:00(푸름이도서관, 연속간행물실, 디지털자료실, 메이커스페이스, 인문자연과학실, 어문학실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -801,6 +855,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실) 09:00~18:00(유아,어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -818,6 +873,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일)10:00~19:00 토일)10:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -837,6 +893,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일09:00-18:00, 토요일09:00-17:00 / 휴관 매주 일요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -856,6 +913,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보자료실,디지털자료실), 09:00~18:00(어린이자료실) 주말 09:00~18:00(어린이자료실,문헌정보자료실,디지털자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -875,6 +933,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~21:00(아동자료실) 휴일 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -894,6 +953,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,향토문화자료실, 책이음), 09:00~18:00(어린이자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -913,6 +973,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~21:00(종합자료실) 09:00~18:00(아동실) 주말 09:00~17:00(종합자료실, 아동실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -932,6 +993,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일(어린이자료실) / 토·일 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -951,6 +1013,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~20:00, 주말 10:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -970,6 +1033,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~21:00, 주말 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -989,6 +1053,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 화~토 10:00~19:00 / 휴관 매주 일 · 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-19:00",
@@ -1009,6 +1074,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타자료실) 주말 09:00~17:00 / 휴관 매월 2,4번째 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1026,6 +1092,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1045,6 +1112,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이자료실), 09:00~22:00(종합자료실) 주말 09:00~18:00(어린이자료실,종합자료실,디지털자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1064,6 +1132,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(유아글마루, 어린이글마루) 평일 09:00~22:00(디지털정보실, 문헌정보실) 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1083,6 +1152,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(일반자료실), 09:00~18:00(어린이자료실) 휴일 09:00~17:00(일반자료실, 어린이자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -1102,6 +1172,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,유아자료실, 전자정보자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -1119,6 +1190,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일:09:00~22:00(일반자료실 1, 2), 09:00~18:00(어린이가족실)토·일: 09:00~18:00 / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1138,6 +1210,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실) / 주말 09:00~18:00(종합, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1157,6 +1230,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 종합자료실 평일 09시~22시 토일(문헌정보실,디지털자료실) : 09:00~18:00 평일,토일(가족열람실) : 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1176,6 +1250,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(통합자료실), 주말 09:00~18:00(통합자료실) / 휴관 매주 월요일, 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1195,6 +1270,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 07:00~23:00(종합자료실) 주말 09:00~18:00(어린이실), 07:00~21:00(종합자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -1214,6 +1290,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 07:00~23:00(종합자료실) 주말 09:00~18:00(어린이실), 07:00~21:00(종합자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -1233,6 +1310,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 제2영어자료실 평일 09:00~22:00 주말 09:00~18:00 / 제1영어자료실,미디어자료실 평일 및 주말 09:00~18:00 / 미디어편집실, 영상 및 음향스튜디오 평일 및 토요일 09:00~18:00, 일요일 운영안함 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1252,6 +1330,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00 주말 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1271,6 +1350,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실) 09:00~18:00(어린이실,디지털실) / 주말 및 휴일 09:00-18:00(어린이실,문헌정보실,디지털실) / 휴관 2/4주 금요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -1288,6 +1368,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실) / 주말 09:00-18:00(종합자료실, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1307,6 +1388,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 : 09:00~18:00(자료실) 주말 : 09:00~18:00(자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1326,6 +1408,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이자료실), 09:00~22:00(제1자료실), 07:00~23:00(제2자료실) 주말 09:00~18:00(어린이자료실, 제1자료실), 07:00~21:00(제2자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1345,6 +1428,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) / 주말 09:00~18:00(종합자료실,어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1364,6 +1448,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 둘째, 넷째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -1381,6 +1466,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(제1,2종합자료실) 평일 09:00-18:00(어린이자료실) 주말 09:00-18:00(전체자료실) / 휴관 매월 1,3주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1398,6 +1484,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 주말 : 09:00~18:00 (어린이유아자료실, 만화자료 실, 일반자료실) 09:00~22:00 (일반열람실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1417,6 +1504,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-20:00(어문학/간행물실, 인문사회자연과학실), 09:00-18:00(어린이실, 멀티미디어실) 주말 09:00-17:00(어문학/간행물실, 인문사회자연과학실, 어린이실, 멀티미디어실) * 365 스마트도서관: 365일 연중무휴 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1436,6 +1524,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 토/일요일 09:00~18:00(어린이자료실, 전자정보자료실) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -1453,6 +1542,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실, 연속간행물실), 09:00~18:00(어린이자료실), 주말 09:00~18:00(모든 자료실) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1472,6 +1562,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(종합자료실), 09:00~18:00(어린이자료실, 디지털자료실) / 주말 09:00~17:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1491,6 +1582,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실, 디지털간행물실) / 주말 09:00-17:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1510,6 +1602,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(일반자료실1, 2), 09:00~18:00(가족열람실) 주말 09:00~18:00(일반자료실1, 2, 가족열람실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1529,6 +1622,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 아동실) 주말 09:00~17:00(종합자료실, 아동실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1548,6 +1642,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 일·월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1568,6 +1663,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 화~토 09:00~18:00 / 휴관 매주 일ㆍ월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1587,6 +1683,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(문헌정보실), 평일 09:00~18:00(어린이실, 디지털자료실) 휴일 10:00~18:00(문헌정보실, 어린이실, 디지털자료실) / 휴관 신정, 설연휴, 추석연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -1604,6 +1701,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00, 주말 09:00~18:00 / 휴관 매주 금요일/법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1623,6 +1721,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실) 09:00~18:00(유아,어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1640,6 +1739,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1657,6 +1757,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌자료실) / 09:00~18:00(디지털실, 어린이실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1676,6 +1777,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 09:00~20:00(청소년실) 주말 09:00~17:00(자료실 전체) / 휴관 매월 둘째, 넷째 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1693,6 +1795,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(일반, 어린이자료실) 09:00-18:00(디지털자료실) 주말 09:00-18:00(전체자료실) / 휴관 매월 1/3주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1710,6 +1813,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실) 평일 09:00~18:00(어린이자료실) 평일 09:00~18:00(디지털정보실) / 주말 및 휴일 09:00~18:00(문헌정보실, 어린이자료실,디지털정보실) / 휴관 2/4주 금요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -1727,6 +1831,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 첫째, 셋째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -1744,6 +1849,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(문헌정보실), 평일 09:00~18:00(어린이실, 디지털자료실) 휴일 10:00~18:00(문헌정보실, 어린이실, 디지털자료실) / 휴관 신정, 설연휴, 추석연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -1761,6 +1867,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 운영시간 09:00~18:00 / 휴관 매주 일요일, 월요일, 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1781,6 +1888,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1800,6 +1908,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1819,6 +1928,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1838,6 +1948,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실, 디지털자료실), 09:00~18:00(유아 및 어린이자료실) / 휴일 09:00~18:00(유아, 어린이, 디지털, 문헌정보실) / 휴관 1/3주 월요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -1855,6 +1966,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이자료실)/ 09:00~20:00(디지털자료실, 메이커스페이스) / 09:00~22:00(종합자료실) / 토일 09:00~17:00(어린이자료실, 디지털자료실, 메이커스페이스, 종합자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1874,6 +1986,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1893,6 +2006,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 07:00~23:00(종합자료실), 09:00~18:00(어린이자료실) 주말 07:00~21:00(종합자료실), 09:00~18:00(어린이자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -1912,6 +2026,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실) 09:00-18:00(아동실, 전자정보실) 토ㆍ일 09:00-17:00(종합자료실, 아동실, 전자정보실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -1931,6 +2046,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실), 09:00~18:00(어린이자료실,장애인 및 다문화자료실), 토일 09:00~17:00 / 휴관 매주 수요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -1950,6 +2066,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1969,6 +2086,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -1988,6 +2106,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 첫째, 셋째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -2005,6 +2124,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2024,6 +2144,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 09:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2043,6 +2164,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 종합자료실 : 09:00~18:00 학술정보실('22.1~6월) : 09:00~20:00 학술정보실('22.7~12월) : 09:00~22:00 / 휴관 첫째,셋째,다섯째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -2060,6 +2182,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,디지털자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -2077,6 +2200,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(어린이/일반자료실),09:00~18:00(유아자료실), 주말 09:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2096,6 +2220,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 (정보자료센터,문학미디어센터), 평일 09:00~20:00 (어린이정보센터) 휴일 09:00~18:00 / 휴관 매주 금요일, 법정 공휴일 및 개관일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -2115,6 +2240,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 희망샘 월-금: 09:00~22:00,토 09:00~20:00, 깊은샘 월-토 09:00~18:00 / 휴관 매주 일요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -2134,6 +2260,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실), 09:00~18:00(어린이실) 주말 09:00~17:00 / 휴관 매월 2,4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2151,6 +2278,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(책다락 만화책방, 독립출판물전시실) 평일 09:00~18:00(종합자료실, 그림책방) 휴일 09:00~18:00(책다락 만화책방, 독립출판물전시실, 종합자료실, 그림책방) / 휴관 매주 월요일 및 일요일을 제외한 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-20:00",
@@ -2171,6 +2299,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00, 주말 및 법정공휴일 09:00~18:00 / 휴관 신정,설날연휴,추석연휴,매월 첫째, 셋째 월요일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -2188,6 +2317,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(아동자료실, 전자정보실) / 토ㆍ일 09:00-17:00(종합자료실,아동실자료실, 전자정보실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -2207,6 +2337,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00 휴일(토) 09:00~18:00 / 휴관 매주 일, 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-19:00",
@@ -2227,6 +2358,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌자료실, 예술자료실, 은빛서재, 디지털코너) / 09:00~18:00(어린이자료실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2246,6 +2378,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~21:00(제1종합자료실), 09:00~18:00(제2종합자료실, 어린이자료실) / 주말 09:00~17:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2265,6 +2398,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00(어린이실, 라운지네모) / 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2284,6 +2418,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00, 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2303,6 +2438,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2322,6 +2458,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,디지털간행물실) / 주말 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2341,6 +2478,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~22:00(종합자료실), 10:00~18:00(어린이자료실) / 휴일 10:00-18:00(종합, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-22:00",
@@ -2360,6 +2498,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실),09:00~18:00(어린이자료실),09:00~20:00(디지털자료실), 휴일09:00~18:00(종합자료실,어린이자료실,디지털자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -2379,6 +2518,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 청소년실, 교육자료실), 09:00~18:00(어린이실) 주말 09:00~17:00(종합자료실, 어린이실, 청소년실, 교육자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2398,6 +2538,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~18:00(어린이자료실·디지털자료실) 주말 09:00~17:00(종합·어린이·디지털자료실) / 휴관 매월 첫째, 셋째 월요일 / 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2415,6 +2556,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~19:00 / 주말 09:00~18:00 / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2434,6 +2576,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(어린이자료실), 주말 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2451,6 +2594,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00(어린이자료실, 디지털실) / 주말 및 휴일 09:00-18:00(문헌정보실, 어린이자료실, 디지털실) / 휴관 1/3주 금요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -2468,6 +2612,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 (문헌자료실)평일 09:00~22:00, 주말 09:00~18:00 (어린이실)평일, 주말 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2487,6 +2632,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실) / 주말 09:00-18:00(종합, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2506,6 +2652,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일, 휴일 09:00~23:00 (종합자료실, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-23:00",
@@ -2525,6 +2672,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일, 휴일 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2544,6 +2692,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 책이음1(연속간행물실), 책이음2(디지털자료실), 꽃뜰) / 09:00~18:00(어린이자료실) 주말 09:00~18:00(자료실 전체) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2563,6 +2712,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌자료실) / 09:00~18:00(디지털실, 어린이실) 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2582,6 +2732,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이자료실,디지털자료실) / 평일 09:00~22:00(종합자료실) / 주말 09:00~18:00(어린이자료실, 종합자료실, 디지털자료실) / 휴관 2/4주 금요일 1월 1일(신정), 설.추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -2599,6 +2750,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00 주말 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2618,6 +2770,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일/주말 09:00 ~ 18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2637,6 +2790,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 (문헌자료실)평일 09:00~22:00, 주말 09:00~18:00 (어린이실)평일,주말 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2656,6 +2810,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌자료실) / 09:00~18:00(디지털실, 어린이실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2675,6 +2830,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합, 디지털), 09:00~18:00(어린이), 주말 09:00~18:00(종합, 디지털, 어린이) / 휴관 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2692,6 +2848,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 토일 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2711,6 +2868,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 일, 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2731,6 +2889,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌실), 09:00~18:00(유아, 어린이, 디지털) / 휴일 09:00~18:00(유아, 어린이, 디지털, 문헌실) / 휴관 2/4주 월요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -2748,6 +2907,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~19:00 휴일 09:00~19:00 / 휴관 매주 일요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-19:00",
@@ -2767,6 +2927,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 토일 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2786,6 +2947,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 평일 09:00~18:00 (어린이자료실) 주말 09:00~ 17:00 / 휴관 매월 2,4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2803,6 +2965,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 북라운지), 09:00~18:00(어린이자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2822,6 +2985,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실 외09:00~18:00) 주말 09:00~18:00(전체자료실) / 휴관 매월 1/3주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2839,6 +3003,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-21:00(종합자료실) 09:00-18:00(아동자료실) / 토,일 09:00-17:00(종합자료실, 아동자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2858,6 +3023,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실) / 09:00~22:00(종합자료실) / 09:00~20:00(디지털실) /토일 09:00~17:00 (어린이실, 종합자료실, 디지털실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2877,6 +3043,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 평일 09:00~19:00(어린이자료실), 휴일09:00~18:00(종합,어린이자료실) 평일 09:00~19:00(아동자료실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2896,6 +3063,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2913,6 +3081,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 2,4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2930,6 +3099,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 07:00~22:00(일반자료실), 09:00~18:00(유아,어린이자료실) 주말 07:00~22:00(일반자료실) 09:00~17:00(유아,어린이자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-22:00",
@@ -2949,6 +3119,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 토일 09:00~17:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -2968,6 +3139,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~19:00(아동자료실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -2987,6 +3159,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 1.3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3004,6 +3177,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3021,6 +3195,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털실), 09:00~18:00(어린이실) 주말 09:00~18:00 / 휴관 매주 목요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3040,6 +3215,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 (일반자료실, 디지털자료실) 09:00~18:00 (어린이자료실) 토일 09:00~18:00 (일반자료실, 디지털자료실, 어린이자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3059,6 +3235,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(종합,아동자료실,전자정보실) 주말 09:00~17:00(종합,아동자료실,전자정보실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3078,6 +3255,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합), 09:00~20:00(청소년), 09:00~18:00(어린이) /주말 09:00~18:00(종합, 청소년, 어린이) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3097,6 +3275,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 : 09:00~18:00(어린이자료실), 09:00~22:00(일반자료실) 주말 : 09:00~18:00(어린이자료실, 일반자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3116,6 +3295,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 평일 09:00~20:00(어린이자료실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3135,6 +3315,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00 ~22:00 (문헌정보실) 09:00~18:00(뽀로로실, 어린이자료실, 디지털자료실) 휴일 09:00~18:00(뽀로로실, 어린이자료실,디지털자료실, 문헌정보실) / 휴관 1/3주 월요일 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -3152,6 +3333,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 09:00~18:00(아동실) 주말 09:00~17:00(종합자료실, 아동실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3171,6 +3353,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실), 09:00~18:00(어린이실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3188,6 +3371,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실) 09:00-18:00(어린이자료실) 주말 09:00-18:00(전체자료실) / 휴관 매월 2/4주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3205,6 +3389,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실·디지털존), 평일 09:00~18:00(어린이자료실) / 휴관 매월 첫째, 셋째 금요일 / 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3222,6 +3407,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(제1,2자료실, 정기간행물실), 09:00~18:00(어린이자료실) 주말 09:00~18:00(제1,2자료실,어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3241,6 +3427,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~21:00, 주말 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3260,6 +3447,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 09:00~22:00(종합자료실) 주말 09:00~18:00(종합자료실,어린이실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3279,6 +3467,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 휴일 09:00~22:00(종합자료실) 09:00~18:00(어린이자료실) / 휴관 매주 월요일 및 일요일을 제외한 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3299,6 +3488,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 멀티미디어자료실) 09:00~18:00(어린이자료실) 주말/공휴일 09:00~18:00(종합자료실,어린이자료실,멀티미디어자료실) / 휴관 1/3주 금요일 1월 1일(신정), 설.추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -3316,6 +3506,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이실,디지털자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3333,6 +3524,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00(어린이, 디지털자료실) / 휴일 09:00~18:00(어린이, 디지털, 문헌정보실) / 휴관 2/4주 월요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -3350,6 +3542,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3369,6 +3562,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 주말 09:00~18:00 (어린이자료실, 종합자료실) 평일 09:00~21:00(청소년자료실) 주말 09:00~18:00(청소년자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3388,6 +3582,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3407,6 +3602,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실), 09:00~18:00 (어린이도서관)토,일 09:00~18:00(문헌정보실, 어린이도서관) / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3426,6 +3622,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3445,6 +3642,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 : 09:00-18:00(어린이자료실), 09:00~22:00(일반자료실) 주말 : 09:00-18:00 (어린이자료실, 일반자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3464,6 +3662,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 08:00~22:00(아트앤북카페), 09:00~18:00(어린이자료실) / 주말 09:00~18:00(종합자료실, 어린이자료실), 08:00~22:00(아트앤북카페) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3483,6 +3682,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 (문헌자료실)평일 09:00~22:00, 주말 09:00~18:00 (어린이실)평일, 주말 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3502,6 +3702,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~21:00, 주말 10:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -3521,6 +3722,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실) / 주말 09:00~18:00(종합, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3540,6 +3742,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 - 열린자료실, 일반자료실: 평일 09:00~22:00, 주말 09:00~18:00 - 어린이자료실: 평일 09:00~18:00, 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3559,6 +3762,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(유아실, 어린이실) / 09:00~22:00(종합자료실) / 토일 09:00~17:00(유아실, 어린이실, 종합자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3578,6 +3782,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(문헌정보실), 평일 09:00~18:00(어린이실, 디지털자료실) 휴일 10:00~18:00(문헌정보실, 어린이실, 디지털자료실) / 휴관 신정, 설연휴, 추석연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-22:00",
@@ -3595,6 +3800,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3614,6 +3820,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(유아·어린이실) / 09:00~22:00(종합자료실) / 토일 09:00~17:00(유아·어린이실,종합자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3633,6 +3840,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일, 주말 09:00~18:00 (어린이누리실, 책누리실) 평일, 주말 08:00~22:00(커뮤니티실) 월요일, 공휴일 08:00~18:00(커뮤니티실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "08:00-22:00",
@@ -3652,6 +3860,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이책마루) 평일 09:00~22:00(문헌정보실,디지털정보실) 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3671,6 +3880,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매주 월요일, 매월 첫 번째 일요일, 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3690,6 +3900,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이자료실) / 주말 09:00-18:00(종합자료실,어린이자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3709,6 +3920,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,전자정보자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3726,6 +3938,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실,디지털자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3743,6 +3956,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(종합자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00(종합자료실, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -3762,6 +3976,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 휴일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) / 휴관 매주 금요일및 일요일을 제외한 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3780,23 +3995,27 @@
   },
   "gg-c3d2e9bb": {
    "conflicts": [],
-   "d4l_note": null,
+   "d4l_note": "평일 09:00~22:00, 주말 09:00~18:00 / 휴관 매월 두 번째, 네 번째 월요일",
    "gg_note": null,
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
-    "sat": null,
-    "sun": null,
-    "weekday": null
+    "sat": "09:00-18:00",
+    "sun": "09:00-18:00",
+    "weekday": "09:00-22:00"
    },
    "rooms_closed_weekdays": [],
    "rooms_rest_known": false,
    "snlib_note": null,
-   "sources": []
+   "sources": [
+    "d4l"
+   ]
   },
   "gg-c4d03ccd": {
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,전자정보자료실,영어자료실), 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3814,6 +4033,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~22:00(종합자료실), 10:00~18:00(어린이자료실) / 휴일 10:00-18:00(종합, 어린이자료실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-22:00",
@@ -3833,6 +4053,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 : 09:00~18:00(어린이자료실) 09:00~22:00(일반자료실) 주말 : 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3852,6 +4073,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,전자정보자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -3869,6 +4091,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 07:00~23:00(종합자료실), 09:00~18:00(어린이자료실) 주말 07:00~21:00(종합자료실), 09:00~18:00(어린이자료실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -3888,6 +4111,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(어린이자료실), 09:00~20:00(청소년공간) 토일 09:00~18:00(모든 자료실) / 휴관 매주 금요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3907,6 +4131,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 (종합자료실, 디지털자료실) 09:00~18:00 (어린이자료실) 주말 09:00~18:00 (종합자료실, 디지털자료실, 어린이자료실 / 휴관 매월 화요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3924,6 +4149,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(문헌정보실) 09:00~18:00(유아자료실,어린이자료실,디지털정보실) / 주말 및 휴일 09:00~18:00 / 휴관 2/4주 월요일, 1월 1일(신정), 설·추석 연휴",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -3941,6 +4167,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3960,6 +4187,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-18:00(종합자료실, 아동실, 전자정보실) / 토ㆍ일 09:00~17:00(종합자료실, 아동실, 전자정보실) / 휴관 매주월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -3979,6 +4207,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 10:00~21:00, 주말 10:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -3998,6 +4227,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실, 예술자료실, 연속간행물실, 장애인자료실), 09:00~18:00(어린이자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4017,6 +4247,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실) 평일 09:00-18:00(어린이자료실) 주말 09:00-18:00(전체자료실) / 휴관 매월 2/4주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4034,6 +4265,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4053,6 +4285,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합, 디지털), 09:00~18:00(어린이), 주말 09:00~18:00(종합, 디지털, 어린이) / 휴관 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4070,6 +4303,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 (문헌자료실)평일 09:00~22:00, 주말 09:00~18:00 (어린이실)평일,주말 09:00~18:00 / 휴관 매주 금요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4089,6 +4323,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실,디지털기록관) 09:00~20:00(5층 스토리&) 09:00~22:00(3,4층자료실,커뮤니티실) 주말 09:00~18:00 / 휴관 매월 첫째,셋째,다섯째 월요일/법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4106,6 +4341,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00, 주말 09:00~18:00 / 휴관 매주 금요일 및 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4125,6 +4361,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4144,6 +4381,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실),토일 09:00~17:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4163,6 +4401,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 휴일 09:00~23:00(책과일상) / 평일, 휴일 09:00~21:00(책과만남, 책과자람) / 매주 금요일 09:00~18:00(책과만남, 책과자람, 책과일상) / 휴관 법정공휴일(일요일 제외)",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-23:00",
@@ -4180,6 +4419,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실, 디지털자료실) / 주말 09:00~17:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4199,6 +4439,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 07:00~23:00(종합자료실) 주말 09:00~18:00(어린이실), 07:00~21:00(종합자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -4218,6 +4459,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 09:00~18:00(기타 자료실) 토일 09:00~18:00(자료실 전체) / 휴관 매주 월요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4237,6 +4479,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 09:00~18:00 (어린이가족실, 멀티미디어실, 디지털정보실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4256,6 +4499,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 07:00~23:00(정기간행물실) 주말 09:00~18:00(종합자료실, 어린이자료실), 07:00~21:00(정기간행물실) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4275,6 +4519,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4294,6 +4539,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4313,6 +4559,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 휴일 09:00~22:00(종합, 디지털자료실) 평일, 휴일 09:00~18:00(어린이 자료실) / 휴관 매주 금요일 및 일요일을 제외한 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4333,6 +4580,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실) 09:00-18:00(아동실), 09:00~22:00(문학커뮤니티) / 토ㆍ일 09:00-17:00 (종합자료실, 아동실, 문학커뮤니티) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -4352,6 +4600,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 2, 4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4369,6 +4618,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 재건축으로 임시자료실 운영 평일 10:00-19:00, 주말 10:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -4388,6 +4638,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실, 이음) 09:00~18:00(어린이자료실) 주말 09:00~18:00(종합자료실, 디지털자료실, 이음,어린이자료실) / 휴관 매주 수요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4407,6 +4658,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 및 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4426,6 +4678,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실), 07:00~23:00(정기간행물실) 주말 09:00~18:00(어린이자료실,종합자료실), 07:00~21:00(정기간행물실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4445,6 +4698,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00(종합), 09:00~18:00(어린이), 주말 09:00~18:00(종합, 어린이) / 휴관 매주 월요일, 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4464,6 +4718,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(일반자료실, 아동자료실, 사회과학자료실)/토ㆍ일 09:00-17:00(일반자료실, 아동자료실, 사회과학자료실)/ 평일, 주말 09:00~22:00(전자정보실, 정기간행물실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -4483,6 +4738,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4500,6 +4756,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(통합자료실), 09:00~18:00(뮤직스테이) 토/일요일 09:00~18:00(전체) / 휴관 매월 첫번째, 세번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -4517,6 +4774,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(어린이실), 07:00~23:00(종합자료실) 주말 09:00~18:00(어린이실), 07:00~21:00(종합자료실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "07:00-21:00",
@@ -4536,6 +4794,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 토요일 09:00~18:00 / 휴관 매주 일요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4555,6 +4814,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00 주말 09:00~18:00 / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4572,6 +4832,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-21:00(종합자료실), 09:00-18:00(어린이자료실, 디지털간행물실) / 주말 09:00-17:00 / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4591,6 +4852,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-21:00(제1종합자료실), 09:00-18:00(어린이자료실, 제2종합자료실, 디지털자료실, 참고연속간행물실) / 주말 09:00-17:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4610,6 +4872,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 화/수/금/토) 10:00~21:00 일) 13:00~18:00 (코로나19 거리두기완화에 따른 이용시간 조정) / 휴관 매주 월,목요일, 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-21:00",
@@ -4630,6 +4893,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일, 휴일 09:00~22:00(종합, 디지털자료실) 평일, 휴일 09:00~18:00(어린이 자료실) / 휴관 매주 월요일 및 일요일을 제외한 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4650,6 +4914,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실) 09:00~18:00(어린이자료실) 주말 09:00~17:00 / 휴관 매월 1,3번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4667,6 +4932,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실, 디지털자료실), 평일 09:00~18:00 (어린이자료실) 주말 09:00~ 17:00 / 휴관 매월 2,4번째 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4684,6 +4950,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,전자정보자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -4701,6 +4968,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일,토요일 09:00~18:00 (종합자료실, 어린이자료실) / 휴관 매주 일요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4720,6 +4988,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 : 09:00~18:00(어린이자료실), 09:00~22:00(일반자료실) 주말 : 09:00~18:00(어린이자료실, 일반자료실) / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4739,6 +5008,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,전자정보자료실) 토/일요일 09:00~18:00(전체) / 휴관 매월 두번째, 네번째 월요일 및 법정 공휴일, 재단창립기념일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-22:00",
@@ -4756,6 +5026,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~18:00(수원학자료실,어린이실) 평일 09:00~22:00(종합자료실) 토요일 09:00~18:00(수원학자료실) 주말 09:00~18:00(종합자료실,어린이실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4775,6 +5046,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 (문헌자료실)평일 09:00~22:00, 주말 09:00~18:00 (어린이실) 평일, 주말 09:00~18:00 / 휴관 매주 금요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4794,6 +5066,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일)10:00~19:00 토일)10:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "10:00-18:00",
@@ -4813,6 +5086,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 가족자료실 평일 09:00~22:00 어린이자료실 평일 09:00~18:00 주말 09:00~18:00 / 휴관 매주 금요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4832,6 +5106,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 청소년자료실(화~금) 09:00~21:00, 청소년자료실(토) 09:00~18:00, 아동자료실 (화~일)09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-21:00",
@@ -4851,6 +5126,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00 주말 09:00~18:00 / 휴관 매주 월요일/법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4870,6 +5146,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~22:00(자료공간, 청소년공간, 정보공간), 09:00~18:00(어린이공간) 주말 09:00~17:00(자료공간, 어린이공간, 청소년공간, 정보공간) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-17:00",
@@ -4889,6 +5166,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 문헌실 평일 09:00~22:00, 주말 09:00~18:00 기타자료실 09:00~18:00(주말동일) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4908,6 +5186,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일(종합자료실 09:00-22:00 / 어린이열람실,기타자료실 09:00-18:00), 주말(종합자료실,어린이열람실,기타자료실 09:00-18:00) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4927,6 +5206,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4946,6 +5226,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00 주말: 09:00~18:00 (동절기(11~2월)는 평일,주말 9:00~18:00) / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4965,6 +5246,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00 ~ 20:00(3~10월), 09:00~18:00(11~2월), 자료실 주말 09:00~18:00(연중) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -4984,6 +5266,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(문헌정보실), 자료실 평일 09:00~18:00(어린이가족열람실,전자정보실), 자료실 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5003,6 +5286,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-20:00(종합자료실), 09:00-18:00(어린이가족열람실) / 주말 09:00-18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5022,6 +5306,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 문헌실 평일 09:00~22:00, 주말 09:00~18:00 기타자료실 09:00~18:00(주말동일) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5041,6 +5326,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 자료실 평일 09:00~22:00(종합자료실), 09:00~18:00(어린이자료실,디지털자료실)/ 자료실 주말 09:00~18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5060,6 +5346,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이가족열람실) / 주말 09:00-18:00(종합자료실,어린이가족열람실) / 휴관 매주 금요일 및 법정 공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5079,6 +5366,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 하절기 09:00-20:00, 동절기 09:00-18:00 토일 09:00~18:00 / 휴관 매주 월요일, 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5098,6 +5386,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00~20:00 주말: 09:00~18:00 / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5117,6 +5406,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(문헌정보실) / 09:00-18:00(어린이실, 전자실), 주말 09:00-18:00(문헌정보실, 어린이실, 전자실) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5136,6 +5426,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일(종합자료실 09:00-22:00 / 어린이열람실,기타자료실 09:00-18:00), 주말(종합자료실,어린이열람실,기타자료실 09:00-18:00) / 휴관 매주 금요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5155,6 +5446,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(문헌정보실,전자정보실), 09:00-18:00(어린이가족열람실) / 주말 09:00-18:00(문헌정보실,어린이가족열람실,전자정보실) / 휴관 매주 월요일 및 법정공휴일, 근로자의 날",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5174,6 +5466,7 @@
    "conflicts": [],
    "d4l_note": "어린이자료실: 평일 09:00~18:00, 주말 09:00~18:00 / 종합자료실: 평일 09:00~22:00, 주말 09:00~18:00 / 일반열람실, 노트북실 : 07:00~23:00 / 휴관 매월 둘째주, 넷째주 금요일 / 신정, 설날연휴, 추석연휴",
    "gg_note": null,
+   "homepage_note": null,
    "loan_hours": {
     "holiday": null,
     "sat": "09:00-18:00",
@@ -5191,6 +5484,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-20:00(문헌정보실) / 09:00-18:00(어린이열람실), 주말 09:00-18:00((문헌정보실, 어린이열람실) / 휴관 매주 월요일 및 법정공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5210,6 +5504,7 @@
    "conflicts": [],
    "d4l_note": null,
    "gg_note": "자료실 평일 09:00-22:00(종합자료실), 09:00-18:00(어린이실), 주말 09:00-18:00 / 휴관 매주 월요일 및 법정 공휴일",
+   "homepage_note": null,
    "loan_hours": {
     "holiday": "closed",
     "sat": "09:00-18:00",
@@ -5229,6 +5524,7 @@
  "month": "2026-12",
  "sources": {
   "d4l": "도서관 정보나루 libSrch operatingTime (경기 API에 없는 도서관만)",
-  "gg": "경기데이터드림 TBGGIBLLBR (경기도 공공도서관 현황)"
+  "gg": "경기데이터드림 TBGGIBLLBR (경기도 공공도서관 현황)",
+  "homepage": "도서관 홈페이지 이용시간 안내 (공공데이터에 자료실 시간이 없는 도서관만, 사람이 확인, D34)"
  }
 }

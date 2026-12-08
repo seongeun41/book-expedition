@@ -98,9 +98,12 @@ def test_next_day_calls_again(tmp_path, works, libraries):
     client, inner = cached(tmp_path)
     lookup_holdings(client, works, libraries, AZIT, 3.0, REGION)
     n = len(inner.requests)
+    n_exist = sum(1 for ep, _ in inner.requests if ep == "bookExist")
     tomorrow, _ = cached(tmp_path, inner, datetime(2026, 12, 17, 8, 0, tzinfo=KST))
     r = lookup_holdings(tomorrow, works, libraries, AZIT, 3.0, REGION)
-    assert len(inner.requests) == 2 * n and r.calls_today == n and r.as_of == date(2026, 12, 16)
+    # 다음 날: 대출 가능(bookExist)만 새로 부르고, 소장 도서관 조회는 7일 캐시 (D35)
+    assert len(inner.requests) == n + n_exist and r.calls_today == n_exist and r.as_of == date(2026, 12, 16)
+    assert all(ep == "bookExist" for ep, _ in inner.requests[n:])
 
 
 def test_out_of_scope_and_uncoded_libraries_skipped(tmp_path, works, libraries):

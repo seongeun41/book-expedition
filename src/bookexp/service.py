@@ -44,7 +44,8 @@ PATHS = {
 
 
 LIBRARY_HOURS = PROCESSED / "library_hours.json"
-SOURCE_NAMES = {"gg": "경기데이터드림", "d4l": "도서관 정보나루", "snlib": "성남시도서관 홈페이지"}
+SOURCE_NAMES = {"gg": "경기데이터드림", "d4l": "도서관 정보나루", "snlib": "성남시도서관 홈페이지",
+                "homepage": "도서관 홈페이지"}
 
 
 def apply_hours(libraries: list[Library], path: pathlib.Path) -> list[Library]:
@@ -67,8 +68,18 @@ def apply_hours(libraries: list[Library], path: pathlib.Path) -> list[Library]:
 
 
 LEDGER_NOTE = "휴관·휴실 정보: 성남시도서관 홈페이지 달력·휴관 공지 기준 (확인일 {checked}). 방문 전 도서관 공지를 확인하세요."
-OFFICIAL_NOTE = ("휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 기준{checked}. "
+OFFICIAL_NOTE = ("휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루{homepage} 기준{checked}. "
                  "임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.")
+
+
+HOMEPAGE_NOTE_PART = "(공공데이터에 없는 일부 도서관은 도서관 홈페이지)"
+
+
+def hours_uses_homepage(path: pathlib.Path | None) -> bool:
+    """library_hours.json이 도서관 홈페이지 확인값(D34)을 쓰는지."""
+    if path is None or not path.exists():
+        return False
+    return "homepage" in (json.loads(path.read_text(encoding="utf-8")).get("sources") or {})
 
 
 def hours_checked_date(path: pathlib.Path | None) -> str:
@@ -195,7 +206,8 @@ def load_runtime(
     else:
         resolver = Resolver(coverage=None, warn_regular_only=False)  # 같은 내용을 OFFICIAL_NOTE로 한 번만
         checked = hours_checked_date(hours_json)
-        notes.append(OFFICIAL_NOTE.format(checked=f" (확인일 {checked})" if checked else ""))
+        notes.append(OFFICIAL_NOTE.format(checked=f" (확인일 {checked})" if checked else "",
+                                          homepage=HOMEPAGE_NOTE_PART if hours_uses_homepage(hours_json) else ""))
     origins = {}
     if paths.origins.exists():
         origins = json.loads(paths.origins.read_text(encoding="utf-8")).get("origins", {})

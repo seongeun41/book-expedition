@@ -141,10 +141,14 @@ def test_cache_same_day_zero_calls(tmp_path):
     assert again == first
     assert len(inner.requests) == 1 and day1.total_calls_today() == 1
     assert day1.as_of() == date(2026, 12, 15)
-    # 다음 날은 새로 부른다
+    # 다음 날: 소장 도서관(libSrchByBook)은 7일 캐시라 부르지 않고(D35), 대출 가능(bookExist)은 날마다 새로 부른다
     day2 = CachedD4LClient(inner, cache_dir=tmp_path, clock=lambda: datetime(2026, 12, 17, 8, tzinfo=KST))
-    day2.get("libSrchByBook", p)
-    assert len(inner.requests) == 2 and day2.total_calls_today() == 1
+    assert day2.get("libSrchByBook", p) == first
+    assert len(inner.requests) == 1 and day2.total_calls_today() == 0
+    e = {"isbn13": "9790000000011", "libCode": "MOCK_sn-pg"}
+    day1.get("bookExist", e)
+    day2.get("bookExist", e)
+    assert len(inner.requests) == 3 and day2.total_calls_today() == 1
 
 
 def test_cache_does_not_store_errors(tmp_path):
