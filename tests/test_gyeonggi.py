@@ -123,6 +123,18 @@ def test_library_ref_prefers_nearest_same_name():
     assert "중앙도서관(성남시)" in str(e.value)
 
 
+@pytest.mark.skipif(not (PROCESSED / "library_master.json").exists(), reason="마스터 없음")
+def test_library_ref_accepts_city_qualified_names():
+    """후보 안내 형식 '중앙도서관(성남시)'와 '성남 중앙도서관'을 그대로 다시 넣으면 그 시군의 도서관이 된다."""
+    svc = _service()
+    for ref in ("중앙도서관(성남시)", "중앙도서관 (성남)", "성남 중앙도서관", "성남시 중앙도서관", "성남시 중앙"):
+        assert svc.library_ref(ref) == "sn-ct", ref
+    suwon = svc.library_ref("중앙도서관(수원시)")
+    assert suwon != "sn-ct" and svc.libs[suwon].region.endswith("수원시")
+    with pytest.raises(ServiceError, match="모르는 도서관"):
+        svc.library_ref("없는시 중앙도서관")
+
+
 # ── 휴관 문장에서 못 읽은 조각 → 경고 ───────────────────────────────
 
 

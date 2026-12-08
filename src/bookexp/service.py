@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -224,6 +225,24 @@ class PlanResult:
         }
 
 
+def _bare_city(city: str) -> str:
+    """'수원시' → '수원', '연천군' → '연천' (두 글자 이름은 그대로)."""
+    city = city.strip()
+    return city[:-1] if len(city) > 2 and city[-1] in "시군" else city
+
+
+def _city_qualified(ref: str) -> list[tuple[str, str]]:
+    """시군을 붙인 도서관 이름을 (이름, 시군) 후보로 나눈다. 시군은 '시·군'을 뗀 형태."""
+    out = []
+    m = re.fullmatch(r"(.+?)\s*[(（]\s*(.+?)\s*[)）]", ref)
+    if m:
+        out.append((m.group(1).strip(), _bare_city(m.group(2))))
+    parts = ref.split(maxsplit=1)
+    if len(parts) == 2:
+        out.append((parts[1].strip(), _bare_city(parts[0])))
+    return out
+
+
 class TripService:
     def __init__(self, rt: Runtime):
         self.rt = rt
@@ -255,6 +274,17 @@ class TripService:
         if ref in self.libs:
             return ref
         scoped = sorted((lb for lb in self.rt.libraries if lb.in_scope), key=lambda lb: lb.id)
+        try:
+            return self._library_ref_in(ref, scoped, origin)
+        except ServiceError as first:
+            # 시군을 붙인 이름: 후보 안내 형식 '중앙도서관(수원시)', '수원 중앙도서관', '수원시 중앙도서관'
+            for name, city in _city_qualified(ref):
+                in_city = [lb for lb in scoped if _bare_city(lb.region.split()[-1]) == city]
+                if in_city and name:
+                    return self._library_ref_in(name, in_city, origin)
+            raise first
+
+    def _library_ref_in(self, ref: str, scoped: list[Library], origin: tuple[float, float] | None) -> str:
 
         def dist(lb: Library) -> float:
             return haversine_km(origin, (lb.lat, lb.lng)) if origin is not None else 0.0
