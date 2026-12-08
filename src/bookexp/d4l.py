@@ -93,6 +93,26 @@ def response_error(payload: dict) -> str | None:
     return str(err) if err else None
 
 
+def is_upstream_limit(err: str) -> bool:
+    """정보나루가 하루 한도로 막은 응답인가 ("1일 500건 이상 요청 시 IP 등록이 필요합니다…", 2026-12-08 확인)."""
+    return "IP" in err and ("500" in err or "등록" in err)
+
+
+_EGRESS: list[str] = []
+
+
+def egress_hint() -> str:
+    """`BOOKEXP_SHOW_EGRESS_IP=1`이면 이 서버가 밖으로 나갈 때 쓰는 IP를 덧붙인다 (정보나루 IP 등록용, 운영자만 켠다)."""
+    if get_setting("BOOKEXP_SHOW_EGRESS_IP", "").strip() != "1":
+        return ""
+    if not _EGRESS:
+        try:
+            _EGRESS.append(httpx.get("https://api.ipify.org", timeout=5).text.strip()[:45])
+        except httpx.HTTPError:
+            return " (운영자용: 서버 IP 확인 실패)"
+    return f" (운영자용: 정보나루에 등록할 서버 IP {_EGRESS[0]})"
+
+
 class LiveD4LClient:
     def __init__(self, auth_key: str, *, timeout: float = 20.0, transport: httpx.BaseTransport | None = None):
         if not auth_key:
@@ -115,6 +135,8 @@ class LiveD4LClient:
             raise D4LError(self._mask(f"{endpoint} 호출 실패: {e!r}")) from None
         err = response_error(payload)
         if err:
+            if is_upstream_limit(err):  # 정보나루 쪽 하루 한도 (IP 미등록 500건): 사용자에게는 한도 안내만
+                raise D4LLimitReached(LIMIT_MESSAGE + egress_hint())
             raise D4LError(self._mask(f"{endpoint} 오류: {err}"))
         return payload
 

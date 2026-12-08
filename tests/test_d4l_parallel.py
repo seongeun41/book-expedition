@@ -213,3 +213,21 @@ def test_inner_failure_releases_reservation(tmp_path):
         with pytest.raises(D4LError, match="호출 실패"):
             c.get("libSrch", {"region": "31"})
     assert c.total_calls_today() == 0
+
+
+def test_upstream_daily_limit_becomes_limit_message(monkeypatch):
+    """정보나루가 하루 한도(IP 미등록 500건)로 막으면 원문 대신 한도 안내 (2026-12-08 실제 응답 문구)."""
+    import httpx
+    from bookexp import d4l
+
+    body = {"response": {"error": "1일 500건 이상 요청 시 IP 등록이 필요합니다. 등록 후 IP를 확인하시기 바랍니다."}}
+    client = d4l.LiveD4LClient("secret-key", transport=httpx.MockTransport(lambda req: httpx.Response(200, json=body)))
+    monkeypatch.setenv("BOOKEXP_SHOW_EGRESS_IP", "")
+    with pytest.raises(d4l.D4LLimitReached) as e:
+        client.get("bookExist", {"isbn13": "9780000000001", "libCode": "1"})
+    assert str(e.value) == d4l.LIMIT_MESSAGE and "secret-key" not in str(e.value)
+    monkeypatch.setenv("BOOKEXP_SHOW_EGRESS_IP", "1")
+    monkeypatch.setattr(d4l, "_EGRESS", ["203.0.113.7"])
+    with pytest.raises(d4l.D4LLimitReached, match="서버 IP 203.0.113.7"):
+        client.get("bookExist", {"isbn13": "9780000000001", "libCode": "1"})
+    assert not d4l.is_upstream_limit("API 활성화 상태가 아닙니다")

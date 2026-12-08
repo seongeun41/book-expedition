@@ -320,3 +320,15 @@ def test_closed_libraries_without_your_books_are_folded():
     text = format_planset(ps, WORKS, LIBS)
     assert "- 서현도서관 — 정기 휴관 · 셋째 주 금요일 · 표준데이터" in text
     assert "- 그 밖에 이날 쉬는 곳 2곳: 정자도서관, 구미도서관" in text  # 가까운 순(솔버 순서) 그대로
+
+
+def test_visit_has_homepage_link_for_checking_now():
+    """대출 가능 여부는 전날 기준이라, 들르는 도서관마다 홈페이지 링크를 붙인다 (수집하지 않고 링크만)."""
+    libs = {**LIBS,
+            "sn-pg": LIBS["sn-pg"].model_copy(update={"homepage": "https://www.snlib.go.kr/pg"}),
+            "sn-jg": LIBS["sn-jg"].model_copy(update={"homepage": "lib.example.go.kr/jg"})}
+    text = format_planset(_planset(), WORKS, libs)
+    assert "   - 구름빵 · 어린 왕자\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n" in text
+    assert "   - 지금 대출 가능 확인: http://lib.example.go.kr/jg\n" in text  # scheme 없으면 http://
+    assert "방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요." in text
+    assert "지금 대출 가능 확인" not in format_planset(_planset(), WORKS, LIBS)  # 홈페이지 없으면 줄도 없음

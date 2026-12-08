@@ -138,6 +138,14 @@ def _return_line(plan: Plan, libraries: dict[str, Library], visit_date: Date) ->
     return "반납 예정 " + ", ".join(parts) + tail
 
 
+def homepage_url(lib: Library | None) -> str | None:
+    """도서관 홈페이지 주소 (표준데이터). scheme이 없으면 http://를 붙인다 (https 사이트는 대개 넘겨 준다)."""
+    raw = (lib.homepage or "").strip() if lib is not None else ""
+    if not raw:
+        return None
+    return raw if raw.startswith(("http://", "https://")) else "http://" + raw
+
+
 def _plan_block(
     plan: Plan,
     ps: PlanSet,
@@ -160,6 +168,9 @@ def _plan_block(
             out.append(f"{i}. {v.library_name} · {v.arrive_at} 도착 ({how})")
         prev = v.library_name
         out.append("   - " + " · ".join(_work_title(works, b.work_id) for b in v.books))
+        link = homepage_url(libraries.get(v.library_id))
+        if link:  # 대출 가능 여부는 전날 기준이라, 지금 상태는 도서관 홈페이지에서 (수집하지 않고 링크만)
+            out.append(f"   - 지금 대출 가능 확인: {link}")
     tail = _return_line(plan, libraries, visit_date)
     everywhere = {m.work_id for m in ps.missing}
     only_here = [w for w in plan.books_missing if w not in everywhere]
@@ -235,7 +246,8 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
     out += _travel_notes(plans)
     if ps.data_as_of is not None:
         d = ps.data_as_of
-        out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다.", ""]
+        out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 "
+                "책 제목으로 지금 상태를 확인하세요.", ""]
     else:
         out += ["데이터 기준일 미확인: 대출 가능 여부는 방문 전에 도서관 홈페이지에서 확인하세요.", ""]
 
