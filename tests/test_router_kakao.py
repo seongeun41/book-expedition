@@ -134,3 +134,65 @@ def test_walk_preferred_up_to_20_minutes():
     walk = r.leg(A, far, ["walk"]).minutes
     assert walk > WALK_PREFER_MAX_MIN and leg.mode == "transit"
     assert r.leg(A, near, ["car"]).mode == "car"  # 도보를 고르지 않으면 영향 없음
+
+
+# ── 카카오맵 경로 조회(도보·자전거·대중교통)·장소 검색 (2026-12-08 실제 응답 형식) ──
+
+def _map_handler(request):
+    path = request.url.path
+    if path.endswith("/publictraffic"):
+        return httpx.Response(200, json={"status": "OK", "routes": [
+            {"properties": {"type": "BUS", "totalTime": 1559, "totalDistance": 6329}},
+            {"properties": {"type": "SUBWAY", "totalTime": 1300, "totalDistance": 7000}}]})
+    if path.endswith("/walk"):
+        return httpx.Response(200, json={"status": "OK", "route": {"properties": {"totalTime": 1500, "totalDistance": 1900}}})
+    if path.endswith("/bicycle"):
+        return httpx.Response(200, json={"status": "TOO_FAR_AWAY"})
+    if path.endswith("/keyword.json"):
+        return httpx.Response(200, json={"documents": [
+            {"place_name": "수원역(서울)", "address_name": "서울 어딘가", "x": "126.9", "y": "37.5"},
+            {"place_name": "수원역", "address_name": "경기 수원시 팔달구 매산로1가", "road_address_name": "",
+             "x": "127.0000947", "y": "37.2657903"}]})
+    return ok()(request)
+
+
+def _map_router(tmp_path):
+    from bookexp.router import KakaoRouter
+    calls = []
+
+    def wrapped(request):
+        calls.append(request)
+        return _map_handler(request)
+
+    return KakaoRouter(KEY, cache_dir=tmp_path, clock=lambda: NOW, transport=httpx.MockTransport(wrapped)), calls
+
+
+def test_kakao_map_routes_for_walk_bike_transit(tmp_path):
+    r, calls = _map_router(tmp_path)
+    transit = r.leg(A, B, ["transit"], DEPART)
+    assert transit == Leg("transit", math.ceil(1300 / 60), 7.0, "kakao")  # 여러 경로 중 가장 빠른 것
+    walk = r.leg(A, B, ["walk"], DEPART)
+    assert walk == Leg("walk", 25, 1.9, "kakao")
+    bike = r.leg(A, B, ["bike"], DEPART)  # 경로 없음 → 그 수단만 추정
+    assert bike.source == "estimate" and bike == StraightLineRouter().leg(A, B, ["bike"])
+    assert r.leg(A, B, ["walk", "transit"], DEPART) == transit  # 도보 25분 > 20분이라 더 빠른 대중교통
+    n = len(calls)
+    r.leg(A, B, ["walk", "transit"], DEPART)
+    assert len(calls) == n  # 하루 캐시
+    q = dict(calls[0].url.params)
+    assert q["start_x"] == str(A[1]) and q["start_y"] == str(A[0])  # x=경도, y=위도
+    assert calls[0].headers["Authorization"] == f"KakaoAK {KEY}"
+
+
+def test_place_search_prefers_gyeonggi_and_caches(tmp_path):
+    r, calls = _map_router(tmp_path)
+    got = r.place("수원역")
+    assert got == {"name": "수원역", "lat": 37.2657903, "lng": 127.0000947, "address": "경기 수원시 팔달구 매산로1가"}
+    assert r.place("수원역") == got and len(calls) == 1
+    assert r.place("  ") is None
+
+
+def test_make_router_live_with_key_is_all_modes(monkeypatch):
+    from bookexp.router import KakaoRouter
+    monkeypatch.setenv("KAKAO_REST_API_KEY", KEY)
+    assert isinstance(make_router("live"), KakaoRouter)

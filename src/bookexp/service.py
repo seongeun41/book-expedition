@@ -26,7 +26,7 @@ from .d4l import CachedD4LClient, make_client
 from .format import calendar_events, format_planset, summarize_for_memo
 from .holdings import lookup_holdings, region_params
 from .models import KST, BookQuery, DayStatus, Hours, Library, PlanSet, Work, normalize_request
-from .router import Router, haversine_km, make_router
+from .router import KakaoCarRouter, Router, StraightLineRouter, haversine_km, make_router
 from .solver import MAX_CANDIDATES, Solver
 
 
@@ -251,14 +251,26 @@ class TripService:
     def __init__(self, rt: Runtime):
         self.rt = rt
         self.libs = {lb.id: lb for lb in rt.libraries}
-        self.solver = Solver(rt.router, rt.resolver)
+        # 카카오 길찾기가 있으면 탐색은 직선거리 추정으로, 고른 안만 실제 경로로 다시 잰다 (호출·시간 절약)
+        search = StraightLineRouter() if isinstance(rt.router, KakaoCarRouter) else None
+        self.solver = Solver(rt.router, rt.resolver, search_router=search)
 
     # ── 입력 정리 ──
 
     def _origin(self, origin: Any) -> dict[str, Any]:
+        """출발지 좌표. 현재 위치는 받은 좌표 그대로. 장소 이름은 저장된 출발지 → 카카오 장소 검색 순으로 찾고,
+        찾으면 모델이 만든 좌표보다 검색 좌표를 쓴다 (같은 이름이면 같은 좌표)."""
         if isinstance(origin, str):
             origin = {"source": "preset", "label": origin}
         origin = dict(origin)
+        label = str(origin.get("label") or "").strip()
+        preset = self.rt.origins.get(label)
+        place = getattr(self.rt.router, "place", None)
+        if origin.get("source") != "current" and not (preset and preset.get("lat") is not None) and place:
+            found = place(label)
+            if found:
+                origin.update(source="place", lat=found["lat"], lng=found["lng"])
+                return origin
         if origin.get("lat") is None or origin.get("lng") is None:
             preset = self.rt.origins.get(origin.get("label", ""))
             if not preset or preset.get("lat") is None:

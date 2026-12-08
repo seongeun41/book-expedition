@@ -286,7 +286,7 @@ class Visit(_Model):
     mode: Mode
     leg_min: int  # 직전 지점(출발지 또는 앞 도서관)에서 이 도서관까지
     books: list[VisitBook] = Field(default_factory=list)
-    leg_source: Literal["estimate", "kakao"] = "estimate"  # kakao = 카카오모빌리티 자동차 길찾기
+    leg_source: Literal["estimate", "kakao"] = "estimate"  # kakao = 카카오 길찾기 (자동차: 카카오모빌리티, 그 밖: 카카오맵)
     wait_min: int = 0  # 자료실이 열기 전에 도착하면 기다리는 시간 (arrive_at은 대출을 시작하는 시각)
 
 

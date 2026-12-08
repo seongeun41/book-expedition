@@ -30,8 +30,7 @@ INSTRUCTIONS = (
     "radius_suggestion이 있으면 반경을 넓힐지 물어보고 expand_radius를 부른다. "
     "날짜·출발 시각은 사용자의 말을 YYYY-MM-DD, HH:MM으로 바꿔 넣는다. "
     "출발지: 사용자의 현재 위치를 받으면 {source: 'current', label: '현재 위치', lat, lng}로, "
-    "사용자가 장소를 말하면 카카오맵 장소 검색으로 좌표를 찾아 {source: 'place', label, lat, lng}로 넣는다. "
-    "저장된 이름(판교아지트 등)은 좌표를 구할 수 없을 때만 쓴다. "
+    "사용자가 장소(역·건물·동네)를 말하면 그 장소 이름 문자열을 그대로 넣는다 (서버가 카카오 장소 검색으로 좌표를 찾는다). "
     "날짜: '오늘', '이번 금요일'처럼 말하면 오늘 날짜를 기준으로 YYYY-MM-DD로 바꾼다 (오늘부터 30일 안). "
     "안이 없으면 text의 이유를 그대로 전하고, 이유에 맞춰 조건을 바꿀지 묻는다. "
     "이동 수단을 말하면 transport에 넣는다 (walk 도보, bike 자전거, transit 대중교통, car 자동차). "
@@ -133,8 +132,8 @@ def plan_library_trip(
 ) -> dict[str, Any]:
     """읽고 싶은 책(최대 8권)과 출발지·날짜로 도서관 방문 계획 A/B/C를 만든다.
 
-    books: 제목 문자열 또는 {title, author?, isbn?}. origin: 프리셋 이름(예: "판교아지트") 또는
-    {label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
+    books: 제목 문자열 또는 {title, author?, isbn?}. origin: 장소 이름(예: "수원역", "판교아지트" — 서버가 카카오 장소
+    검색으로 좌표를 찾는다) 또는 현재 위치 {source: "current", label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
     transport: 쓸 수 있는 이동 수단 목록 walk·bike·transit·car (기본 walk+transit, 구간마다 가장 빠른 것).
     visit_order: 이 도서관들을 이 순서로 들른다 (id 또는 이름, 예: ["중앙도서관", "판교어린이도서관"]).
     must_visit·exclude도 id 또는 이름.

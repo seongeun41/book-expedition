@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 from itertools import combinations, permutations
@@ -267,6 +268,9 @@ class Solver:
     router: Router
     resolver: ClosureResolver
     registry: ConstraintRegistry = field(default_factory=default_registry)
+    # 조합·순서 탐색에 쓰는 계산기. 주면 탐색은 이것(직선거리 추정)으로 하고, 고른 안만 `router`(카카오 실제 경로)로
+    # 다시 잰다 — 탐색 구간은 수십 개라 모두 길찾기로 재면 느리고 호출이 많다. None이면 탐색도 `router`.
+    search_router: Router | None = None
 
     # 작품 w를 도서관 l에서 빌릴 수 있는 ISBN (Work.isbns 순서상 앞의 것)
     @staticmethod
@@ -309,10 +313,12 @@ class Solver:
         # 구간 시간은 요청의 출발 시각 하나로 잰다 (순서마다 시각을 바꾸면 길찾기 호출이 순열 수만큼 늘어난다)
         depart_dt = datetime.combine(request.date, time.fromisoformat(request.depart_at), tzinfo=KST)
 
+        router = self.search_router or self.router
+
         def leg(a: tuple[float, float], b: Library) -> Leg:
             key = (a, b.id)
             if key not in leg_cache:
-                leg_cache[key] = self.router.leg(a, (b.lat, b.lng), request.transport, depart_dt)
+                leg_cache[key] = router.leg(a, (b.lat, b.lng), request.transport, depart_dt)
             return leg_cache[key]
 
         best_by_set: dict[frozenset, Candidate] = {}
@@ -364,7 +370,50 @@ class Solver:
 
     # ── 결과 만들기 ──
 
-    def _plan(self, pid: str, cand: Candidate, works: list[Work], request: BookRequest) -> Plan:
+    def _refine(self, picks: list[tuple[str, Candidate]], request: BookRequest
+                ) -> list[tuple[str, Candidate, str | None]]:
+        """고른 안의 구간만 `router`(실제 경로)로 다시 재서 도착 시각·이동 합계를 고친다. 구간은 함께(병렬) 잰다.
+
+        다시 잰 안이 제약(자료실 마감·이동 한도·도착 시한)에 걸리면 안은 그대로 두고 이유를 경고로 남긴다.
+        """
+        if self.search_router is None or not picks:
+            return [(pid, cand, None) for pid, cand in picks]
+        origin = (request.origin.lat, request.origin.lng)
+        depart_dt = datetime.combine(request.date, time.fromisoformat(request.depart_at), tzinfo=KST)
+        pairs: list[tuple[tuple[float, float], Library]] = []
+        for _, cand in picks:
+            pos = origin
+            for lb in cand.order:
+                if (pos, lb.id) not in {(a, b.id) for a, b in pairs}:
+                    pairs.append((pos, lb))
+                pos = (lb.lat, lb.lng)
+        with ThreadPoolExecutor(max_workers=min(8, len(pairs)), thread_name_prefix="route") as ex:
+            got = list(ex.map(lambda ab: self.router.leg(ab[0], (ab[1].lat, ab[1].lng), request.transport, depart_dt),
+                              pairs))
+        real = {(a, b.id): lg for (a, b), lg in zip(pairs, got)}
+        ctx = SolveContext(request=request, capacity=self._capacity(request))
+        out = []
+        for pid, cand in picks:
+            pos, t, legs, arrivals, travel = origin, hhmm_to_min(request.depart_at), [], [], 0
+            for lb in cand.order:
+                lg = real[(pos, lb.id)]
+                window = cand.statuses[lb.id].loan_window
+                arrive = t + lg.minutes
+                if window is not None:
+                    arrive = max(arrive, hhmm_to_min(window[0]))
+                legs.append(lg)
+                arrivals.append(arrive)
+                travel += lg.minutes
+                t = arrive + STAY_MIN
+                pos = (lb.lat, lb.lng)
+            new = Candidate(order=cand.order, legs=legs, arrivals=arrivals, assignment=cand.assignment,
+                            travel_min=travel, statuses=cand.statuses)
+            failed, why = self.registry.first_failure(new, ctx)
+            out.append((pid, new, f"실제 경로로 다시 재 보니 {why}" if failed else None))
+        return out
+
+    def _plan(self, pid: str, cand: Candidate, works: list[Work], request: BookRequest,
+              note: str | None = None) -> Plan:
         by_lib: dict[str, list[VisitBook]] = {lb.id: [] for lb in cand.order}
         for w in works:
             if w.work_id in cand.assignment:
@@ -378,7 +427,7 @@ class Solver:
             prev_leave = t + STAY_MIN
         reasons = [f"{lb.name}에서 {len(by_lib[lb.id])}권" for lb in cand.order]
         reasons.append(f"이동 합계 {cand.travel_min}분 (편도, 체류 제외)")
-        warnings: list[str] = []
+        warnings: list[str] = [note] if note else []
         for lb in cand.order:
             for wmsg in cand.statuses[lb.id].warnings:
                 msg = f"{lb.name}: {wmsg}"
@@ -465,7 +514,7 @@ class Solver:
         avail = {(a.library_id, a.isbn): a for a in availability}
         core = self._core(request, works, libraries, availability)
         picks = self._pick(core.ranked)
-        plans = [self._plan(pid, cand, works, request) for pid, cand in picks]
+        plans = [self._plan(pid, cand, works, request, note) for pid, cand, note in self._refine(picks, request)]
         best = picks[0][1] if picks else None
         warnings: list[str] = []
         no_plan: list[str] = []

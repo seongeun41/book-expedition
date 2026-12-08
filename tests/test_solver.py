@@ -209,3 +209,36 @@ def test_no_plan_reason_forced_visit_left_idle():
     assert ps.no_plan_reasons[0] == ("판교어린이도서관·판교도서관을 모두 들르면 그중 한 곳에서는 빌릴 책이 남지 않습니다 "
                                      "(찾는 책을 다른 곳에서 이미 다 빌릴 수 있음).")
     assert ps.no_plan_reasons[-1] == "순서·필수 방문 지정을 빼면 1권을 빌릴 수 있습니다."
+
+
+
+def test_search_with_estimate_then_refine_picked_plans_only():
+    """탐색은 추정(search_router), 고른 안만 실제 경로(router)로 다시 잰다. 다시 잰 안이 제약에 걸리면 경고."""
+    from bookexp.router import Leg
+
+    class Real(StraightLineRouter):  # '실제 경로': 추정 + 1분, 출처 kakao
+        def __init__(self):
+            self.calls = []
+
+        def leg(self, a, b, modes, depart=None):
+            self.calls.append((a, b))
+            lg = super().leg(a, b, modes, depart)
+            return Leg(lg.mode, lg.minutes + 1, lg.distance_km, "kakao")
+
+    req = request("2026-12-16")
+    o = (req.origin.lat, req.origin.lng)
+    real = Real()
+    base = solve(req)
+    ps = Solver(real, Resolver(EVENTS, COVERAGE), search_router=StraightLineRouter()).solve(
+        req, works(None), libraries(), availability_fn(o), data_as_of=AS_OF)
+    assert [visits(p) for p in ps.plans] == [visits(p) for p in base.plans]  # 고르는 안은 같다
+    for p0, p1 in zip(base.plans, ps.plans):
+        assert [v.leg_min + 1 for v in p0.visits] == [v.leg_min for v in p1.visits]
+        assert p1.travel_min == p0.travel_min + len(p0.visits)
+        assert all(v.leg_source == "kakao" for v in p1.visits)
+    assert len(real.calls) <= sum(len(p.visits) for p in ps.plans)  # 탐색 구간은 실제 경로로 재지 않는다
+
+    tight = req.model_copy(update={"max_travel_min": base.plans[0].travel_min})  # 1분씩 늘면 한도 초과
+    ps2 = Solver(Real(), Resolver(EVENTS, COVERAGE), search_router=StraightLineRouter()).solve(
+        tight, works(None), libraries(), availability_fn(o), data_as_of=AS_OF)
+    assert any(w.startswith("실제 경로로 다시 재 보니 이동") for w in ps2.plans[0].warnings)

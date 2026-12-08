@@ -6,13 +6,13 @@
 | 유형 | Git 소스 빌드 |
 | MCP Server 이름 | 책 원정대 |
 | Slug | `book-expedition` (한번 정하면 못 바꿈) |
-| 설명 | 성남시 공공도서관 19곳의 소장·대출 가능 여부와 휴관·자료실 시간을 합쳐 도서관 방문 계획을 만드는 도구 |
+| 설명 | 경기도 공공도서관의 소장·대출 가능 여부와 휴관·자료실 시간을 합쳐 도서관 방문 계획을 만드는 도구 (공공데이터 기반) |
 | Git URL | `https://github.com/seongeun41/book-expedition.git` |
 | 브랜치/ref | `main` |
 | Dockerfile 경로 | `Dockerfile` |
 | 저장소 인증 토큰(PAT) | 비공개 저장소라 필요. GitHub → Settings → Developer settings → Fine-grained token, 저장소 `book-expedition`만, 권한 Contents: Read-only. **직접 붙여 넣기** |
 | 컨테이너 포트 | `8000` |
-| 시크릿 | `DATA4LIBRARY_API_KEY` = 정보나루 인증키 (**직접 입력**). 카카오 키가 생기면 `KAKAO_REST_API_KEY` 추가 |
+| 시크릿 | `DATA4LIBRARY_API_KEY` = 정보나루 인증키, `KAKAO_REST_API_KEY` = 카카오 REST API 키 (둘 다 **직접 입력**. 서버 수정 화면은 기존 시크릿 값을 비워 보여 주니 저장할 때 둘 다 다시 넣는다) |
 | 환경 변수 | 비워도 됨 (Dockerfile에 `D4L_MODE=live`, `BOOKEXP_HOST=0.0.0.0`, `BOOKEXP_PORT=8000`). 정보나루 동시 호출을 줄이려면 `D4L_CONCURRENCY=1` |
 
 경기데이터드림 키는 서버 실행에 필요 없다 (자료실 시간은 `data/processed/library_hours.json`에 들어 있음).
@@ -32,7 +32,7 @@
 
 1. 책을 빌리고 싶다는 요청이면 plan_library_trip을 부른다.
    - books: 사용자가 말한 책 제목 목록 (최대 8권)
-   - origin: 사용자가 현재 위치를 주면 {source:"current", label:"현재 위치", lat, lng}. 장소를 말하면 그 장소 이름 문자열 (판교아지트·판교역·정자역·서현역은 저장된 이름). 그 밖의 경기도 장소(역·동네·건물)는 그 장소의 대표 좌표로 {label:"장소 이름", lat, lng}를 만든다. 좌표가 확실하지 않으면 사용자에게 가까운 역 이름을 묻는다.
+   - origin: 사용자가 현재 위치를 주면 {source:"current", label:"현재 위치", lat, lng}. 장소(역·건물·동네)를 말하면 그 장소 이름 문자열을 그대로 넣는다. 좌표는 직접 만들지 않는다 (도구가 카카오 장소 검색으로 찾는다). 도구가 좌표를 모른다고 하면 가까운 역 이름을 묻는다.
    - date: 오늘·내일·이번 금요일 같은 말은 오늘 날짜 기준으로 YYYY-MM-DD로 바꾼다. 말하지 않으면 오늘.
    - depart_at: 출발 시각을 HH:MM으로. 말하지 않으면 비운다.
    - transport: 도보만/자전거/자동차로 같은 말이 있으면 walk, bike, transit, car 중에서. 없으면 비운다.

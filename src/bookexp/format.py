@@ -188,10 +188,14 @@ def _travel_notes(plans: list[Plan]) -> list[str]:
     notes = []
     if any(len(p.visits) > 1 for p in plans):
         notes.append(f"도서관마다 {STAY_MIN}분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다.")
-    kakao = any(v.leg_source == "kakao" for v in visits)
+    kakao = {v.mode for v in visits if v.leg_source == "kakao"}
     estimated = sorted({v.mode for v in visits if v.leg_source == "estimate"}, key=list(MODE_TEXT).index)
-    if kakao:
+    if "car" in kakao:
         notes.append("자동차 시간은 카카오모빌리티 길찾기(출발 시각 기준 예상 교통) 결과입니다.")
+    on_map = sorted(kakao - {"car"}, key=list(MODE_TEXT).index)
+    if on_map:
+        tail = " (대중교통은 출발 시각과 무관한 기준 시간)" if "transit" in on_map else ""
+        notes.append("·".join(MODE_TEXT[m] for m in on_map) + f" 시간은 카카오맵 길찾기 결과입니다{tail}.")
     if estimated:
         names = "·".join(MODE_TEXT[m] for m in estimated)
         notes.append(f"{names} 시간은 직선거리 기반 추정입니다.")
