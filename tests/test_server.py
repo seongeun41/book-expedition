@@ -128,8 +128,8 @@ def test_plan_has_share_payload(use_fixture):
 
 
 def test_http_options_from_env():
-    opts = server.http_options({"BOOKEXP_HOST": "0.0.0.0", "PORT": "8080", "BOOKEXP_ALLOWED_HOSTS": "bookexp.example.com"})
-    assert (opts["host"], opts["port"], opts["stateless_http"]) == ("0.0.0.0", 8080, True)
+    opts = server.http_options({"BOOKEXP_HOST": "0.0.0.0", "BOOKEXP_PORT": "8000", "BOOKEXP_ALLOWED_HOSTS": "bookexp.example.com"})
+    assert (opts["host"], opts["port"], opts["stateless_http"]) == ("0.0.0.0", 8000, True)
     ts = opts["transport_security"]
     assert ts.enable_dns_rebinding_protection and ts.allowed_hosts == ["bookexp.example.com"]
     assert "transport_security" not in server.http_options({})

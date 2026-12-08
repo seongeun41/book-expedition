@@ -207,7 +207,7 @@ def list_libraries(origin: str | dict | None = None) -> dict[str, Any]:
 def http_options(env: dict[str, str] | None = None) -> dict[str, Any]:
     """배포용 streamable-http 설정 (환경 변수).
 
-    BOOKEXP_HOST(기본 127.0.0.1), PORT(기본 8765), BOOKEXP_ALLOWED_HOSTS(쉼표 목록, 주면 Host 헤더 검사),
+    BOOKEXP_HOST(기본 127.0.0.1), BOOKEXP_PORT(없으면 PORT, 기본 8765), BOOKEXP_ALLOWED_HOSTS(쉼표 목록, 주면 Host 헤더 검사),
     BOOKEXP_STATELESS(기본 1: 세션 없이 요청마다 처리 — 로드밸런서·서버리스 뒤에서 안전).
     """
     import os
@@ -217,7 +217,8 @@ def http_options(env: dict[str, str] | None = None) -> dict[str, Any]:
     env = dict(os.environ) if env is None else env
     opts: dict[str, Any] = {
         "host": env.get("BOOKEXP_HOST", "127.0.0.1"),
-        "port": int(env.get("PORT", "8765")),
+        # 빌더 직접 띄우기는 컨테이너 포트 기본 8000, 8080 불가, 환경 변수 이름 PORT 불가 → BOOKEXP_PORT
+        "port": int(env.get("BOOKEXP_PORT") or env.get("PORT") or "8765"),
         "stateless_http": env.get("BOOKEXP_STATELESS", "1") not in ("0", "false", "False"),
     }
     allowed = [h.strip() for h in env.get("BOOKEXP_ALLOWED_HOSTS", "").split(",") if h.strip()]
