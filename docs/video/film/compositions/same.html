@@ -1,0 +1,123 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+.lp { position:absolute; left:110px; top:150px; width:600px; }
+.chip { display:inline-block; font-size:22px; font-weight:700; letter-spacing:0.08em; color:#2F62F0; background:#E8EEFF; padding:8px 16px; border-radius:999px; }
+.ttl { margin-top:26px; font-size:60px; line-height:1.18; font-weight:850; letter-spacing:-0.02em; }
+.notes { margin-top:40px; }
+.note { position:relative; font-size:31px; line-height:1.42; font-weight:500; color:#5B6474; margin-bottom:24px; padding-left:34px; }
+.note::before { content:''; position:absolute; left:0; top:17px; width:14px; height:14px; border-radius:50%; background:#2F62F0; }
+.note b { color:#1C2230; font-weight:800; }
+.card { position:absolute; left:770px; top:56px; width:1060px; height:860px; background:#FFFFFF; border-radius:28px;
+        box-shadow: 0 30px 70px rgba(40,34,20,0.16), 0 2px 0 rgba(0,0,0,0.03); overflow:hidden; }
+.hd { position:absolute; left:0; top:0; right:0; height:84px; border-bottom:1px solid #E4DFD3; display:flex; align-items:center; padding:0 32px; background:#FBFAF7; }
+.av { width:44px; height:44px; border-radius:12px; background:#2F62F0; color:#fff; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; }
+.hn { margin-left:16px; font-size:24px; font-weight:800; }
+.hs { margin-left:14px; font-size:20px; color:#9AA1AC; font-weight:500; }
+.live { margin-left:auto; font-size:20px; font-weight:700; color:#21875A; background:#E7F5EE; padding:6px 12px; border-radius:999px; }
+.vp { position:absolute; left:0; top:84px; right:0; bottom:0; overflow:hidden; }
+.th { position:absolute; left:0; top:0; width:1060px; }
+.ub { position:absolute; right:36px; max-width:720px; background:#2F62F0; color:#fff; font-size:27px; font-weight:600; line-height:38px;
+      padding:14px 26px; border-radius:24px 24px 6px 24px; white-space:normal; word-break:keep-all; }
+.ubt { display:block; }
+.ln { position:absolute; left:44px; width:980px; font-size:25px; line-height:38px; height:38px; white-space:pre; color:#2A3140; }
+.ln.h { font-weight:800; font-size:27px; color:#1C2230; }
+.ln.m { color:#8A919C; font-size:22px; }
+.mk { position:absolute; left:34px; height:38px; background:rgba(255,214,64,0.55); border-radius:6px; transform-origin:left center; }
+.lat { position:absolute; left:44px; font-size:20px; font-weight:700; color:#9AA1AC; }
+.dots { position:absolute; left:44px; width:92px; height:48px; background:#EEF0F4; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:9px; }
+.dots i { width:11px; height:11px; border-radius:50%; background:#9AA1AC; display:block; }
+
+</style>
+<div id="root" data-composition-id="same" data-width="1920" data-height="1080" data-duration="10.48">
+<div class="lp"><div id="same-chip" class="chip">같은 제목</div><div id="same-ttl" class="ttl">제목이 같은 책은<br>골라 달라고 합니다</div><div class="notes">
+<div id="same-n0" class="note">같은 제목은 <b>번호로 선택</b></div>
+<div id="same-n1" class="note">고른 책까지 넣어 <b>다시 계획</b></div>
+</div></div>
+<div id="same-card" class="card"><div class="hd"><div class="av">책</div><div class="hn">책 원정대</div><div class="hs">Be My Agent 운영 엔드포인트 · 2026-12-11 02:36</div><div class="live">실제 응답</div></div><div class="vp"><div id="same-th" class="th" style="height:2426px"><div id="same-m0-0" class="mk" style="top:238px;width:668px"></div><div id="same-m0-1" class="mk" style="top:292px;width:408px"></div><div id="same-m0-2" class="mk" style="top:330px;width:522px"></div><div id="same-m1-0" class="mk" style="top:1544px;width:210px"></div>
+<div id="same-u0" class="ub" style="top:36px"><span id="same-u0t" class="ubt">정자역. 안녕, 구름빵, 긴긴밤</span></div>
+<div id="same-d0" class="dots" style="top:130px"><i></i><i></i><i></i></div>
+<div id="same-a0-0" class="ln a0 " style="top:130px">안녕하세요! 책 원정대입니다.</div>
+<div id="same-a0-1" class="ln a0 h" style="top:184px">12월 11일 (금) 02:40 · 정자역 출발 · 반경 3km</div>
+<div id="same-a0-2" class="ln a0 " style="top:238px">&#x27;안녕&#x27;은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.</div>
+<div id="same-a0-3" class="ln a0 " style="top:292px">1. 안녕 — 박은정 지음 · 보림 · 2017</div>
+<div id="same-a0-4" class="ln a0 " style="top:330px">2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019</div>
+<div id="same-a0-5" class="ln a0 h" style="top:384px">A안 · 가장 많이 빌리기 — 1권 · 이동 17분</div>
+<div id="same-a0-6" class="ln a0 " style="top:438px">1. 분당도서관 · 09:00부터 이용 (02:57 도착 · 정자역에서 대중교통 17분)</div>
+<div id="same-a0-7" class="ln a0 " style="top:476px">   · 긴긴밤</div>
+<div id="same-a0-8" class="ln a0 " style="top:514px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/bd</div>
+<div id="same-a0-9" class="ln a0 " style="top:568px">반납 예정 12월 25일 (휴관일 — 실제 반납일은 도서관에서 확인)</div>
+<div id="same-a0-10" class="ln a0 h" style="top:622px">못 빌리는 책</div>
+<div id="same-a0-11" class="ln a0 " style="top:676px">· 구름빵 — 휴관·휴실 도서관에만 있음 (구미도서관, 서현도서관)</div>
+<div id="same-a0-12" class="ln a0 h" style="top:730px">이날 뺀 도서관</div>
+<div id="same-a0-13" class="ln a0 " style="top:784px">· 수내도서관 — 정기 휴관 · 둘째 주 금요일 · 표준데이터</div>
+<div id="same-a0-14" class="ln a0 " style="top:822px">· 구미도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="same-a0-15" class="ln a0 " style="top:860px">· 서현도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="same-a0-16" class="ln a0 " style="top:914px">반경을 5km로 넓히면 1권을 더 빌릴 수 있습니다 (느티나무도서관).</div>
+<div id="same-a0-17" class="ln a0 m" style="top:968px">대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).</div>
+<div id="same-a0-18" class="ln a0 m" style="top:1022px">대출 가능 여부는 12월 10일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로</div>
+<div id="same-a0-19" class="ln a0 m" style="top:1060px">지금 상태를 확인하세요.</div>
+<div id="same-a0-20" class="ln a0 m" style="top:1114px">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는</div>
+<div id="same-a0-21" class="ln a0 m" style="top:1152px">일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-11). 임시 휴관은 반영되지 않으니 방문 전</div>
+<div id="same-a0-22" class="ln a0 m" style="top:1190px">도서관 공지를 확인하세요.</div>
+<div id="same-a0-23" class="ln a0 " style="top:1244px">&#x27;안녕&#x27;은 1번·2번 중 어느 책인가요? 반경을 5km로 넓힐지도 알려 주세요.</div>
+<div id="same-l0" class="lat" style="top:1304px">실제 응답 시간 7.1초</div>
+<div id="same-u1" class="ub" style="top:1358px"><span id="same-u1t" class="ubt">1번</span></div>
+<div id="same-d1" class="dots" style="top:1452px"><i></i><i></i><i></i></div>
+<div id="same-a1-0" class="ln a1 h" style="top:1452px">A안 · 가장 많이 빌리기 — 2권 · 이동 17분</div>
+<div id="same-a1-1" class="ln a1 " style="top:1506px">1. 분당도서관 · 09:00부터 이용 (02:57 도착 · 정자역에서 대중교통 17분)</div>
+<div id="same-a1-2" class="ln a1 " style="top:1544px">   · 안녕 · 긴긴밤</div>
+<div id="same-a1-3" class="ln a1 " style="top:1582px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/bd</div>
+<div id="same-a1-4" class="ln a1 " style="top:1636px">반납 예정 12월 25일 (휴관일 — 실제 반납일은 도서관에서 확인)</div>
+<div id="same-a1-5" class="ln a1 h" style="top:1690px">못 빌리는 책</div>
+<div id="same-a1-6" class="ln a1 " style="top:1744px">· 구름빵 — 휴관·휴실 도서관에만 있음 (구미도서관, 서현도서관)</div>
+<div id="same-a1-7" class="ln a1 h" style="top:1798px">이날 뺀 도서관</div>
+<div id="same-a1-8" class="ln a1 " style="top:1852px">· 수내도서관 — 정기 휴관 · 둘째 주 금요일 · 표준데이터</div>
+<div id="same-a1-9" class="ln a1 " style="top:1890px">· 구미도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="same-a1-10" class="ln a1 " style="top:1928px">· 서현도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="same-a1-11" class="ln a1 " style="top:1982px">반경을 5km로 넓히면 1권을 더 빌릴 수 있습니다 (무지개도서관).</div>
+<div id="same-a1-12" class="ln a1 m" style="top:2036px">대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).</div>
+<div id="same-a1-13" class="ln a1 m" style="top:2090px">대출 가능 여부는 12월 10일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로</div>
+<div id="same-a1-14" class="ln a1 m" style="top:2128px">지금 상태를 확인하세요.</div>
+<div id="same-a1-15" class="ln a1 m" style="top:2182px">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는</div>
+<div id="same-a1-16" class="ln a1 m" style="top:2220px">일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-11). 임시 휴관은 반영되지 않으니 방문 전</div>
+<div id="same-a1-17" class="ln a1 m" style="top:2258px">도서관 공지를 확인하세요.</div>
+<div id="same-a1-18" class="ln a1 h" style="top:2312px">A안으로 할까요? 아니면 반경을 5km로 넓혀 볼까요?</div>
+<div id="same-l1" class="lat" style="top:2372px">실제 응답 시간 6.4초</div>
+</div></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#same-chip",{opacity:0,y:16},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.1);
+tl.fromTo("#same-ttl",{opacity:0,y:26},{opacity:1,y:0,duration:0.55,ease:"power3.out"},0.2);
+tl.fromTo("#same-card",{opacity:0,y:40,scale:0.985},{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"},0.15);
+tl.fromTo("#same-u0",{opacity:0,scale:0.9,transformOrigin:"100% 100%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(1.6)"},0.7);
+tl.fromTo("#same-u0t",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.88,ease:"none"},0.8);
+tl.fromTo("#same-d0",{opacity:0},{opacity:1,duration:0.2},1.6);
+tl.to("#same-d0 i",{y:-6,duration:0.22,stagger:0.1,yoyo:true,repeat:3,ease:"sine.inOut"},1.7);
+tl.to("#same-d0",{opacity:0,duration:0.15},2.45);
+tl.fromTo("#same-th .a0",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,stagger:0.018,ease:"power2.out"},2.6);
+tl.fromTo("#same-l0",{opacity:0},{opacity:1,duration:0.3},3.1);
+tl.fromTo("#same-u1",{opacity:0,scale:0.9,transformOrigin:"100% 100%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(1.6)"},5.15);
+tl.fromTo("#same-u1t",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.28,ease:"none"},5.25);
+tl.fromTo("#same-d1",{opacity:0},{opacity:1,duration:0.2},6.05);
+tl.to("#same-d1 i",{y:-6,duration:0.22,stagger:0.1,yoyo:true,repeat:3,ease:"sine.inOut"},6.15);
+tl.to("#same-d1",{opacity:0,duration:0.15},6.9);
+tl.fromTo("#same-th .a1",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,stagger:0.018,ease:"power2.out"},7.05);
+tl.fromTo("#same-l1",{opacity:0},{opacity:1,duration:0.3},7.55);
+tl.fromTo("#same-n0",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},0.6);
+tl.fromTo("#same-m0-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},3.1);
+tl.fromTo("#same-m0-1",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},3.35);
+tl.fromTo("#same-m0-2",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},3.6);
+tl.to("#same-th",{y:-122,duration:0.8,ease:"power2.inOut"},2.25);
+tl.fromTo("#same-n1",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},5.05);
+tl.fromTo("#same-m1-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},7.55);
+tl.to("#same-th",{y:-1318,duration:0.8,ease:"power2.inOut"},4.8);
+tl.to("#same-th",{y:-1311,duration:0.8,ease:"power2.inOut"},6.7);
+window.__timelines["same"] = tl;
+</script>
+</template>

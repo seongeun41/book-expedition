@@ -1,0 +1,28 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+#root { background:#2F62F0; }
+.wm { position:absolute; left:0; right:0; top:330px; display:flex; justify-content:center; align-items:center; gap:34px; }
+.ic { width:150px; height:150px; border-radius:36px; background:#fff; color:#2F62F0; font-size:86px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.nm { font-size:150px; font-weight:900; color:#fff; letter-spacing:-0.03em; }
+.sub { position:absolute; left:0; right:0; top:560px; text-align:center; font-size:46px; font-weight:700; color:#fff; }
+.sub b { background:#fff; color:#2F62F0; padding:2px 14px; border-radius:10px; }
+.sm { position:absolute; left:0; right:0; top:660px; text-align:center; font-size:30px; font-weight:500; color:rgba(255,255,255,0.82); }
+
+</style>
+<div id="root" data-composition-id="title" data-width="1920" data-height="1080" data-duration="12.68">
+<div class="wm"><div id="title-ic" class="ic">책</div><div id="title-nm" class="nm">책 원정대</div></div><div id="title-sub" class="sub"><b>출발지</b> + <b>책 이름</b> → 오늘 갈 도서관과 순서</div><div id="title-sm" class="sm">경기도 공공도서관 283곳 · Be My Agent 에이전트</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#title-ic",{scale:0,rotation:-20},{scale:1,rotation:0,duration:0.6,ease:"back.out(1.8)"},0.15);
+tl.fromTo("#title-nm",{opacity:0,x:40},{opacity:1,x:0,duration:0.6,ease:"power3.out"},0.3);
+tl.fromTo("#title-sub",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},1.10);
+tl.fromTo("#title-sm",{opacity:0,y:16},{opacity:1,y:0,duration:0.5,ease:"power3.out"},4.60);
+window.__timelines["title"] = tl;
+</script>
+</template>

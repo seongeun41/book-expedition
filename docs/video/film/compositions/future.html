@@ -1,0 +1,104 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+.lp { position:absolute; left:110px; top:150px; width:600px; }
+.chip { display:inline-block; font-size:22px; font-weight:700; letter-spacing:0.08em; color:#2F62F0; background:#E8EEFF; padding:8px 16px; border-radius:999px; }
+.ttl { margin-top:26px; font-size:60px; line-height:1.18; font-weight:850; letter-spacing:-0.02em; }
+.notes { margin-top:40px; }
+.note { position:relative; font-size:31px; line-height:1.42; font-weight:500; color:#5B6474; margin-bottom:24px; padding-left:34px; }
+.note::before { content:''; position:absolute; left:0; top:17px; width:14px; height:14px; border-radius:50%; background:#2F62F0; }
+.note b { color:#1C2230; font-weight:800; }
+.card { position:absolute; left:770px; top:56px; width:1060px; height:860px; background:#FFFFFF; border-radius:28px;
+        box-shadow: 0 30px 70px rgba(40,34,20,0.16), 0 2px 0 rgba(0,0,0,0.03); overflow:hidden; }
+.hd { position:absolute; left:0; top:0; right:0; height:84px; border-bottom:1px solid #E4DFD3; display:flex; align-items:center; padding:0 32px; background:#FBFAF7; }
+.av { width:44px; height:44px; border-radius:12px; background:#2F62F0; color:#fff; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; }
+.hn { margin-left:16px; font-size:24px; font-weight:800; }
+.hs { margin-left:14px; font-size:20px; color:#9AA1AC; font-weight:500; }
+.live { margin-left:auto; font-size:20px; font-weight:700; color:#21875A; background:#E7F5EE; padding:6px 12px; border-radius:999px; }
+.vp { position:absolute; left:0; top:84px; right:0; bottom:0; overflow:hidden; }
+.th { position:absolute; left:0; top:0; width:1060px; }
+.ub { position:absolute; right:36px; max-width:720px; background:#2F62F0; color:#fff; font-size:27px; font-weight:600; line-height:38px;
+      padding:14px 26px; border-radius:24px 24px 6px 24px; white-space:normal; word-break:keep-all; }
+.ubt { display:block; }
+.ln { position:absolute; left:44px; width:980px; font-size:25px; line-height:38px; height:38px; white-space:pre; color:#2A3140; }
+.ln.h { font-weight:800; font-size:27px; color:#1C2230; }
+.ln.m { color:#8A919C; font-size:22px; }
+.mk { position:absolute; left:34px; height:38px; background:rgba(255,214,64,0.55); border-radius:6px; transform-origin:left center; }
+.lat { position:absolute; left:44px; font-size:20px; font-weight:700; color:#9AA1AC; }
+.dots { position:absolute; left:44px; width:92px; height:48px; background:#EEF0F4; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:9px; }
+.dots i { width:11px; height:11px; border-radius:50%; background:#9AA1AC; display:block; }
+
+</style>
+<div id="root" data-composition-id="future" data-width="1920" data-height="1080" data-duration="22.1">
+<div class="lp"><div id="future-chip" class="chip">다른 날</div><div id="future-ttl" class="ttl">다른 날은<br>미리 짜는 계획으로</div><div class="notes">
+<div id="future-n0" class="note"><b>미리 짜는 계획</b>이라고 표시</div>
+<div id="future-n1" class="note">표준데이터 <b>열림</b> · 경기데이터드림 <b>자료실 휴실</b></div>
+<div id="future-n2" class="note">하나라도 닫힘이면 <b>제외</b></div>
+</div></div>
+<div id="future-card" class="card"><div class="hd"><div class="av">책</div><div class="hn">책 원정대</div><div class="hs">Be My Agent 운영 엔드포인트 · 2026-12-11 02:34</div><div class="live">실제 응답</div></div><div class="vp"><div id="future-th" class="th" style="height:1770px"><div id="future-m0-0" class="mk" style="top:276px;width:929px"></div><div id="future-m1-0" class="mk" style="top:1250px;width:654px"></div><div id="future-m2-0" class="mk" style="top:1142px;width:695px"></div>
+<div id="future-u0" class="ub" style="top:36px"><span id="future-u0t" class="ubt">12월 18일 오전 10시 판교아지트. 구름빵, 어린왕자, 아몬드, 긴긴밤, 불편한 편의점</span></div>
+<div id="future-d0" class="dots" style="top:168px"><i></i><i></i><i></i></div>
+<div id="future-a0-0" class="ln a0 " style="top:168px">안녕하세요, 책 원정대입니다. 12월 18일 계획은 아래와 같습니다.</div>
+<div id="future-a0-1" class="ln a0 h" style="top:222px">12월 18일 (금) 10:00 · 판교아지트 출발 · 반경 3km</div>
+<div id="future-a0-2" class="ln a0 m" style="top:276px">※ 미리 짜는 계획입니다. 대출 가능 여부는 12월 10일 기준이라, 12월 18일에 책이 서가에 있을지는</div>
+<div id="future-a0-3" class="ln a0 m" style="top:314px">알 수 없습니다. 휴관·자료실 시간은 그날 기준입니다.</div>
+<div id="future-a0-4" class="ln a0 h" style="top:368px">A안 · 가장 많이 빌리기 — 4권 · 이동 57분</div>
+<div id="future-a0-5" class="ln a0 " style="top:422px">1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)</div>
+<div id="future-a0-6" class="ln a0 " style="top:460px">   · 아몬드 · 긴긴밤 · 불편한 편의점</div>
+<div id="future-a0-7" class="ln a0 " style="top:498px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div>
+<div id="future-a0-8" class="ln a0 " style="top:536px">2. 중앙도서관(성남시) · 11:17 도착 (판교어린이도서관에서 대중교통 40분)</div>
+<div id="future-a0-9" class="ln a0 " style="top:574px">   · 어린 왕자</div>
+<div id="future-a0-10" class="ln a0 " style="top:612px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/ct</div>
+<div id="future-a0-11" class="ln a0 " style="top:666px">반납 예정 1월 1일 (휴관일 — 실제 반납일은 도서관에서 확인)</div>
+<div id="future-a0-12" class="ln a0 h" style="top:720px">확인할 점</div>
+<div id="future-a0-13" class="ln a0 " style="top:758px">· 실제 경로로 다시 재 보니 이동이 57분으로 한도 40분보다 깁니다</div>
+<div id="future-a0-14" class="ln a0 h" style="top:812px">B안 · 한 곳만 들르기 — 3권 · 이동 17분</div>
+<div id="future-a0-15" class="ln a0 " style="top:866px">1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)</div>
+<div id="future-a0-16" class="ln a0 " style="top:904px">   · 아몬드 · 긴긴밤 · 불편한 편의점</div>
+<div id="future-a0-17" class="ln a0 " style="top:942px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div>
+<div id="future-a0-18" class="ln a0 " style="top:996px">반납 예정 1월 1일 (휴관일 — 실제 반납일은 도서관에서 확인) · 이 안에서 빠지는 책: 어린</div>
+<div id="future-a0-19" class="ln a0 " style="top:1034px">왕자</div>
+<div id="future-a0-20" class="ln a0 h" style="top:1088px">못 빌리는 책</div>
+<div id="future-a0-21" class="ln a0 " style="top:1142px">· 구름빵 — 휴관·휴실 도서관에만 있음 (판교도서관, 서현도서관)</div>
+<div id="future-a0-22" class="ln a0 h" style="top:1196px">이날 뺀 도서관</div>
+<div id="future-a0-23" class="ln a0 " style="top:1250px">· 판교도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="future-a0-24" class="ln a0 " style="top:1288px">· 서현도서관 — 정기 휴관 · 셋째 주 금요일 · 표준데이터</div>
+<div id="future-a0-25" class="ln a0 m" style="top:1342px">도서관마다 20분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다. 도보·대중교통 시간은 카카오맵</div>
+<div id="future-a0-26" class="ln a0 m" style="top:1380px">길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).</div>
+<div id="future-a0-27" class="ln a0 m" style="top:1434px">대출 가능 여부는 12월 10일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로</div>
+<div id="future-a0-28" class="ln a0 m" style="top:1472px">지금 상태를 확인하세요.</div>
+<div id="future-a0-29" class="ln a0 m" style="top:1526px">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는</div>
+<div id="future-a0-30" class="ln a0 m" style="top:1564px">일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-11). 임시 휴관은 반영되지 않으니 방문 전</div>
+<div id="future-a0-31" class="ln a0 m" style="top:1602px">도서관 공지를 확인하세요.</div>
+<div id="future-a0-32" class="ln a0 h" style="top:1656px">A안과 B안 중 어느 안으로 하시겠어요?</div>
+<div id="future-l0" class="lat" style="top:1716px">실제 응답 시간 10.1초</div>
+</div></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#future-chip",{opacity:0,y:16},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.1);
+tl.fromTo("#future-ttl",{opacity:0,y:26},{opacity:1,y:0,duration:0.55,ease:"power3.out"},0.2);
+tl.fromTo("#future-card",{opacity:0,y:40,scale:0.985},{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"},0.15);
+tl.fromTo("#future-u0",{opacity:0,scale:0.9,transformOrigin:"100% 100%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(1.6)"},0.7);
+tl.fromTo("#future-u0t",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.1,ease:"none"},0.8);
+tl.fromTo("#future-d0",{opacity:0},{opacity:1,duration:0.2},1.6);
+tl.to("#future-d0 i",{y:-6,duration:0.22,stagger:0.1,yoyo:true,repeat:3,ease:"sine.inOut"},1.7);
+tl.to("#future-d0",{opacity:0,duration:0.15},2.45);
+tl.fromTo("#future-th .a0",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,stagger:0.018,ease:"power2.out"},2.6);
+tl.fromTo("#future-l0",{opacity:0},{opacity:1,duration:0.3},3.1);
+tl.fromTo("#future-n0",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},0.6);
+tl.fromTo("#future-m0-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},3.1);
+tl.to("#future-th",{y:-198,duration:0.8,ease:"power2.inOut"},2.25);
+tl.fromTo("#future-n1",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},8.14);
+tl.fromTo("#future-m1-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},8.54);
+tl.to("#future-th",{y:-978,duration:0.8,ease:"power2.inOut"},8.04);
+tl.fromTo("#future-n2",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},16.61);
+tl.fromTo("#future-m2-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},17.01);
+tl.to("#future-th",{y:-870,duration:0.8,ease:"power2.inOut"},16.51);
+window.__timelines["future"] = tl;
+</script>
+</template>

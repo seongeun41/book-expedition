@@ -167,7 +167,7 @@
 Be My Agent 빌더 에이전트 "책 원정대"
    │   카드: 채팅 입력 → 에이전트 → 채팅 출력, 세션 컨텍스트, MCP 도구(도구 5개)
    │   모델: claude-sonnet-5-5 (빌더 운영자 제공) — 입력 해석만 (책 제목·출발지 이름·날짜·시각·수단을 도구 인자로 바꿈)
-   │   운영 엔드포인트: https://book-expedition-agent-830afe.agent.be-myagent.ai/agent/v1/run (API 키 필요, 에이전트 릴리즈 v1.2)
+   │   운영 엔드포인트: https://book-expedition-agent-c1b866.agent.be-myagent.ai/agent/v1/run (API 키 필요, 에이전트 릴리즈 v1.2)
    │  MCP
    ▼
 책 원정대 MCP 서버 (Python 3.12, streamable-http) — 빌더에 Git 소스 빌드로 올림, 릴리즈 v1.3, 1 vCPU · 2 GB
@@ -192,7 +192,7 @@ Be My Agent 빌더 에이전트 "책 원정대"
 | 에이전트 "책 원정대" | 빈 Agent에서 카드로 조립: 채팅 입력 → 에이전트 → 채팅 출력, MCP 도구 카드(도구 5개 모두), 세션 컨텍스트 카드(후속 질문을 이어 받음) | `docs/builder_setup.md` 2장 |
 | 모델 | claude-sonnet-5-5 (빌더 운영자 제공, 별도 키 없음) | 같은 문서 |
 | 지시문 | "판단은 도구가 한다, 도구가 준 문장을 그대로 보여 준다, 좌표는 직접 만들지 않는다" 등 7개 항목 | `docs/builder_setup.md` 2장 |
-| 운영 엔드포인트 | `https://book-expedition-agent-830afe.agent.be-myagent.ai/agent/v1/run` (에이전트 릴리즈 v1.2, 1 vCPU · 2 GB, API 키 필요). 채팅 입력 → 도구 호출 → 계획, 같은 `session_id`로 후속 질문 확인 (6장) | `docs/endpoint_runs/`, `scripts/call_agent.py` |
+| 운영 엔드포인트 | `https://book-expedition-agent-c1b866.agent.be-myagent.ai/agent/v1/run` (에이전트 릴리즈 v1.2, 1 vCPU · 2 GB, API 키 필요). 채팅 입력 → 도구 호출 → 계획, 같은 `session_id`로 후속 질문 확인 (6장) | `docs/endpoint_runs/`, `scripts/call_agent.py` |
 
 ### 역할 분담의 원칙
 
@@ -293,7 +293,7 @@ Be My Agent 빌더 에이전트 "책 원정대"
 
 ### 운영 엔드포인트에서 확인한 것 (2026-12-08 19:47, 에이전트 릴리즈 v1.2 · 서버 v1.3)
 
-`POST https://book-expedition-agent-830afe.agent.be-myagent.ai/agent/v1/run`, 헤더 `x-api-key`, 본문 `{"input_value": "...", "input_type": "chat", "output_type": "chat"}`. 1~3번은 같은 대화(`session_id`)로 이어서 보냈다.
+`POST https://book-expedition-agent-c1b866.agent.be-myagent.ai/agent/v1/run`, 헤더 `x-api-key`, 본문 `{"input_value": "...", "input_type": "chat", "output_type": "chat"}`. 1~3번은 같은 대화(`session_id`)로 이어서 보냈다.
 
 | # | 입력 | 결과 | 걸린 시간 |
 |---|---|---|---|
@@ -456,7 +456,7 @@ Be My Agent 빌더 에이전트 "책 원정대"
 | # | 채울 내용 | 위치 | 상태 | 못 채우면 |
 |---|---|---|---|---|
 | A-1 | 빌더 에이전트의 사용 모델과 설정 | 4장 구성도·배포 구성 표 | **채움** — 모델·카드·지시문, 운영 엔드포인트에서 채팅 입력 → 도구 호출 → 계획 확인 (12/8 19:47) | (반드시 채움) |
-| A-2 | 운영 엔드포인트 주소 | 4장 구성도·배포 구성 표 | **채움** — `https://book-expedition-agent-830afe.agent.be-myagent.ai` (에이전트 릴리즈 v1.2, 서버 v1.3) | (반드시 채움 — 제출물) |
+| A-2 | 운영 엔드포인트 주소 | 4장 구성도·배포 구성 표 | **채움** — `https://book-expedition-agent-c1b866.agent.be-myagent.ai` (에이전트 릴리즈 v1.2, 서버 v1.3) | (반드시 채움 — 제출물) |
 | A-3 | 카카오 길찾기 실제 호출 | F4, 4장, 5장 표 | **채움** — 도보·자전거·대중교통(카카오맵)과 장소 검색은 12/8 실제 응답 확인, Playground에서 도보 17분·대중교통 19분. 자동차(카카오모빌리티)도 운영 엔드포인트에서 확인: 자동차 5분·13분 (따라 하기 2번 문장) | 자동차 구간이 추정으로 나오면 F4에 "자동차는 추정"이라고 쓴다 |
 | A-4 | 빌더를 거친 재실행 결과 (같은 문장 3회 → 같은 도구 인자·같은 결과), 세션을 이어 받는 후속 질문 | 6장 따라 하기 2번, Playground 표 아래, 일관성 표 | **채움** — 같은 `session_id`로 후속 질문 2개 이어 받음, 새 대화 4회 같은 결과 | 일관성 표의 그 줄을 지우고, 따라 하기 2번을 조건을 다 넣은 한 문장으로 바꾼다 |
 | A-5 | 배포 서버에서 새 날 첫 실행의 호출 수·응답 시간, 빌더의 도구 호출 제한 시간과 비교 | 7장 호출 수, 8장 한계 7 | **채움** — 응답 시간(31.5초, 반복 8~10초). 서버 쪽 호출 건수는 빌더에서 보이지 않아 못 셈. 빌더 제한 시간에 걸린 적 없음 | Playground 시간과 12/8 로컬 실측(161건·약 32초)만 남긴다 |

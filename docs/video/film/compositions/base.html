@@ -1,0 +1,111 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+.lp { position:absolute; left:110px; top:150px; width:600px; }
+.chip { display:inline-block; font-size:22px; font-weight:700; letter-spacing:0.08em; color:#2F62F0; background:#E8EEFF; padding:8px 16px; border-radius:999px; }
+.ttl { margin-top:26px; font-size:60px; line-height:1.18; font-weight:850; letter-spacing:-0.02em; }
+.notes { margin-top:40px; }
+.note { position:relative; font-size:31px; line-height:1.42; font-weight:500; color:#5B6474; margin-bottom:24px; padding-left:34px; }
+.note::before { content:''; position:absolute; left:0; top:17px; width:14px; height:14px; border-radius:50%; background:#2F62F0; }
+.note b { color:#1C2230; font-weight:800; }
+.card { position:absolute; left:770px; top:56px; width:1060px; height:860px; background:#FFFFFF; border-radius:28px;
+        box-shadow: 0 30px 70px rgba(40,34,20,0.16), 0 2px 0 rgba(0,0,0,0.03); overflow:hidden; }
+.hd { position:absolute; left:0; top:0; right:0; height:84px; border-bottom:1px solid #E4DFD3; display:flex; align-items:center; padding:0 32px; background:#FBFAF7; }
+.av { width:44px; height:44px; border-radius:12px; background:#2F62F0; color:#fff; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; }
+.hn { margin-left:16px; font-size:24px; font-weight:800; }
+.hs { margin-left:14px; font-size:20px; color:#9AA1AC; font-weight:500; }
+.live { margin-left:auto; font-size:20px; font-weight:700; color:#21875A; background:#E7F5EE; padding:6px 12px; border-radius:999px; }
+.vp { position:absolute; left:0; top:84px; right:0; bottom:0; overflow:hidden; }
+.th { position:absolute; left:0; top:0; width:1060px; }
+.ub { position:absolute; right:36px; max-width:720px; background:#2F62F0; color:#fff; font-size:27px; font-weight:600; line-height:38px;
+      padding:14px 26px; border-radius:24px 24px 6px 24px; white-space:normal; word-break:keep-all; }
+.ubt { display:block; }
+.ln { position:absolute; left:44px; width:980px; font-size:25px; line-height:38px; height:38px; white-space:pre; color:#2A3140; }
+.ln.h { font-weight:800; font-size:27px; color:#1C2230; }
+.ln.m { color:#8A919C; font-size:22px; }
+.mk { position:absolute; left:34px; height:38px; background:rgba(255,214,64,0.55); border-radius:6px; transform-origin:left center; }
+.lat { position:absolute; left:44px; font-size:20px; font-weight:700; color:#9AA1AC; }
+.dots { position:absolute; left:44px; width:92px; height:48px; background:#EEF0F4; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:9px; }
+.dots i { width:11px; height:11px; border-radius:50%; background:#9AA1AC; display:block; }
+
+</style>
+<div id="root" data-composition-id="base" data-width="1920" data-height="1080" data-duration="28.52">
+<div class="lp"><div id="base-chip" class="chip">기본 문장</div><div id="base-ttl" class="ttl">출발지와 책 이름,<br>한 문장이면 됩니다</div><div class="notes">
+<div id="base-n0" class="note"><b>(출발지). (빌릴 책)</b></div>
+<div id="base-n1" class="note">날짜를 빼면 <b>오늘·지금</b> 기준</div>
+<div id="base-n2" class="note"><b>A안·B안</b>과 이동 시간</div>
+<div id="base-n3" class="note">닫은 도서관은 <b>사유·출처</b>와 함께 제외</div>
+<div id="base-n4" class="note">대출 정보는 <b>전날 기준</b>, 확인 링크</div>
+</div></div>
+<div id="base-card" class="card"><div class="hd"><div class="av">책</div><div class="hn">책 원정대</div><div class="hs">Be My Agent 운영 엔드포인트 · 2026-12-11 02:32</div><div class="live">실제 응답</div></div><div class="vp"><div id="base-th" class="th" style="height:1640px"><div id="base-m1-0" class="mk" style="top:184px;width:612px"></div><div id="base-m2-0" class="mk" style="top:238px;width:501px"></div><div id="base-m2-1" class="mk" style="top:682px;width:475px"></div><div id="base-m3-0" class="mk" style="top:1012px;width:695px"></div><div id="base-m3-1" class="mk" style="top:1120px;width:614px"></div><div id="base-m3-2" class="mk" style="top:1158px;width:654px"></div><div id="base-m4-0" class="mk" style="top:1304px;width:937px"></div>
+<div id="base-u0" class="ub" style="top:36px"><span id="base-u0t" class="ubt">판교아지트. 구름빵, 어린왕자, 아몬드, 긴긴밤</span></div>
+<div id="base-d0" class="dots" style="top:130px"><i></i><i></i><i></i></div>
+<div id="base-a0-0" class="ln a0 " style="top:130px">안녕하세요, 책 원정대입니다. 계획은 아래와 같습니다.</div>
+<div id="base-a0-1" class="ln a0 h" style="top:184px">12월 11일 (금) 02:40 · 판교아지트 출발 · 반경 3km</div>
+<div id="base-a0-2" class="ln a0 h" style="top:238px">A안 · 가장 많이 빌리기 — 3권 · 이동 57분</div>
+<div id="base-a0-3" class="ln a0 " style="top:292px">1. 판교어린이도서관 · 09:00부터 이용 (02:57 도착 · 판교아지트에서 도보 17분)</div>
+<div id="base-a0-4" class="ln a0 " style="top:330px">   · 아몬드 · 긴긴밤</div>
+<div id="base-a0-5" class="ln a0 " style="top:368px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div>
+<div id="base-a0-6" class="ln a0 " style="top:406px">2. 중앙도서관(성남시) · 10:00 도착 (판교어린이도서관에서 대중교통 40분)</div>
+<div id="base-a0-7" class="ln a0 " style="top:444px">   · 어린 왕자</div>
+<div id="base-a0-8" class="ln a0 " style="top:482px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/ct</div>
+<div id="base-a0-9" class="ln a0 " style="top:536px">반납 예정 12월 25일 (휴관일 — 실제 반납일은 도서관에서 확인)</div>
+<div id="base-a0-10" class="ln a0 h" style="top:590px">확인할 점</div>
+<div id="base-a0-11" class="ln a0 " style="top:628px">· 실제 경로로 다시 재 보니 이동이 57분으로 한도 40분보다 깁니다</div>
+<div id="base-a0-12" class="ln a0 h" style="top:682px">B안 · 한 곳만 들르기 — 2권 · 이동 17분</div>
+<div id="base-a0-13" class="ln a0 " style="top:736px">1. 판교어린이도서관 · 09:00부터 이용 (02:57 도착 · 판교아지트에서 도보 17분)</div>
+<div id="base-a0-14" class="ln a0 " style="top:774px">   · 아몬드 · 긴긴밤</div>
+<div id="base-a0-15" class="ln a0 " style="top:812px">   · 지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div>
+<div id="base-a0-16" class="ln a0 " style="top:866px">반납 예정 12월 25일 (휴관일 — 실제 반납일은 도서관에서 확인) · 이 안에서 빠지는 책:</div>
+<div id="base-a0-17" class="ln a0 " style="top:904px">어린 왕자</div>
+<div id="base-a0-18" class="ln a0 h" style="top:958px">못 빌리는 책</div>
+<div id="base-a0-19" class="ln a0 " style="top:1012px">· 구름빵 — 휴관·휴실 도서관에만 있음 (판교도서관, 서현도서관)</div>
+<div id="base-a0-20" class="ln a0 h" style="top:1066px">이날 뺀 도서관</div>
+<div id="base-a0-21" class="ln a0 " style="top:1120px">· 판교도서관 — 정기 휴관 · 둘째 주 금요일 · 표준데이터</div>
+<div id="base-a0-22" class="ln a0 " style="top:1158px">· 서현도서관 — 자료실 휴실 · 매주 금요일 · 경기데이터드림</div>
+<div id="base-a0-23" class="ln a0 m" style="top:1212px">도서관마다 20분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다. 도보·대중교통 시간은 카카오맵</div>
+<div id="base-a0-24" class="ln a0 m" style="top:1250px">길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).</div>
+<div id="base-a0-25" class="ln a0 m" style="top:1304px">대출 가능 여부는 12월 10일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로</div>
+<div id="base-a0-26" class="ln a0 m" style="top:1342px">지금 상태를 확인하세요.</div>
+<div id="base-a0-27" class="ln a0 m" style="top:1396px">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는</div>
+<div id="base-a0-28" class="ln a0 m" style="top:1434px">일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-11). 임시 휴관은 반영되지 않으니 방문 전</div>
+<div id="base-a0-29" class="ln a0 m" style="top:1472px">도서관 공지를 확인하세요.</div>
+<div id="base-a0-30" class="ln a0 " style="top:1526px">어느 안으로 하시겠어요?</div>
+<div id="base-l0" class="lat" style="top:1586px">실제 응답 시간 7.4초</div>
+</div></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#base-chip",{opacity:0,y:16},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.1);
+tl.fromTo("#base-ttl",{opacity:0,y:26},{opacity:1,y:0,duration:0.55,ease:"power3.out"},0.2);
+tl.fromTo("#base-card",{opacity:0,y:40,scale:0.985},{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"},0.15);
+tl.fromTo("#base-u0",{opacity:0,scale:0.9,transformOrigin:"100% 100%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(1.6)"},0.7);
+tl.fromTo("#base-u0t",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.1,ease:"none"},0.8);
+tl.fromTo("#base-d0",{opacity:0},{opacity:1,duration:0.2},1.6);
+tl.to("#base-d0 i",{y:-6,duration:0.22,stagger:0.1,yoyo:true,repeat:3,ease:"sine.inOut"},1.7);
+tl.to("#base-d0",{opacity:0,duration:0.15},2.45);
+tl.fromTo("#base-th .a0",{opacity:0,y:10},{opacity:1,y:0,duration:0.3,stagger:0.018,ease:"power2.out"},2.6);
+tl.fromTo("#base-l0",{opacity:0},{opacity:1,duration:0.3},3.1);
+tl.fromTo("#base-n0",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},0.6);
+tl.fromTo("#base-n1",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},6.49);
+tl.fromTo("#base-m1-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},6.89);
+tl.to("#base-th",{y:-106,duration:0.8,ease:"power2.inOut"},6.39);
+tl.fromTo("#base-n2",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},10.92);
+tl.fromTo("#base-m2-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},11.32);
+tl.fromTo("#base-m2-1",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},11.57);
+tl.to("#base-th",{y:-145,duration:0.8,ease:"power2.inOut"},10.82);
+tl.fromTo("#base-n3",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},17.09);
+tl.fromTo("#base-m3-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},17.49);
+tl.fromTo("#base-m3-1",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},17.74);
+tl.fromTo("#base-m3-2",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},17.99);
+tl.to("#base-th",{y:-857,duration:0.8,ease:"power2.inOut"},16.99);
+tl.fromTo("#base-n4",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},21.73);
+tl.fromTo("#base-m4-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},22.13);
+tl.to("#base-th",{y:-884,duration:0.8,ease:"power2.inOut"},21.63);
+window.__timelines["base"] = tl;
+</script>
+</template>

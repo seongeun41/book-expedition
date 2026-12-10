@@ -1,0 +1,27 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+#root { background:#2F62F0; }
+.q { position:absolute; left:0; right:0; top:300px; text-align:center; font-size:58px; font-weight:800; color:#fff; }
+.wm { position:absolute; left:0; right:0; top:450px; display:flex; justify-content:center; align-items:center; gap:30px; }
+.ic { width:130px; height:130px; border-radius:32px; background:#fff; color:#2F62F0; font-size:74px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.nm { font-size:128px; font-weight:900; color:#fff; letter-spacing:-0.03em; }
+.cr { position:absolute; left:0; right:0; top:680px; text-align:center; font-size:28px; font-weight:600; color:rgba(255,255,255,0.85); }
+
+</style>
+<div id="root" data-composition-id="end" data-width="1920" data-height="1080" data-duration="7.62">
+<div id="end-q" class="q">"판교아지트. 구름빵, 어린왕자, 아몬드, 긴긴밤"</div><div class="wm"><div id="end-ic" class="ic">책</div><div id="end-nm" class="nm">책 원정대</div></div><div id="end-cr" class="cr">Be My Agent 공모전 출품작 · 경기도 공공도서관 283곳 · 공공데이터 + 카카오 길찾기</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#end-q",{opacity:0,y:20},{opacity:1,y:0,duration:0.6,ease:"power3.out"},0.40);
+tl.fromTo("#end-ic",{scale:0,rotation:-20},{scale:1,rotation:0,duration:0.6,ease:"back.out(1.8)"},3.39);
+tl.fromTo("#end-nm",{opacity:0,x:40},{opacity:1,x:0,duration:0.6,ease:"power3.out"},3.54);
+tl.fromTo("#end-cr",{opacity:0},{opacity:1,duration:0.8},4.39);
+window.__timelines["end"] = tl;
+</script>
+</template>

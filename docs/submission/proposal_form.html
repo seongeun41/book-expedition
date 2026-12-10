@@ -112,7 +112,7 @@ h2 { font-size: 12pt; margin: 18px 0 6px; border-bottom: 1.5px solid #111; paddi
 <tr><th>4. 사용법</th><td>
 <div class="guide">※ 심사위원이 운영 엔드포인트에서 따라 할 수 있게 순서대로 적습니다.</div>
 <div class="sub">① 호출 형식</div>
-<pre>POST https://book-expedition-agent-830afe.agent.be-myagent.ai/agent/v1/run
+<pre>POST https://book-expedition-agent-c1b866.agent.be-myagent.ai/agent/v1/run
 헤더   x-api-key: (빌더에서 발급한 심사용 API 키)
        Content-Type: application/json
 본문   {"input_value": "보낼 문장", "input_type": "chat", "output_type": "chat"}
@@ -177,7 +177,7 @@ h2 { font-size: 12pt; margin: 18px 0 6px; border-bottom: 1.5px solid #111; paddi
 <div class="scen">
 <div class="q">6) 재실행 일관성: 1)의 문장을 새 대화로 여러 번 보낸다.</div>
 <div><span class="label">기대 결과:</span> 같은 날에는 도서관·권수·도착 시각·이동 시간이 모두 같다(모델의 인사말과 굵은 글씨만 다를 수 있다).</div>
-<div class="small">실행 예: 2026-12-08 운영 엔드포인트에서 4회 모두 같은 계획. 실제 데이터 시나리오 5개 × 3회 비교 불일치 0건.</div>
+<div class="small">실행 예: 2026-12-11 운영 엔드포인트(에이전트 릴리즈 v1.3)에서 1)의 문장 3회, 계획 본문 40줄이 모두 같음(인사말만 다름). 실제 데이터 시나리오 5개 × 3회 비교 불일치 0건.</div>
 </div>
 </td></tr>
 </tbody></table>

@@ -1,0 +1,77 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+.lbl { position:absolute; left:0; right:0; top:250px; text-align:center; font-size:36px; font-weight:700; color:#5B6474; letter-spacing:0.04em; }
+.slip { position:absolute; top:360px; width:270px; height:150px; margin-left:-135px; background:#FFFDF8; border-radius:14px;
+        box-shadow:0 14px 30px rgba(60,48,20,0.16); display:flex; align-items:center; justify-content:center;
+        font-size:44px; font-weight:850; color:#1C2230; border-top:10px solid #2F62F0; }
+.map { position:absolute; left:0; top:0; width:1920px; height:1080px; }
+.pin { position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:#1C2230; border:5px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,0.2); }
+.pin.start { background:#2F62F0; width:34px; height:34px; margin:-17px 0 0 -17px; }
+.pn { position:absolute; font-size:30px; font-weight:800; color:#1C2230; white-space:nowrap; }
+.st { position:absolute; font-size:26px; font-weight:700; padding:7px 14px; border-radius:10px; white-space:nowrap; }
+.ok { background:#E3F4EA; color:#21875A; }
+.no { background:#FBE6E3; color:#D2453B; }
+.stamp { position:absolute; left:1330px; top:820px; font-size:40px; font-weight:900; color:#D2453B; border:6px solid #D2453B; padding:6px 22px; border-radius:12px; background:rgba(255,255,255,0.7); }
+
+</style>
+<div id="root" data-composition-id="hook" data-width="1920" data-height="1080" data-duration="18.31">
+<div id="hook-lbl" class="lbl">오늘 빌려 올 책</div>
+<div id="hook-s0" class="slip" style="left:540px">구름빵</div>
+<div id="hook-s1" class="slip" style="left:820px">어린 왕자</div>
+<div id="hook-s2" class="slip" style="left:1100px">아몬드</div>
+<div id="hook-s3" class="slip" style="left:1380px">긴긴밤</div>
+<svg id="hook-roads" class="map" viewBox="0 0 1920 1080"><g stroke="#D9D2C2" stroke-width="10" fill="none" stroke-linecap="round"><path d="M200 700 C 600 640, 900 600, 1750 560"/><path d="M640 330 C 760 520, 900 760, 1020 980"/><path d="M1150 300 C 1250 500, 1400 700, 1560 960"/><path d="M300 900 C 800 820, 1300 840, 1800 800"/></g></svg>
+<div id="hook-start" class="pin start" style="left:560px;top:640px"></div>
+<div id="hook-startn" class="pn" style="left:586px;top:574px">판교아지트 (출발)</div>
+<div id="hook-p0" class="pin " style="left:780px;top:520px"></div>
+<div id="hook-p0n" class="pn" style="left:806px;top:454px">판교어린이도서관</div>
+<div id="hook-p0s" class="st ok" style="left:806px;top:508px">아몬드 · 긴긴밤 대출 가능</div>
+<div id="hook-p1" class="pin " style="left:1000px;top:760px"></div>
+<div id="hook-p1n" class="pn" style="left:1026px;top:694px">판교도서관</div>
+<div id="hook-p1s" class="st no" style="left:1026px;top:748px">오늘 정기 휴관</div>
+<div id="hook-p2" class="pin " style="left:1330px;top:420px"></div>
+<div id="hook-p2n" class="pn" style="left:1356px;top:354px">중앙도서관(성남시)</div>
+<div id="hook-p2s" class="st ok" style="left:1356px;top:408px">어린 왕자 대출 가능</div>
+<div id="hook-p3" class="pin " style="left:1450px;top:720px"></div>
+<div id="hook-p3n" class="pn" style="left:1476px;top:654px">서현도서관</div>
+<div id="hook-p3s" class="st no" style="left:1476px;top:708px">오늘 자료실 휴실</div>
+<div id="hook-stamp" class="stamp">헛걸음</div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#hook-lbl",{opacity:0,y:14},{opacity:1,y:0,duration:0.5},0.6);
+tl.fromTo("#hook-s0",{opacity:0,y:-90,rotation:-12},{opacity:1,y:0,rotation:-4,duration:0.55,ease:"back.out(1.5)"},1.10);
+tl.fromTo("#hook-s1",{opacity:0,y:-90,rotation:9},{opacity:1,y:0,rotation:3,duration:0.55,ease:"back.out(1.5)"},1.52);
+tl.fromTo("#hook-s2",{opacity:0,y:-90,rotation:-6},{opacity:1,y:0,rotation:-2,duration:0.55,ease:"back.out(1.5)"},1.94);
+tl.fromTo("#hook-s3",{opacity:0,y:-90,rotation:15},{opacity:1,y:0,rotation:5,duration:0.55,ease:"back.out(1.5)"},2.36);
+tl.to("#hook-lbl",{opacity:0,duration:0.3},3.89);
+tl.to("#hook-s0",{y:-250,scale:0.62,duration:0.7,ease:"power3.inOut"},3.89);
+tl.to("#hook-s1",{y:-250,scale:0.62,duration:0.7,ease:"power3.inOut"},3.94);
+tl.to("#hook-s2",{y:-250,scale:0.62,duration:0.7,ease:"power3.inOut"},3.99);
+tl.to("#hook-s3",{y:-250,scale:0.62,duration:0.7,ease:"power3.inOut"},4.04);
+tl.fromTo("#hook-roads",{opacity:0},{opacity:1,duration:0.6},4.19);
+tl.fromTo("#hook-start",{scale:0},{scale:1,duration:0.35,ease:"back.out(2)"},4.39);
+tl.fromTo("#hook-startn",{opacity:0,x:-10},{opacity:1,x:0,duration:0.35},4.47);
+tl.fromTo("#hook-p0",{scale:0},{scale:1,duration:0.35,ease:"back.out(2)"},4.57);
+tl.fromTo("#hook-p0n",{opacity:0,x:-10},{opacity:1,x:0,duration:0.35},4.65);
+tl.fromTo("#hook-p1",{scale:0},{scale:1,duration:0.35,ease:"back.out(2)"},4.75);
+tl.fromTo("#hook-p1n",{opacity:0,x:-10},{opacity:1,x:0,duration:0.35},4.83);
+tl.fromTo("#hook-p2",{scale:0},{scale:1,duration:0.35,ease:"back.out(2)"},4.93);
+tl.fromTo("#hook-p2n",{opacity:0,x:-10},{opacity:1,x:0,duration:0.35},5.01);
+tl.fromTo("#hook-p3",{scale:0},{scale:1,duration:0.35,ease:"back.out(2)"},5.11);
+tl.fromTo("#hook-p3n",{opacity:0,x:-10},{opacity:1,x:0,duration:0.35},5.19);
+tl.fromTo("#hook-p0s",{opacity:0,scale:0.7,transformOrigin:"0% 50%"},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},7.46);
+tl.fromTo("#hook-p1s",{opacity:0,scale:0.7,transformOrigin:"0% 50%"},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},8.06);
+tl.fromTo("#hook-p2s",{opacity:0,scale:0.7,transformOrigin:"0% 50%"},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},8.66);
+tl.fromTo("#hook-p3s",{opacity:0,scale:0.7,transformOrigin:"0% 50%"},{opacity:1,scale:1,duration:0.35,ease:"back.out(2)"},9.26);
+tl.to("#hook-s0",{x:900,y:245,scale:0.55,rotation:-8,duration:0.9,ease:"power2.inOut"},13.27);
+tl.fromTo("#hook-stamp",{opacity:0,scale:1.8,rotation:-10},{opacity:1,scale:1,rotation:-6,duration:0.3,ease:"power4.in"},14.27);
+tl.to("#hook-s0",{x:"+=8",duration:0.06,yoyo:true,repeat:5},14.57);
+window.__timelines["hook"] = tl;
+</script>
+</template>

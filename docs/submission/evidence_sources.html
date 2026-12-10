@@ -1,0 +1,183 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>evidence_sources</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; font-size: 10.5pt; line-height: 1.55; color: #1c2230; }
+h1 { font-size: 18pt; margin: 0 0 8px; } h2 { font-size: 13.5pt; margin: 22px 0 8px; border-bottom: 2px solid #2f62f0; padding-bottom: 4px; }
+h3 { font-size: 11.5pt; margin: 16px 0 6px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.5pt; }
+th, td { border: 1px solid #cfd5df; padding: 5px 7px; vertical-align: top; text-align: left; }
+th { background: #eef2fb; } code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f3f5; padding: 0 3px; }
+a { color: #2f62f0; text-decoration: none; word-break: break-all; } hr { border: 0; border-top: 1px solid #ddd; margin: 18px 0; }
+tr, li { page-break-inside: avoid; }
+</style></head><body><h1>기타 증빙 자료: 외부 데이터·도구·코드의 출처와 이용 조건</h1>
+<ul>
+<li>작품: 책 원정대 (2026 비 마이 에이전트 공모전)</li>
+<li>작성 기준일: 2026-12-11. 처음 작성 2026-12-01(공식 페이지 직접 열람), 개정 2026-12-02(서비스는 공공데이터만 사용, D26), 2026-12-08(경기도 283곳으로 확장, 카카오 길찾기 연결, 서버 안 주간 갱신, D34·D35), 2026-12-10(운영 서버 v1.3 기준으로 전체 정리), 2026-12-11(운영 서버 v1.4 · 에이전트 릴리즈 v1.3, 정보나루 하루 상한 30,000건).</li>
+<li>표기 원칙: 공식 페이지나 실제 응답으로 확인한 내용만 적었다. 확인하지 못한 항목은 "미확인"으로 두었다. 출처 URL을 항목마다 달았다.</li>
+<li>공통 원칙</li>
+<li>도서관 정보는 공공데이터(전국도서관표준데이터, 도서관 정보나루, 경기데이터드림)를 먼저 쓴다. 공공데이터 어디에도 자료실 시간이 없는 도서관 1곳만, 도서관 홈페이지의 이용시간 안내를 사람이 확인한 값을 쓴다 (3-1장).</li>
+<li>같은 조회는 캐시에서 꺼내고, 하루 호출 수에 우리 쪽 상한을 둔다.</li>
+<li>API 키는 기획서·영상·저장소에 넣지 않는다. 운영 서버에는 빌더 시크릿으로만 넣고, 로그와 오류 문구에서 가린다.</li>
+</ul>
+<h2>한눈에 보기 (운영 서버 v1.4 · 에이전트 릴리즈 v1.3, 2026-12-11 기준)</h2>
+<table><thead><tr><th>#</th><th>출처</th><th>서비스에서 쓰는가</th><th>쓰는 곳</th></tr></thead><tbody>
+<tr><td>1</td><td>전국도서관표준데이터 (공공데이터포털)</td><td>쓴다</td><td>도서관 목록·좌표·정기 휴관·대출 한도·홈페이지 링크 (서버 이미지에 포함)</td></tr>
+<tr><td>2</td><td>도서관 정보나루 API (국립중앙도서관)</td><td>쓴다</td><td>책 검색, 소장·대출 가능 조회, 자료실 시간 4곳</td></tr>
+<tr><td>2-1</td><td>경기데이터드림 경기도 공공도서관 현황 API</td><td>쓴다</td><td>자료실 시간·자료실 휴관일 278곳 (서버가 주 1회 다시 받음)</td></tr>
+<tr><td>3</td><td>성남시도서관 홈페이지 (snlib.go.kr)</td><td><b>쓰지 않는다</b></td><td>2026-12-01 시험 열람만, 서비스·배포 이미지에 없음</td></tr>
+<tr><td>3-1</td><td>양주시 도서관 홈페이지 (장흥작은도서관 이용시간 안내)</td><td>쓴다 (1곳, 사람이 확인한 값)</td><td>자료실 시간·휴실 요일 1곳</td></tr>
+<tr><td>4</td><td>카카오맵 REST API (카카오 디벨로퍼스)</td><td>쓴다</td><td>출발지 장소 검색, 도보·자전거·대중교통 길찾기</td></tr>
+<tr><td>4-1</td><td>카카오모빌리티 길찾기 API</td><td>쓴다</td><td>자동차 길찾기</td></tr>
+<tr><td>5</td><td>톡캘린더·카카오톡 나에게 보내기 (PlayMCP)</td><td><b>쓰지 않는다</b></td><td>확장안</td></tr>
+<tr><td>6</td><td>파이썬 패키지 (holidays, mcp 등)</td><td>쓴다</td><td>공휴일 판정, MCP 서버, HTTP 호출</td></tr>
+<tr><td>7</td><td>OpenStreetMap Nominatim</td><td>쓴다 (고정 파일)</td><td>비상용 출발지 4곳 좌표</td></tr>
+<tr><td>8</td><td>Be My Agent 빌더·제공 모델</td><td>쓴다</td><td>에이전트·MCP 서버 배포, 대화 모델</td></tr>
+</tbody></table>
+<hr>
+<h2>1. 전국도서관표준데이터</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>지방자치단체, 교육청 (페이지 표기 기준)</td></tr>
+<tr><td>출처 URL</td><td><a href="https://www.data.go.kr/data/15013109/standard.do">https://www.data.go.kr/data/15013109/standard.do</a></td></tr>
+<tr><td>쓰는 데이터</td><td>경기도 공공도서관 305행 중 정보나루 도서관과 맞춘 283곳의 이름, 위치(좌표), 주소, 정기 휴관일, 운영시간, 대출 권수·기간, 홈페이지 주소</td></tr>
+<tr><td>용도</td><td>도서관 목록(<code>data/processed/std_gyeonggi.json</code>, <code>library_master.json</code>), 정기 휴관 규칙 해석의 입력, 결과에 붙이는 도서관 홈페이지 <b>링크</b></td></tr>
+<tr><td>이용허락범위(라이선스)</td><td>미확인. 2026-12-01 재열람: 페이지에는 "이용허락범위 안내" 링크 문구만 있고 조건 본문·공공누리 유형은 나오지 않음</td></tr>
+<tr><td>이용 조건</td><td>세부 조건 문구는 페이지에서 확인되지 않음 (2026-12-01 재열람). 페이지 하단에 "출처: 공공데이터포털(<a href="https://www.data.go.kr">https://www.data.go.kr</a>)" 표기</td></tr>
+<tr><td>일반 안내 (참고)</td><td>공공데이터포털 이용 안내 페이지에 "국민은 누구나 ... 제약없이 활용할 수 있습니다"라는 일반 문구가 있음. 출처: <a href="https://www.data.go.kr/ugs/selectPublicDataUseGuideView.do">https://www.data.go.kr/ugs/selectPublicDataUseGuideView.do</a> . 단, 공공누리 유형별 조건은 여기서 확인되지 않음</td></tr>
+<tr><td>갱신 주기</td><td>연간 (페이지 표기)</td></tr>
+<tr><td>기준일</td><td>등록일 2019-06-21, 수정일 2026-05-11 (페이지 표기)</td></tr>
+<tr><td>호출 한도</td><td>해당 없음 (파일 다운로드)</td></tr>
+<tr><td>확인한 날짜</td><td>2026-12-01 (페이지), 2026-12-08 (경기도 행 가공)</td></tr>
+<tr><td>우리 쪽 준수 방법</td><td>원본 파일은 <code>data/raw/</code>에 두고 저장소에 넣지 않는다. 가공본만 <code>data/processed/</code>에 둔다. 결과 끝 문구와 기획서에 출처("전국도서관표준데이터")를 쓴다</td></tr>
+</tbody></table>
+<hr>
+<h2>2. 도서관 정보나루 API (국립중앙도서관)</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>국립중앙도서관 (페이지 저작권 표기: "© National Library of Korea. All rights reserved.")</td></tr>
+<tr><td>출처 URL</td><td><a href="https://www.data4library.kr/">https://www.data4library.kr/</a> (메인), <a href="https://www.data4library.kr/apiUtilization">https://www.data4library.kr/apiUtilization</a> (API 이용 안내)</td></tr>
+<tr><td>엔드포인트</td><td>libSrch, srchBooks, libSrchByBook, bookExist (<code>http://data4library.kr/api/</code>, <code>format=json</code>)</td></tr>
+<tr><td>쓰는 데이터</td><td>도서 검색 결과(ISBN), 소장 도서관 목록, 도서별 소장·대출 가능 여부, 도서관 정보(libSrch)의 운영시간 안내</td></tr>
+<tr><td>용도</td><td>반경 안 후보 도서관의 소장·대출 가능 조회 (대출 가능 여부는 전날 기준 값으로 표시). 경기데이터드림에 자료실 시간이 없는 4곳(수내도서관, 고암작은도서관, 화성동탄중앙도서관, 모담도서관)의 자료실 시간. 이 중 '자료실' 표시가 없는 3곳은 도서관 홈페이지의 자료실 시간과 같은지 사람이 확인한 뒤에만 쓴다 (D34)</td></tr>
+<tr><td>이용허락범위</td><td>미확인. 2026-12-01 재열람: 메인 푸터의 '이용약관'·'개인정보처리방침' 링크는 <code>javascript:void(0)</code>뿐이라 약관 본문에 도달하지 못함. API 이용 안내 페이지에도 출처 표시 의무 문구 없음</td></tr>
+<tr><td>호출 한도</td><td>서버 IP를 등록하지 않은 인증키는 하루 500건: 2026-12-08 실제 응답 "1일 500건 이상 요청 시 IP 등록이 필요합니다. 등록 후 IP를 확인하시기 바랍니다."로 확인. 2026-12-08 운영 서버 IP를 인증키에 등록했고, 같은 날 저녁부터 운영 서버의 조회가 성공했다. 서버는 IP 등록 뒤 하루 상한을 30,000건으로 둔다(<code>D4L_DAILY_LIMIT</code>, 서버 릴리즈 v1.4). 상한을 넘으면 오류 대신 "오늘 조회 한도를 다 썼다"는 안내를 돌려준다</td></tr>
+<tr><td>인증키</td><td>회원가입 후 인증키 신청·발급 (API 이용 안내 페이지 표기). 운영 서버에는 빌더 시크릿 <code>DATA4LIBRARY_API_KEY</code>로 넣음</td></tr>
+<tr><td>공지 확인</td><td>"[공지] 2026년 12월 데이터 수집 중단 및 변동 기관 안내"(2026-12-01, <a href="https://www.data4library.kr/noticeV?cn=255">https://www.data4library.kr/noticeV?cn=255</a>). 중단 기관: 과천시정보과학도서관·춘천시립·세종평생교육학습관·함안군립·당진시립. 경기도에서는 과천시정보과학도서관이 해당한다. 이 도서관은 283곳에 들어 있어, 수집이 중단되면 소장·대출 정보가 갱신되지 않거나 빠질 수 있다 (2026-12-10 기준 정보나루 응답을 그대로 쓴다)</td></tr>
+<tr><td>확인한 날짜</td><td>2026-12-01 (페이지), 2026-12-08 (한도 응답, IP 등록)</td></tr>
+<tr><td>우리 쪽 준수 방법</td><td>캐시: 대출 가능 여부(bookExist)는 하루, 자주 바뀌지 않는 조회(책 제목 → ISBN, 소장 도서관, 도서관 목록)는 7일. 오류 응답은 캐시하지 않는다. 동시 호출은 3건까지(<code>D4L_CONCURRENCY</code>, API 이용 안내에 초당 제한 표기가 없어 보수적으로 정함). 우리 쪽 상한: 하루 상한 <code>D4L_DAILY_LIMIT</code>(기본 500)의 60%(300건)를 넘으면 반경 확장 계산을 건너뛰고, 상한에 닿으면 조회를 멈추고 안내 문구를 보여 준다. 키는 로그·출력에서 가린다</td></tr>
+</tbody></table>
+<hr>
+<h2>2-1. 경기데이터드림 — 경기도 공공도서관 현황 OpenAPI (TBGGIBLLBR)</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>경기도 (AI미래행정과). 공공데이터포털 등록 15058952 (LINK 유형 → 경기데이터드림)</td></tr>
+<tr><td>출처 URL</td><td><a href="https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=KTXJ3XFDM1HBT2VTU8X431363607&amp;infSeq=1">https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=KTXJ3XFDM1HBT2VTU8X431363607&amp;infSeq=1</a> , 호출 <a href="https://openapi.gg.go.kr/TBGGIBLLBR">https://openapi.gg.go.kr/TBGGIBLLBR</a></td></tr>
+<tr><td>쓰는 데이터</td><td>도서관별 자료실 운영시간(<code>RECSROOM_OPEN_TM_INFO</code>), 자료실 휴관일(<code>RECSROOM_REST_DE_INFO</code>), 열람실 운영시간·휴관일(<code>READROOM_*</code>)</td></tr>
+<tr><td>용도</td><td>책을 빌릴 수 있는 시간(자료실)과 열람실 시간을 나눠 판정. 283곳 중 278곳의 자료실 시간 출처 (decisions.md D23·D34)</td></tr>
+<tr><td>이용 조건</td><td>공공데이터포털 표기: 이용허락범위 제한 없음, 개발단계 자동승인 (2026-12-01 확인). 경기데이터드림 이용약관(<a href="https://data.gg.go.kr/portal/termsPolicyPage.do">https://data.gg.go.kr/portal/termsPolicyPage.do</a>, 2026-12-01 열람): 제12조 ③ "저작자 및 출처 표시 조건으로 자유이용을 허락함을 원칙". 제12조 ④ 제3자 저작권 데이터는 그 저작권자 조건을 따름. 제12조 ⑤ 검색결과 노출 시 경기도 공공데이터를 사용한 결과임을 명시. 제12조 ⑥ 경기도 명시적 승인 없이 상업적 사용 금지. 제9조 인증Key 타인 공유 금지. <b>공공누리 유형: 미확인</b>. 호출 한도: 미확인</td></tr>
+<tr><td>해석 메모</td><td>우리 용도(공모전 출품, 상업적 사용 아님)는 제12조 ⑤·⑥과 맞는다. 모든 결과 끝 문구("휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 … 기준")와 휴실 사유("…(경기데이터드림 자료실 휴관일)")로 경기도 데이터 사용 결과임을 표시한다. 마켓플레이스 유료 상품 등 상업적 사용을 하게 되면 경기도의 승인을 먼저 받는다</td></tr>
+<tr><td>인증</td><td>경기데이터드림 인증키. 운영 서버에는 빌더 시크릿 <code>GG_DATA_API_KEY</code>로 넣음 (주간 갱신용)</td></tr>
+<tr><td>갱신</td><td>서버가 뜬 뒤 5분, 그 뒤 7일마다 다시 받아 자료실 시간 파일을 바꾼다 (<code>src/bookexp/refresh.py</code>, D35). 받기에 실패하면 이전 파일을 그대로 쓴다. 경기도 전체를 페이지 단위로 받으며, 페이지 사이에 1초 간격을 둔다</td></tr>
+<tr><td>확인한 날짜</td><td>2026-12-01 (약관), 2026-12-08 (경기도 전체 가공, 278곳 짝지음)</td></tr>
+</tbody></table>
+<hr>
+<h2>3. 성남시도서관 홈페이지 (snlib.go.kr) — <b>서비스에 쓰지 않음 (D26, 2026-12-02)</b></h2>
+<p>이 출처는 약관 제17조 ⑥(정보의 제3자 제공 금지) 때문에 서비스와 데이터 갱신에서 쓰지 않는다. 아래 표는 2026-12-01 시험 열람 기록이다. 도서관의 승낙을 받기 전에는 다시 열람·저장하지 않는다. 저장소에 남은 시험 결과(<code>sources/snlib.yaml</code>, <code>data/manual/closures/</code>, <code>data/processed/closures/</code>)와 그 코드(<code>snlib.py</code>, <code>crawl_snlib.py</code>)는 배포 이미지에 넣지 않는다 (<code>.dockerignore</code>).</p>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>성남시도서관 (공공도서관 18곳)</td></tr>
+<tr><td>출처 URL</td><td><a href="https://www.snlib.go.kr">https://www.snlib.go.kr</a> (포털)</td></tr>
+<tr><td>시험 때 본 데이터</td><td>도서관 달력의 전체휴관일·자료실휴관(휴실일) 표시, 월별 "휴관안내" 공지의 제목·게시일·URL과 날짜별 범위, 이용시간 페이지의 대출 자료실 운영시간·매주 휴실 요일</td></tr>
+<tr><td>시험 목적</td><td>정기 규칙만으로는 잡히지 않는 자료실 휴실·임시 휴관을 판정에 넣을 수 있는지 확인. 서비스에는 반영하지 않았다</td></tr>
+<tr><td>robots.txt</td><td><code>User-agent: *</code> / <code>Disallow: /</code> (전체 경로 금지, 2026-12-01 확인)</td></tr>
+<tr><td>시험 열람</td><td>2026-12-01 하루, 공개 페이지(이용시간·달력·휴관 공지) 약 75건을 열람했다. 12/2 약관 제17조 ⑥을 확인하고 중단했다</td></tr>
+<tr><td>저장·전재</td><td>공지·페이지 원문은 저장소에 넣지 않았다. 날짜·범위·게시일·URL과 운영시간 값만 시험 기록 파일에 남아 있고, 서비스는 이 파일들을 읽지 않는다</td></tr>
+<tr><td>시험 결과</td><td>공공데이터 판정과 대조했을 때, 공공데이터가 놓치는 정기 휴실은 수내도서관 2일(12/4·12/18)이었다 (<code>decisions.md</code> D26). 이 도서관에는 결과에 확인 경고를 붙인다</td></tr>
+<tr><td>이용 조건</td><td>이용약관(<a href="https://www.snlib.go.kr/intro/40026/contents.do">https://www.snlib.go.kr/intro/40026/contents.do</a>, 2026-12-01 열람, 2012-01-01 시행): 제14조 ① 사이트 서비스 저작권은 도서관 귀속. 제17조 ④ 도서관 사전 승낙 없이 서비스를 이용한 영리행위 금지. <b>제17조 ⑥ 서비스로 얻은 정보를 도서관 사전 승낙 없이 복사·복제·변경·번역·출판·방송 등으로 사용하거나 타인에게 제공할 수 없음.</b></td></tr>
+<tr><td>약관 처리</td><td>제17조 ⑥과 충돌하므로 서비스에 쓰지 않기로 했다 (사용자 결정 D26, 2026-12-02). 결과에는 홈페이지 정보를 싣지 않고 "임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요"를 붙인다</td></tr>
+</tbody></table>
+<hr>
+<h2>3-1. 도서관 홈페이지 이용시간 안내 — 사람이 확인한 값 1곳 (D34, 2026-12-08)</h2>
+<p>경기데이터드림·정보나루 어디에도 자료실 시간이 없는 도서관은 283곳 중 1곳(장흥작은도서관, 양주시)이었다. 이 1곳만 도서관 홈페이지의 이용시간 안내를 사람이 읽고 확인한 값을 쓴다. 페이지를 자동으로 해석하지 않는다.</p>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>대상</td><td>장흥작은도서관 (양주시) 1곳</td></tr>
+<tr><td>출처 URL</td><td><a href="https://www.libyj.go.kr/jhlib/menu/10723/contents/40041/contents.do">https://www.libyj.go.kr/jhlib/menu/10723/contents/40041/contents.do</a></td></tr>
+<tr><td>쓰는 값</td><td>자료실 운영시간(9:00~18:00), 매주 휴실 요일(금요일). 표준데이터의 09:00~22:00은 열람실 시간이라 대출 판정에 쓰지 않는다</td></tr>
+<tr><td>보관</td><td><code>sources/homepage_hours.yaml</code>에 값과 확인 때 본 원문 문장 한 줄만 둔다. 페이지 원문은 저장하지 않는다</td></tr>
+<tr><td>점검</td><td>서버가 주 1회(<code>refresh.py</code>) 그 페이지를 한 번 받아, 적어 둔 원문 문장이 그대로 있는지만 본다. 없으면 "다시 확인 필요"로 기록하고 값은 바꾸지 않는다 (사람이 확인한 뒤 고침). 요청 간격 1.5초, 하루 캐시. robots.txt가 막은 주소는 받지 않는다</td></tr>
+<tr><td>결과 표기</td><td>이 값을 쓴 결과에는 끝 문구에 "(공공데이터에 없는 일부 도서관은 도서관 홈페이지)"를 붙인다</td></tr>
+<tr><td>이용 조건</td><td>양주시 도서관 통합 홈페이지 이용약관에 성남과 같은 취지의 조항이 있다: 회원은 서비스로 얻은 정보를 도서관 사전 승낙 없이 타인에게 제공할 수 없다 (2026-12-08 확인)</td></tr>
+<tr><td>처리</td><td>공모전 출품(비상업, 1곳의 이용시간)에는 사용하되, 마켓플레이스에 공개하게 되면 그 전에 양주시 도서관에 이용 승낙을 직접 요청한다 (사용자 결정 2026-12-08). 승낙을 받지 못하면 이 값을 쓰지 않는다(<code>use: false</code>)</td></tr>
+<tr><td>참고 (쓰지 않는 값)</td><td>같은 파일에 고암작은도서관·동탄다원이음터도서관·화성동탄중앙도서관·모담도서관의 확인값도 있으나 <code>use: false</code>다. 이 4곳은 공공데이터(정보나루·경기데이터드림) 값을 쓰고, 홈페이지 값은 정보나루 값이 자료실 시간인지 맞춰 보는 데만 썼다</td></tr>
+</tbody></table>
+<hr>
+<h2>4. 카카오맵 REST API (카카오 디벨로퍼스)</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>카카오</td></tr>
+<tr><td>출처 URL</td><td><a href="https://developers.kakao.com/docs/ko/kakaomap/rest-api">https://developers.kakao.com/docs/ko/kakaomap/rest-api</a> , 사용 조건 <a href="https://developers.kakao.com/docs/ko/kakaomap/common">https://developers.kakao.com/docs/ko/kakaomap/common</a> (2026-12-08 열람)</td></tr>
+<tr><td>엔드포인트</td><td>키워드 장소 검색 <code>GET <a href="https://dapi.kakao.com/v2/local/search/keyword.json">https://dapi.kakao.com/v2/local/search/keyword.json</a></code>, 대중교통 길찾기 <code>/v2/routing/publictraffic</code>, 도보 길찾기 <code>/v2/routing/walk</code>, 자전거 길찾기 <code>/v2/routing/bicycle</code></td></tr>
+<tr><td>인증</td><td><code>Authorization: KakaoAK {REST API 키}</code>. 운영 서버에는 빌더 시크릿 <code>KAKAO_REST_API_KEY</code>로 넣음. 서버가 직접 부르고, 키는 밖으로 내지 않는다</td></tr>
+<tr><td>쓰는 데이터</td><td>출발지 이름 → 좌표(경기도 안 결과를 먼저 고름), 고른 안의 구간별 도보·자전거·대중교통 소요 시간</td></tr>
+<tr><td>용도</td><td>계획 탐색은 직선거리 추정으로 하고, 고른 안만 카카오 길찾기로 다시 잰다. 길찾기에 실패한 구간은 추정으로 돌아가며 결과에 "추정"이라고 표시한다</td></tr>
+<tr><td>실제 호출 확인</td><td>2026-12-08 운영 서버에서 확인: 판교아지트 → 판교어린이도서관 도보 17분, 중앙도서관(성남시) 대중교통 33분 (기획서 6장 운영 엔드포인트 시험)</td></tr>
+<tr><td>호출 한도</td><td>수치 미확인. 사용 조건 문서 기준: 월간·일간 쿼터가 있고, 무료 쿼터는 개발자 계정에서 처음 카카오맵을 켠 앱 하나에만 제공. 소진 시 HTTP 400, 에러 코드 -10. 2026-07-21부터 사용 방법·무료 쿼터 방식이 바뀌었다는 안내가 있음 (세부 미확인)</td></tr>
+<tr><td>이용 약관</td><td>미확인 (개발 문서만 열람. 약관 목록 URL <a href="https://developers.kakao.com/terms">https://developers.kakao.com/terms</a> 는 2026-12-01에 404)</td></tr>
+<tr><td>우리 쪽 준수 방법</td><td>하루 캐시(같은 날 같은 구간·같은 검색어는 다시 부르지 않음), 실패는 캐시하지 않음, 서버가 하루 4,000건에서 스스로 멈추고 그 뒤 구간은 추정. 키는 로그에서 가린다. 결과 각주에 시간 출처("카카오맵")를 표시한다</td></tr>
+</tbody></table>
+<hr>
+<h2>4-1. 카카오모빌리티 길찾기 API (자동차 이동 시간, D27)</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>카카오모빌리티</td></tr>
+<tr><td>출처 URL</td><td><a href="https://developers.kakaomobility.com/guide/navi-api/directions.html">https://developers.kakaomobility.com/guide/navi-api/directions.html</a> , <a href="https://developers.kakaomobility.com/guide/navi-api/future.html">https://developers.kakaomobility.com/guide/navi-api/future.html</a> , 가격 <a href="https://developers.kakaomobility.com/price/">https://developers.kakaomobility.com/price/</a> (2026-12-02 열람)</td></tr>
+<tr><td>엔드포인트</td><td>자동차 길찾기 <code>GET <a href="https://apis-navi.kakaomobility.com/v1/directions">https://apis-navi.kakaomobility.com/v1/directions</a></code>, 미래 운행 정보 길찾기 <code>GET …/v1/future/directions</code> (<code>departure_time</code> = YYYYMMDDHHMM). 응답 <code>routes[].summary.duration</code>(초)·<code>distance</code>(m)</td></tr>
+<tr><td>인증</td><td>카카오맵과 같은 REST API 키 (<code>KakaoAK</code>, 빌더 시크릿 <code>KAKAO_REST_API_KEY</code>)</td></tr>
+<tr><td>쓰는 데이터</td><td>자동차 구간 소요 시간·거리만</td></tr>
+<tr><td>실제 호출 확인</td><td>2026-12-08 운영 서버에서 확인: "판교어린이도서관 들렀다가 중앙도서관, 자동차" → 판교아지트 → 판교어린이도서관 5분, → 중앙도서관 13분 (카카오모빌리티)</td></tr>
+<tr><td>호출 한도</td><td>일일 무료 제공량: 자동차 길찾기 10,000건, 미래 운행 정보 5,000건 ("추후 변경될 수 있음"). 초과 시 건당 과금 (가격 페이지). 무료 쿼터 안이면 바로 쓸 수 있다는 데브톡 담당자 답변 확인</td></tr>
+<tr><td>이용 약관</td><td>미확인 (가격·가이드 페이지만 열람)</td></tr>
+<tr><td>우리 쪽 준수 방법</td><td>하루 캐시(<code>data/processed/cache/kakao/{날짜}/</code>), 같은 날 같은 구간 0건, 실패는 캐시하지 않음, 하루 4,000건(무료 제공량보다 낮게)을 넘으면 추정으로 돌아감, 키는 로그에서 가림</td></tr>
+</tbody></table>
+<hr>
+<h2>5. 톡캘린더 · 카카오톡 나에게 보내기 (PlayMCP 도구) — <b>쓰지 않음</b></h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공 기관</td><td>카카오 (PlayMCP 도구, <a href="https://playmcp.kakao.com/">https://playmcp.kakao.com/</a>)</td></tr>
+<tr><td>상태</td><td><b>운영 에이전트(릴리즈 v1.3)에 연결하지 않았다.</b> 서버는 결과를 옮겨 적기 쉬운 메모(200자 이내)와 일정 내용을 글로 돌려주기만 하고, 등록·전송은 하지 않는다. 기획서에는 확장안으로 적었다</td></tr>
+<tr><td>연결하게 되면</td><td>사용자가 명시적으로 고른 경우에만 등록·전송한다. 메시지 본문에 개인정보를 넣지 않는다. 그 전에 이용 약관·호출 한도·인증 방식을 확인해 이 문서에 추가한다 (지금은 미확인)</td></tr>
+</tbody></table>
+<hr>
+<h2>6. 파이썬 패키지 (서버 코드가 쓰는 외부 코드)</h2>
+<p>버전은 <code>requirements.txt</code>에 고정했다 (재실행 일관성). 라이선스는 설치된 패키지의 메타데이터로 확인했다 (2026-12-10).</p>
+<table><thead><tr><th>패키지</th><th>버전</th><th>라이선스</th><th>용도</th><th>출처</th></tr></thead><tbody>
+<tr><td>holidays</td><td>0.109</td><td>MIT</td><td>한국 법정공휴일 판정 (정기 휴관 규칙의 "법정공휴일", "설 연휴" 등). 실행 중 네트워크 호출 없음</td><td><a href="https://pypi.org/project/holidays/">https://pypi.org/project/holidays/</a></td></tr>
+<tr><td>mcp</td><td>2.3.0</td><td>MIT</td><td>MCP 서버 (도구 5개)</td><td><a href="https://modelcontextprotocol.io">https://modelcontextprotocol.io</a></td></tr>
+<tr><td>httpx</td><td>0.29.0</td><td>BSD-3-Clause</td><td>정보나루·경기데이터드림·카카오 API 호출</td><td><a href="https://github.com/encode/httpx">https://github.com/encode/httpx</a></td></tr>
+<tr><td>pydantic</td><td>2.14.4</td><td>MIT</td><td>도구 입력·출력 형식 검사</td><td><a href="https://github.com/pydantic/pydantic">https://github.com/pydantic/pydantic</a></td></tr>
+<tr><td>PyYAML</td><td>6.0.4</td><td>MIT</td><td>설정·확인값 파일 읽기</td><td><a href="https://pyyaml.org/">https://pyyaml.org/</a></td></tr>
+<tr><td>beautifulsoup4</td><td>4.15.0</td><td>MIT</td><td>2026-12-01 성남 홈페이지 시험 코드(<code>snlib.py</code>)에서만 사용. 이 코드는 배포 이미지에 넣지 않는다 (3장)</td><td><a href="https://www.crummy.com/software/BeautifulSoup/">https://www.crummy.com/software/BeautifulSoup/</a></td></tr>
+<tr><td>pytest</td><td>9.2.0</td><td>MIT</td><td>테스트 (서버 이미지에는 쓰지 않음)</td><td><a href="https://docs.pytest.org/">https://docs.pytest.org/</a></td></tr>
+</tbody></table>
+<hr>
+<h2>7. OpenStreetMap Nominatim (비상용 출발지 좌표)</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공</td><td>OpenStreetMap Foundation (공개 서버 nominatim.openstreetmap.org)</td></tr>
+<tr><td>출처 URL</td><td><a href="https://operations.osmfoundation.org/policies/nominatim/">https://operations.osmfoundation.org/policies/nominatim/</a></td></tr>
+<tr><td>쓰는 데이터·용도</td><td>저장된 출발지 4곳(판교아지트·판교역·정자역·서현역)의 좌표. 2026-12-01에 한 번 조회해 <code>data/origins.json</code>에 고정했다 (decisions.md D31). 이 4곳 이름이 오면 저장된 좌표를 쓰고, 그 밖의 출발지는 카카오 장소 검색(4장)으로 찾는다. <b>서비스 실행 중에는 Nominatim을 호출하지 않는다</b></td></tr>
+<tr><td>이용 조건</td><td>요청 빈도 최대 초당 1회. 애플리케이션 식별 필요(HTTP 기본 User-Agent 불인정). 결과 캐시 필수. 같은 쿼리 반복·체계적 쿼리 금지</td></tr>
+<tr><td>라이선스</td><td>ODbL. 출처 표시 필요 (© OpenStreetMap 기여자)</td></tr>
+<tr><td>확인한 날짜</td><td>2026-12-01</td></tr>
+<tr><td>우리 쪽 준수 방법</td><td>4곳을 1초 이상 간격으로 한 번만 조회하고 결과를 파일로 고정했다. User-Agent에는 일반 클라이언트 이름만 적었다. 기획서 5장 표와 <code>data/origins.json</code>에 "OpenStreetMap Nominatim (ODbL), © OpenStreetMap 기여자"로 출처를 표기했다</td></tr>
+</tbody></table>
+<hr>
+<h2>8. Be My Agent 빌더와 제공 모델</h2>
+<table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody>
+<tr><td>제공</td><td>카카오 (공모전 제공 빌더, <a href="https://builder.be-myagent.ai">https://builder.be-myagent.ai</a>)</td></tr>
+<tr><td>쓰는 것</td><td>MCP 서버 배포(Git 소스 빌드, 서버 릴리즈 v1.4, 4 vCPU · 8 GB), 에이전트 구성·배포(에이전트 릴리즈 v1.3, 2 vCPU · 4 GB), 운영 엔드포인트, 시크릿 보관</td></tr>
+<tr><td>모델</td><td>빌더 에이전트 카드의 운영자 제공 모델(claude-sonnet-5-5). 별도 모델 키를 넣지 않았다</td></tr>
+<tr><td>모델의 역할</td><td>사용자 문장을 도구 입력으로 바꾸고, 도구 결과를 그대로 전달한다. 어디를 언제 갈지는 서버의 솔버가 정한다</td></tr>
+<tr><td>이용 조건</td><td>공모전 규칙과 빌더 안내를 따른다</td></tr>
+</tbody></table>
+<hr>
+<h2>9. 확인하지 못한 항목</h2>
+<ol>
+<li>전국도서관표준데이터 이용허락범위(공공누리 유형): 페이지에 조건 본문이 없어 미확인</li>
+<li>정보나루 이용약관 본문과 출처 표시 의무(메인 링크가 <code>javascript:void(0)</code>), 서버 IP 등록 뒤 하루 한도의 공식 수치: 미확인. 서버는 하루 30,000건을 상한으로 두고, 넘으면 안내 문장을 돌려준다</li>
+<li>경기데이터드림 공공누리 유형과 호출 한도: 미확인 (이용약관 제12조는 확인)</li>
+<li>카카오맵 REST API·카카오모빌리티 이용 약관 본문, 카카오맵 쿼터 수치와 2026-07-21 변경 세부: 미확인 (개발 문서·가격 페이지는 확인)</li>
+<li>톡캘린더·나에게 보내기: 쓰지 않으므로 확인하지 않았다</li>
+<li>장흥작은도서관(양주시) 이용 승낙: 아직 요청하지 않았다. 마켓플레이스 공개 전에 요청한다 (3-1장)</li>
+</ol></body></html>

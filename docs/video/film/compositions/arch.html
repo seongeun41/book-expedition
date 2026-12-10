@@ -1,0 +1,48 @@
+<template>
+<style>
+
+@font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
+
+#root { position:absolute; inset:0; background:#F3EFE6; font-family:'NotoKR', sans-serif; color:#1C2230; overflow:hidden; }
+
+.nd { position:absolute; top:250px; width:400px; height:250px; background:#fff; border-radius:24px; box-shadow:0 20px 50px rgba(40,34,20,0.12); padding:30px 34px; }
+.nd h3 { font-size:34px; font-weight:850; }
+.nd p { margin-top:12px; font-size:24px; line-height:1.5; color:#5B6474; font-weight:500; }
+.nd .tag { display:inline-block; font-size:20px; font-weight:800; letter-spacing:0.06em; color:#2F62F0; background:#E8EEFF; padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+.nd.main { border:4px solid #2F62F0; }
+.ar { position:absolute; top:368px; height:6px; background:#1C2230; border-radius:3px; transform-origin:left center; }
+.ar::after { content:''; position:absolute; right:-4px; top:-8px; border-left:16px solid #1C2230; border-top:11px solid transparent; border-bottom:11px solid transparent; }
+.ds { position:absolute; top:650px; height:110px; width:390px; background:#FFFDF8; border:2px solid #E4DFD3; border-radius:18px; padding:18px 24px; }
+.ds b { display:block; font-size:27px; font-weight:800; }
+.ds span { display:block; margin-top:6px; font-size:21px; color:#5B6474; }
+.vl { position:absolute; left:958px; top:500px; width:5px; height:120px; background:#9AA1AC; transform-origin:top center; }
+.hl { position:absolute; left:220px; top:620px; width:1480px; height:5px; background:#9AA1AC; transform-origin:center; }
+
+</style>
+<div id="root" data-composition-id="arch" data-width="1920" data-height="1080" data-duration="13.22">
+<div id="arch-n0" class="nd" style="left:120px"><div class="tag">사용자</div><h3>대화창</h3><p>"판교아지트. 구름빵, 어린왕자, 아몬드, 긴긴밤"</p></div>
+<div id="arch-n1" class="nd" style="left:760px"><div class="tag">Be My Agent</div><h3>에이전트</h3><p>문장을 해석해 도구에 넘김<br>도구 결과를 그대로 전달 · claude-sonnet-5-5</p></div>
+<div id="arch-ar1" class="ar" style="left:640px;width:96px"></div>
+<div id="arch-n2" class="nd main" style="left:1400px"><div class="tag">MCP 서버 v1.4</div><h3>책 원정대 서버</h3><p>책 해석 · 소장 조회 · 휴관 판정<br>솔버(어디를 어떤 순서로)</p></div>
+<div id="arch-ar2" class="ar" style="left:1280px;width:96px"></div>
+<div id="arch-vl" class="vl" style="left:1598px;top:500px"></div>
+<div id="arch-d0" class="ds" style="left:120px"><b>도서관 정보나루</b><span>책 검색 · 소장 · 대출 가능(전날 기준)</span></div>
+<div id="arch-d1" class="ds" style="left:550px"><b>전국도서관표준데이터</b><span>도서관 목록 · 정기 휴관일</span></div>
+<div id="arch-d2" class="ds" style="left:980px"><b>경기데이터드림</b><span>자료실 시간 · 자료실 휴실</span></div>
+<div id="arch-d3" class="ds" style="left:1410px"><b>카카오맵 · 카카오모빌리티</b><span>장소 검색 · 길찾기</span></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#arch-n0",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.30);
+tl.fromTo("#arch-n1",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},0.87);
+tl.fromTo("#arch-ar1",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},0.62);
+tl.fromTo("#arch-n2",{opacity:0,y:30},{opacity:1,y:0,duration:0.5,ease:"power3.out"},1.43);
+tl.fromTo("#arch-ar2",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},1.18);
+tl.fromTo("#arch-vl",{scaleY:0},{scaleY:1,duration:0.3},4.85);
+tl.fromTo("#arch-d0",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},5.25);
+tl.fromTo("#arch-d1",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},5.80);
+tl.fromTo("#arch-d2",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},6.35);
+tl.fromTo("#arch-d3",{opacity:0,y:24},{opacity:1,y:0,duration:0.45,ease:"power3.out"},6.90);
+window.__timelines["arch"] = tl;
+</script>
+</template>

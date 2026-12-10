@@ -9,3 +9,12 @@ data/processed/cache/*
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# 시연 영상 결과물 (큰 파일, 링크로 제출)
+docs/video/*.mp4
+docs/video/chk/
+docs/video/film/assets/
+docs/video/film/renders/
+docs/video/film/.hyperframes/
+docs/video/film/node_modules/
+docs/video/.*hf-transaction*/

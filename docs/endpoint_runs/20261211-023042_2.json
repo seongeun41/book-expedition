@@ -1,0 +1,291 @@
+{
+  "message": "판교도서관은 왜 안 돼?",
+  "status": 200,
+  "elapsed_s": 3.9,
+  "response": {
+    "outputs": [
+      {
+        "inputs": {
+          "input_value": "판교도서관은 왜 안 돼?"
+        },
+        "outputs": [
+          {
+            "results": {
+              "message": {
+                "text_key": "text",
+                "data": {
+                  "timestamp": "2026-12-10 17:30:38 UTC",
+                  "sender": "Machine",
+                  "sender_name": "AI",
+                  "session_id": "5748197d-ff53-413e-87dd-007225820ab5",
+                  "context_id": "",
+                  "text": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?",
+                  "files": [],
+                  "error": false,
+                  "edit": false,
+                  "properties": {
+                    "text_color": null,
+                    "background_color": null,
+                    "edited": false,
+                    "source": {
+                      "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                      "display_name": "Agent",
+                      "source": "claude-sonnet-5-5"
+                    },
+                    "icon": "Bot",
+                    "allow_markdown": false,
+                    "positive_feedback": null,
+                    "state": "complete",
+                    "targets": [],
+                    "usage": null,
+                    "build_duration": null,
+                    "attachment_text_limit": null,
+                    "attachment_workspace_files": null
+                  },
+                  "category": "message",
+                  "content_blocks": [
+                    {
+                      "title": "Agent Steps",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Input",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "판교도서관은 왜 안 돼?"
+                        },
+                        {
+                          "type": "tool_use",
+                          "duration": 14,
+                          "header": {
+                            "title": "Executed **get_library_status**",
+                            "icon": "Hammer"
+                          },
+                          "name": "get_library_status",
+                          "tool_input": {
+                            "library_id": "판교도서관",
+                            "date": "2026-12-11"
+                          },
+                          "output": {
+                            "meta": {
+                              "io.modelcontextprotocol/serverInfo": {
+                                "name": "book-expedition",
+                                "title": "책 원정대",
+                                "version": ""
+                              }
+                            },
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "{\n  \"library_id\": \"sn-pg\",\n  \"date\": \"2026-12-11\",\n  \"borrowable\": false,\n  \"loan_window\": null,\n  \"reasons\": [\n    \"정기 휴관: 둘째 주 금요일 휴관\"\n  ],\n  \"source_urls\": [],\n  \"warnings\": [],\n  \"library_name\": \"판교도서관\"\n}",
+                                "annotations": null,
+                                "meta": null
+                              }
+                            ],
+                            "structured_content": {
+                              "library_id": "sn-pg",
+                              "date": "2026-12-11",
+                              "borrowable": false,
+                              "loan_window": null,
+                              "reasons": [
+                                "정기 휴관: 둘째 주 금요일 휴관"
+                              ],
+                              "source_urls": [],
+                              "warnings": [],
+                              "library_name": "판교도서관"
+                            },
+                            "is_error": false,
+                            "result_type": "complete"
+                          },
+                          "error": null
+                        },
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Output",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?"
+                        }
+                      ],
+                      "allow_markdown": true,
+                      "media_url": null
+                    }
+                  ],
+                  "id": "3fc63177-77d7-4753-a5f1-b12bf85db95d",
+                  "agent_id": null,
+                  "duration": null
+                },
+                "default_value": "",
+                "text": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "files": [],
+                "session_id": "5748197d-ff53-413e-87dd-007225820ab5",
+                "context_id": "",
+                "timestamp": "2026-12-10T17:30:38+00:00",
+                "agent_id": null,
+                "error": false,
+                "edit": false,
+                "properties": {
+                  "text_color": null,
+                  "background_color": null,
+                  "edited": false,
+                  "source": {
+                    "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                    "display_name": "Agent",
+                    "source": "claude-sonnet-5-5"
+                  },
+                  "icon": "Bot",
+                  "allow_markdown": false,
+                  "positive_feedback": null,
+                  "state": "complete",
+                  "targets": [],
+                  "usage": null,
+                  "build_duration": null,
+                  "attachment_text_limit": null,
+                  "attachment_workspace_files": null
+                },
+                "category": "message",
+                "content_blocks": [
+                  {
+                    "title": "Agent Steps",
+                    "contents": [
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Input",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "판교도서관은 왜 안 돼?"
+                      },
+                      {
+                        "type": "tool_use",
+                        "duration": 14,
+                        "header": {
+                          "title": "Executed **get_library_status**",
+                          "icon": "Hammer"
+                        },
+                        "name": "get_library_status",
+                        "tool_input": {
+                          "library_id": "판교도서관",
+                          "date": "2026-12-11"
+                        },
+                        "output": {
+                          "meta": {
+                            "io.modelcontextprotocol/serverInfo": {
+                              "name": "book-expedition",
+                              "title": "책 원정대",
+                              "version": ""
+                            }
+                          },
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "{\n  \"library_id\": \"sn-pg\",\n  \"date\": \"2026-12-11\",\n  \"borrowable\": false,\n  \"loan_window\": null,\n  \"reasons\": [\n    \"정기 휴관: 둘째 주 금요일 휴관\"\n  ],\n  \"source_urls\": [],\n  \"warnings\": [],\n  \"library_name\": \"판교도서관\"\n}",
+                              "annotations": null,
+                              "meta": null
+                            }
+                          ],
+                          "structured_content": {
+                            "library_id": "sn-pg",
+                            "date": "2026-12-11",
+                            "borrowable": false,
+                            "loan_window": null,
+                            "reasons": [
+                              "정기 휴관: 둘째 주 금요일 휴관"
+                            ],
+                            "source_urls": [],
+                            "warnings": [],
+                            "library_name": "판교도서관"
+                          },
+                          "is_error": false,
+                          "result_type": "complete"
+                        },
+                        "error": null
+                      },
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Output",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?"
+                      }
+                    ],
+                    "allow_markdown": true,
+                    "media_url": null
+                  }
+                ],
+                "duration": null
+              }
+            },
+            "artifacts": {
+              "message": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?",
+              "sender": "Machine",
+              "sender_name": "AI",
+              "files": [],
+              "type": "object"
+            },
+            "outputs": {
+              "message": {
+                "message": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?",
+                "type": "text"
+              }
+            },
+            "logs": {
+              "message": []
+            },
+            "messages": [
+              {
+                "message": "판교도서관은 12월 11일(금)에 정기 휴관일이라 대출이 안 됩니다. 사유는 \"둘째 주 금요일 휴관\"입니다.\n\nA안과 B안 중 어느 쪽으로 할까요?",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "session_id": "5748197d-ff53-413e-87dd-007225820ab5",
+                "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+                "files": [],
+                "type": "text"
+              }
+            ],
+            "component_display_name": "Chat Output",
+            "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+            "used_frozen_result": false
+          }
+        ]
+      }
+    ],
+    "session_id": "5748197d-ff53-413e-87dd-007225820ab5",
+    "guardrail": {
+      "blocked": false,
+      "input": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "input_text",
+        "fallback_used": false,
+        "latency_ms": 105.076,
+        "policy_version": 1,
+        "decision_id": "fd7bad1fde5849bf8f066324cd5a65a3",
+        "categories": []
+      },
+      "output": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "output_text",
+        "fallback_used": false,
+        "latency_ms": 116.929,
+        "policy_version": 1,
+        "decision_id": "3aef87c7a1fe4d718a581bed0e5fba7e",
+        "categories": []
+      },
+      "policy_version": 1,
+      "policy_checksum": "6858a6f79286247a15eada7298d653f5690fc7e45afa98e27aea7ca8652d964e"
+    }
+  }
+}
