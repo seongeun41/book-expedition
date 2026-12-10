@@ -34,7 +34,7 @@ def build(scene, times, dur, PAL, start_abs, RUNS):
     for n, (b, s) in enumerate(data):
         x = 120 + n * 430
         body.append(f'<div id="{cid}-d{n}" class="ds" style="left:{x}px"><b>{b}</b><span>{s}</span></div>')
-        t = a2 + 0.4 + n * 0.55
+        t = a2 + 0.3 + n * 1.25
         js.append(f'tl.fromTo("#{cid}-d{n}",{{opacity:0,y:24}},{{opacity:1,y:0,duration:0.45,ease:"power3.out"}},{t:.2f});')
         sfx.append(('paper', start_abs + t))
     return css, '\n'.join(body), '\n'.join(js), sfx

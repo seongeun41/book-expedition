@@ -22,7 +22,7 @@ vo = json.loads((FILM / 'vo.json').read_text(encoding='utf-8'))
 FONT = """
 @font-face { font-family: 'NotoKR'; src: url('assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; }
 """
-PAL = dict(ground='#F3EFE6', ink='#1C2230', sub='#5B6474', faint='#9AA1AC', accent='#2F62F0', accent2='#E8EEFF',
+PAL = dict(ground='#F3EFE6', ink='#1C2230', sub='#5B6474', faint='#737A86', accent='#2F62F0', accent2='#E8EEFF',
            mark='rgba(255,214,64,0.55)', card='#FFFFFF', line='#E4DFD3', red='#D2453B', green='#21875A')
 
 E = html.escape
@@ -130,7 +130,10 @@ CHAT_CSS = f"""
 .ubt {{ display:block; }}
 .ln {{ position:absolute; left:44px; width:980px; font-size:25px; line-height:38px; height:38px; white-space:pre; color:#2A3140; }}
 .ln.h {{ font-weight:800; font-size:27px; color:{PAL['ink']}; }}
-.ln.m {{ color:#8A919C; font-size:22px; }}
+.ln.m {{ color:#6B7380; font-size:22px; }}
+.xb {{ margin:6px 0 14px 0; background:#fff; border-radius:16px; padding:16px 20px; box-shadow:0 8px 24px rgba(40,34,20,0.10); font-size:25px; line-height:1.45; color:{PAL['ink']}; }}
+.xb small {{ display:block; font-size:21px; color:{PAL['sub']}; font-weight:600; }}
+.xb .o {{ color:{PAL['green']}; font-weight:850; }} .xb .c {{ color:{PAL['red']}; font-weight:850; }}
 .mk {{ position:absolute; left:34px; height:38px; background:{PAL['mark']}; border-radius:6px; transform-origin:left center; }}
 .lat {{ position:absolute; left:44px; font-size:20px; font-weight:700; color:{PAL['faint']}; }}
 .dots {{ position:absolute; left:44px; width:92px; height:48px; background:#EEF0F4; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:9px; }}
@@ -215,6 +218,8 @@ def chat_scene(scene, start_abs):
     for i, b in enumerate(scene['beats']):
         if b.get('note'):
             body.append(f'<div id="{cid}-n{i}" class="note">{b["note"]}</div>')
+        for q, (_dl, h) in enumerate(b.get('extra', [])):
+            body.append(f'<div id="{cid}-x{i}-{q}" class="xb">{h}</div>')
     body.append('</div></div>')
     ts = turns[0].get('at', '')[11:16]
     body.append(f'<div id="{cid}-card" class="card"><div class="hd"><div class="av">책</div><div class="hn">책 원정대</div>'
@@ -223,7 +228,8 @@ def chat_scene(scene, start_abs):
     sfx = []
     js = [f'tl.fromTo("#{cid}-chip",{{opacity:0,y:16}},{{opacity:1,y:0,duration:0.4,ease:"power3.out"}},0.1);',
           f'tl.fromTo("#{cid}-ttl",{{opacity:0,y:26}},{{opacity:1,y:0,duration:0.55,ease:"power3.out"}},0.2);',
-          f'tl.fromTo("#{cid}-card",{{opacity:0,y:40,scale:0.985}},{{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"}},0.15);']
+          f'tl.fromTo("#{cid}-card",{{opacity:0,y:40,scale:0.985}},{{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"}},0.15);',
+          f'tl.to("#{cid}-card",{{scale:1.014,duration:{r2(max(1, dur-1.0))},ease:"none"}},0.8);']
     # 턴이 보이는 시각: beat의 send 지정
     send_at = {}
     for i, b in enumerate(scene['beats']):
@@ -281,6 +287,9 @@ def chat_scene(scene, start_abs):
         t0, t1 = times[i]
         if b.get('note'):
             js.append(f'tl.fromTo("#{cid}-n{i}",{{opacity:0,x:-20}},{{opacity:1,x:0,duration:0.45,ease:"power3.out"}},{r2(t0+0.1)});')
+        for q, (dl, _h) in enumerate(b.get('extra', [])):
+            js.append(f'tl.fromTo("#{cid}-x{i}-{q}",{{opacity:0,y:16}},{{opacity:1,y:0,duration:0.45,ease:"power3.out"}},{r2(t0+dl)});')
+            sfx.append(('paper', start_abs + t0 + dl))
         scrolls = []
         if 'send' in b:
             # 새 턴이 오면 사용자 말풍선이 위쪽에 오게
@@ -351,7 +360,11 @@ def main():
     total = r2(t)
     # 효과음
     vol = {'send': 0.55, 'arrive': 0.45, 'marker': 0.35, 'whoosh': 0.3, 'paper': 0.5, 'type': 0.3}
-    sdur = {'send': 0.9, 'arrive': 1.3, 'marker': 0.9, 'whoosh': 1.1, 'paper': 0.8, 'type': 2.8}
+    import subprocess
+    sdur = {}
+    for nm in vol:
+        out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(FILM / 'assets/audio' / f'{nm}.wav')], capture_output=True, text=True).stdout.strip()
+        sdur[nm] = round(float(out) - 0.01, 2)
     lanes = {}
     for n, (name, at) in enumerate(sorted(sfx_all, key=lambda x: x[1])):
         lane = 20

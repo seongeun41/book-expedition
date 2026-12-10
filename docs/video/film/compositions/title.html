@@ -11,11 +11,11 @@
 .nm { font-size:150px; font-weight:900; color:#fff; letter-spacing:-0.03em; }
 .sub { position:absolute; left:0; right:0; top:560px; text-align:center; font-size:46px; font-weight:700; color:#fff; }
 .sub b { background:#fff; color:#2F62F0; padding:2px 14px; border-radius:10px; }
-.sm { position:absolute; left:0; right:0; top:660px; text-align:center; font-size:30px; font-weight:500; color:rgba(255,255,255,0.82); }
+.sm { position:absolute; left:0; right:0; top:660px; text-align:center; font-size:34px; font-weight:500; color:rgba(255,255,255,0.82); }
 
 </style>
 <div id="root" data-composition-id="title" data-width="1920" data-height="1080" data-duration="12.68">
-<div class="wm"><div id="title-ic" class="ic">책</div><div id="title-nm" class="nm">책 원정대</div></div><div id="title-sub" class="sub"><b>출발지</b> + <b>책 이름</b> → 오늘 갈 도서관과 순서</div><div id="title-sm" class="sm">경기도 공공도서관 283곳 · Be My Agent 에이전트</div>
+<div id="title-wm" class="wm"><div id="title-ic" class="ic">책</div><div id="title-nm" class="nm">책 원정대</div></div><div id="title-sub" class="sub"><b>출발지</b> + <b>책 이름</b> → 오늘 갈 도서관과 순서</div><div id="title-sm" class="sm">경기도 공공도서관 <span id="title-num">283</span>곳 · Be My Agent 에이전트</div>
 </div>
 <script>
 const tl = gsap.timeline({ paused: true });
@@ -23,6 +23,9 @@ tl.fromTo("#title-ic",{scale:0,rotation:-20},{scale:1,rotation:0,duration:0.6,ea
 tl.fromTo("#title-nm",{opacity:0,x:40},{opacity:1,x:0,duration:0.6,ease:"power3.out"},0.3);
 tl.fromTo("#title-sub",{opacity:0,y:24},{opacity:1,y:0,duration:0.5,ease:"power3.out"},1.10);
 tl.fromTo("#title-sm",{opacity:0,y:16},{opacity:1,y:0,duration:0.5,ease:"power3.out"},4.60);
+const cnt={v:0}; tl.fromTo(cnt,{v:0},{v:283,duration:2.2,ease:"power2.out",onUpdate:()=>{document.getElementById("title-num").textContent=Math.round(cnt.v);}},4.70);
+tl.fromTo("#title-wm",{scale:1},{scale:1.05,duration:12.38,ease:"none"},0.2);
+tl.fromTo("#title-sm",{letterSpacing:"0em"},{letterSpacing:"0.04em",duration:7.58,ease:"none"},5.10);
 window.__timelines["title"] = tl;
 </script>
 </template>

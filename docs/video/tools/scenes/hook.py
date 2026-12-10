@@ -37,7 +37,6 @@ def build(scene, times, dur, PAL, start_abs, RUNS):
             body.append(f'<div id="{cid}-{pid}s" class="st {st[0]}" style="left:{x+26}px;top:{y-12}px">{st[1]}</div>')
     body.append(f'<div id="{cid}-stamp" class="stamp">헛걸음</div>')
     js, sfx = [], []
-    js.append(f'tl.fromTo("#{cid}-lbl",{{opacity:0,y:14}},{{opacity:1,y:0,duration:0.5}},{h1});')
     for i in range(4):
         t = h1 + 0.5 + i * 0.42
         js.append(f'tl.fromTo("#{cid}-s{i}",{{opacity:0,y:-90,rotation:{rots[i]*3}}},{{opacity:1,y:0,rotation:{rots[i]},duration:0.55,ease:"back.out(1.5)"}},{t:.2f});')

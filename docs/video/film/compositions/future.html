@@ -17,7 +17,7 @@
 .hd { position:absolute; left:0; top:0; right:0; height:84px; border-bottom:1px solid #E4DFD3; display:flex; align-items:center; padding:0 32px; background:#FBFAF7; }
 .av { width:44px; height:44px; border-radius:12px; background:#2F62F0; color:#fff; font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; }
 .hn { margin-left:16px; font-size:24px; font-weight:800; }
-.hs { margin-left:14px; font-size:20px; color:#9AA1AC; font-weight:500; }
+.hs { margin-left:14px; font-size:20px; color:#737A86; font-weight:500; }
 .live { margin-left:auto; font-size:20px; font-weight:700; color:#21875A; background:#E7F5EE; padding:6px 12px; border-radius:999px; }
 .vp { position:absolute; left:0; top:84px; right:0; bottom:0; overflow:hidden; }
 .th { position:absolute; left:0; top:0; width:1060px; }
@@ -26,9 +26,12 @@
 .ubt { display:block; }
 .ln { position:absolute; left:44px; width:980px; font-size:25px; line-height:38px; height:38px; white-space:pre; color:#2A3140; }
 .ln.h { font-weight:800; font-size:27px; color:#1C2230; }
-.ln.m { color:#8A919C; font-size:22px; }
+.ln.m { color:#6B7380; font-size:22px; }
+.xb { margin:6px 0 14px 0; background:#fff; border-radius:16px; padding:16px 20px; box-shadow:0 8px 24px rgba(40,34,20,0.10); font-size:25px; line-height:1.45; color:#1C2230; }
+.xb small { display:block; font-size:21px; color:#5B6474; font-weight:600; }
+.xb .o { color:#21875A; font-weight:850; } .xb .c { color:#D2453B; font-weight:850; }
 .mk { position:absolute; left:34px; height:38px; background:rgba(255,214,64,0.55); border-radius:6px; transform-origin:left center; }
-.lat { position:absolute; left:44px; font-size:20px; font-weight:700; color:#9AA1AC; }
+.lat { position:absolute; left:44px; font-size:20px; font-weight:700; color:#737A86; }
 .dots { position:absolute; left:44px; width:92px; height:48px; background:#EEF0F4; border-radius:24px; display:flex; align-items:center; justify-content:center; gap:9px; }
 .dots i { width:11px; height:11px; border-radius:50%; background:#9AA1AC; display:block; }
 
@@ -36,7 +39,8 @@
 <div id="root" data-composition-id="future" data-width="1920" data-height="1080" data-duration="22.1">
 <div class="lp"><div id="future-chip" class="chip">다른 날</div><div id="future-ttl" class="ttl">다른 날은<br>미리 짜는 계획으로</div><div class="notes">
 <div id="future-n0" class="note"><b>미리 짜는 계획</b>이라고 표시</div>
-<div id="future-n1" class="note">표준데이터 <b>열림</b> · 경기데이터드림 <b>자료실 휴실</b></div>
+<div id="future-x1-0" class="xb"><small>전국도서관표준데이터</small>판교도서관 정기 휴관: 둘째 주 금요일<br>→ 12월 18일은 <span class='o'>여는 날</span></div>
+<div id="future-x1-1" class="xb"><small>경기데이터드림</small>판교도서관 자료실: 매주 금요일 휴실<br>→ 12월 18일 <span class='c'>자료실 닫힘</span></div>
 <div id="future-n2" class="note">하나라도 닫힘이면 <b>제외</b></div>
 </div></div>
 <div id="future-card" class="card"><div class="hd"><div class="av">책</div><div class="hn">책 원정대</div><div class="hs">Be My Agent 운영 엔드포인트 · 2026-12-11 02:34</div><div class="live">실제 응답</div></div><div class="vp"><div id="future-th" class="th" style="height:1770px"><div id="future-m0-0" class="mk" style="top:276px;width:929px"></div><div id="future-m1-0" class="mk" style="top:1250px;width:654px"></div><div id="future-m2-0" class="mk" style="top:1142px;width:695px"></div>
@@ -83,6 +87,7 @@ const tl = gsap.timeline({ paused: true });
 tl.fromTo("#future-chip",{opacity:0,y:16},{opacity:1,y:0,duration:0.4,ease:"power3.out"},0.1);
 tl.fromTo("#future-ttl",{opacity:0,y:26},{opacity:1,y:0,duration:0.55,ease:"power3.out"},0.2);
 tl.fromTo("#future-card",{opacity:0,y:40,scale:0.985},{opacity:1,y:0,scale:1,duration:0.6,ease:"power3.out"},0.15);
+tl.to("#future-card",{scale:1.014,duration:21.1,ease:"none"},0.8);
 tl.fromTo("#future-u0",{opacity:0,scale:0.9,transformOrigin:"100% 100%"},{opacity:1,scale:1,duration:0.3,ease:"back.out(1.6)"},0.7);
 tl.fromTo("#future-u0t",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:1.1,ease:"none"},0.8);
 tl.fromTo("#future-d0",{opacity:0},{opacity:1,duration:0.2},1.6);
@@ -93,7 +98,8 @@ tl.fromTo("#future-l0",{opacity:0},{opacity:1,duration:0.3},3.1);
 tl.fromTo("#future-n0",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},0.6);
 tl.fromTo("#future-m0-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},3.1);
 tl.to("#future-th",{y:-198,duration:0.8,ease:"power2.inOut"},2.25);
-tl.fromTo("#future-n1",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},8.14);
+tl.fromTo("#future-x1-0",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"power3.out"},8.94);
+tl.fromTo("#future-x1-1",{opacity:0,y:16},{opacity:1,y:0,duration:0.45,ease:"power3.out"},12.24);
 tl.fromTo("#future-m1-0",{scaleX:0},{scaleX:1,duration:0.35,ease:"power2.out"},8.54);
 tl.to("#future-th",{y:-978,duration:0.8,ease:"power2.inOut"},8.04);
 tl.fromTo("#future-n2",{opacity:0,x:-20},{opacity:1,x:0,duration:0.45,ease:"power3.out"},16.61);
