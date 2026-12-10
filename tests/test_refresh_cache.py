@@ -97,7 +97,7 @@ def test_prewarm_skips_failures(monkeypatch, tmp_path):
     monkeypatch.setattr(refresh, "DEMO_REQUESTS", f)
 
     def plan(raw):
-        if not raw:
+        if "books" not in raw:
             raise ValueError("지난 날짜")
 
     assert refresh.prewarm(plan) == {"done": [], "skipped": ["s1: ValueError", "s2: ValueError"]}
@@ -110,6 +110,8 @@ def test_demo_requests_match_live_scenarios():
 
     demo = json.loads((ROOT / "data" / "demo_requests.json").read_text(encoding="utf-8"))["requests"]
     for r in demo:
+        if "date" not in r["request"]:  # 날짜 없는 주 시연 문장(오늘·지금)은 고정 시나리오가 없다
+            continue
         sc = json.loads((ROOT / "tests" / "scenarios" / "live" / f"{r['id']}.json").read_text(encoding="utf-8"))
         assert r["request"] == sc["request"]
 
@@ -126,3 +128,16 @@ def test_refresh_without_gg_key_keeps_image_data(monkeypatch, tmp_path):
     monkeypatch.setattr(refresh, "_scripts", lambda: (None, FakeCheck))
     res = refresh.refresh_hours(datetime(2026, 12, 8, tzinfo=KST))
     assert res["hours"].startswith("건너뜀") and res["homepage_check"] == "변화 없음"
+
+
+def test_prewarm_fills_today_for_dateless_request(monkeypatch, tmp_path):
+    f = tmp_path / "demo.json"
+    f.write_text('{"requests": [{"id": "now", "request": {"books": ["구름빵"]}},'
+                 ' {"id": "s2", "request": {"books": ["구름빵"], "date": "2026-12-18"}}]}', encoding="utf-8")
+    monkeypatch.setattr(refresh, "DEMO_REQUESTS", f)
+    seen = []
+    refresh.prewarm(lambda raw: seen.append(raw["date"]))
+    from datetime import datetime
+
+    from bookexp.models import KST
+    assert seen == [datetime.now(KST).date().isoformat(), "2026-12-18"]

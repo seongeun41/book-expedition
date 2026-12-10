@@ -26,6 +26,7 @@ from typing import Any, Callable
 
 from .config import CACHE, DATA, ROOT, get_setting, mask
 from .models import KST
+from .models import KST
 
 STATUS = CACHE / "refresh_status.json"
 DEMO_REQUESTS = DATA / "demo_requests.json"
@@ -103,9 +104,10 @@ def prewarm(plan: Callable[[dict], Any]) -> dict[str, Any]:
         reqs = json.loads(DEMO_REQUESTS.read_text(encoding="utf-8")).get("requests", [])
     except (OSError, ValueError):
         reqs = []
+    today = datetime.now(KST).date().isoformat()
     for r in reqs:
         try:
-            plan(r["request"])
+            plan({"date": today, **r["request"]})  # 날짜가 없는 요청은 오늘·지금 (주 시연 문장)
             done.append(r["id"])
         except Exception as e:  # noqa: BLE001
             skipped.append(f"{r.get('id')}: {type(e).__name__}")

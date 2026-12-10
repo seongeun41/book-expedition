@@ -1,157 +1,182 @@
 {
- "note": "시연 시나리오 요청 (tests/scenarios/live/s1~s5의 request). 하루 한도가 늘었을 때만 서버가 아침에 한 번 돌려 캐시를 채운다 (D35).",
- "requests": [
-  {
-   "id": "s1",
-   "request": {
-    "books": [
-     {
-      "title": "구름빵"
-     },
-     {
-      "title": "어린 왕자"
-     },
-     {
-      "title": "아몬드"
-     },
-     {
-      "title": "긴긴밤"
-     },
-     {
-      "title": "불편한 편의점"
-     }
-    ],
-    "origin": {
-     "source": "preset",
-     "label": "판교아지트",
-     "lat": 37.39542,
-     "lng": 127.1103906
+  "note": "시연 시나리오 요청 (tests/scenarios/live/s1~s5의 request). 하루 한도가 늘었을 때만 서버가 아침에 한 번 돌려 캐시를 채운다 (D35).",
+  "requests": [
+    {
+      "id": "now",
+      "request": {
+        "books": [
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "어린 왕자"
+          },
+          {
+            "title": "아몬드"
+          },
+          {
+            "title": "긴긴밤"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "판교아지트",
+          "lat": 37.39542,
+          "lng": 127.1103906
+        }
+      }
     },
-    "date": "2026-12-23",
-    "depart_at": "10:00"
-   }
-  },
-  {
-   "id": "s2",
-   "request": {
-    "books": [
-     {
-      "title": "구름빵"
-     },
-     {
-      "title": "어린 왕자"
-     },
-     {
-      "title": "아몬드"
-     },
-     {
-      "title": "긴긴밤"
-     },
-     {
-      "title": "불편한 편의점"
-     }
-    ],
-    "origin": {
-     "source": "preset",
-     "label": "판교아지트",
-     "lat": 37.39542,
-     "lng": 127.1103906
+    {
+      "id": "s1",
+      "request": {
+        "books": [
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "어린 왕자"
+          },
+          {
+            "title": "아몬드"
+          },
+          {
+            "title": "긴긴밤"
+          },
+          {
+            "title": "불편한 편의점"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "판교아지트",
+          "lat": 37.39542,
+          "lng": 127.1103906
+        },
+        "date": "2026-12-23",
+        "depart_at": "10:00"
+      }
     },
-    "date": "2026-12-18",
-    "depart_at": "10:00"
-   }
-  },
-  {
-   "id": "s3",
-   "request": {
-    "books": [
-     {
-      "title": "안녕"
-     },
-     {
-      "title": "구름빵"
-     },
-     {
-      "title": "긴긴밤"
-     }
-    ],
-    "origin": {
-     "source": "preset",
-     "label": "정자역",
-     "lat": 37.3666515,
-     "lng": 127.1084366
+    {
+      "id": "s2",
+      "request": {
+        "books": [
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "어린 왕자"
+          },
+          {
+            "title": "아몬드"
+          },
+          {
+            "title": "긴긴밤"
+          },
+          {
+            "title": "불편한 편의점"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "판교아지트",
+          "lat": 37.39542,
+          "lng": 127.1103906
+        },
+        "date": "2026-12-18",
+        "depart_at": "10:00"
+      }
     },
-    "date": "2026-12-19",
-    "depart_at": "14:00"
-   }
-  },
-  {
-   "id": "s4",
-   "request": {
-    "books": [
-     {
-      "title": "구름빵"
-     },
-     {
-      "title": "어린 왕자"
-     },
-     {
-      "title": "아몬드"
-     },
-     {
-      "title": "긴긴밤"
-     },
-     {
-      "title": "불편한 편의점"
-     }
-    ],
-    "origin": {
-     "source": "preset",
-     "label": "서현역",
-     "lat": 37.3849098,
-     "lng": 127.1233331
+    {
+      "id": "s3",
+      "request": {
+        "books": [
+          {
+            "title": "안녕"
+          },
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "긴긴밤"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "정자역",
+          "lat": 37.3666515,
+          "lng": 127.1084366
+        },
+        "date": "2026-12-19",
+        "depart_at": "14:00"
+      }
     },
-    "date": "2026-12-23",
-    "depart_at": "10:00",
-    "constraints": [
-     {
-      "type": "must_visit",
-      "library_id": "sn-ct"
-     }
-    ]
-   }
-  },
-  {
-   "id": "s5",
-   "request": {
-    "books": [
-     {
-      "title": "구름빵"
-     },
-     {
-      "title": "어린 왕자"
-     },
-     {
-      "title": "아몬드"
-     },
-     {
-      "title": "긴긴밤"
-     },
-     {
-      "title": "불편한 편의점"
-     }
-    ],
-    "origin": {
-     "source": "preset",
-     "label": "판교역",
-     "lat": 37.3943732,
-     "lng": 127.1111517
+    {
+      "id": "s4",
+      "request": {
+        "books": [
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "어린 왕자"
+          },
+          {
+            "title": "아몬드"
+          },
+          {
+            "title": "긴긴밤"
+          },
+          {
+            "title": "불편한 편의점"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "서현역",
+          "lat": 37.3849098,
+          "lng": 127.1233331
+        },
+        "date": "2026-12-23",
+        "depart_at": "10:00",
+        "constraints": [
+          {
+            "type": "must_visit",
+            "library_id": "sn-ct"
+          }
+        ]
+      }
     },
-    "date": "2026-12-23",
-    "depart_at": "10:00",
-    "radius_km": 1.0,
-    "max_libraries": 1
-   }
-  }
- ]
+    {
+      "id": "s5",
+      "request": {
+        "books": [
+          {
+            "title": "구름빵"
+          },
+          {
+            "title": "어린 왕자"
+          },
+          {
+            "title": "아몬드"
+          },
+          {
+            "title": "긴긴밤"
+          },
+          {
+            "title": "불편한 편의점"
+          }
+        ],
+        "origin": {
+          "source": "preset",
+          "label": "판교역",
+          "lat": 37.3943732,
+          "lng": 127.1111517
+        },
+        "date": "2026-12-23",
+        "depart_at": "10:00",
+        "radius_km": 1.0,
+        "max_libraries": 1
+      }
+    }
+  ]
 }
