@@ -144,6 +144,19 @@ def korean_validation_error(e) -> str:
 MAX_BOOKS_TEXT = 8
 
 
+def book_from_text(b: Any) -> Any:
+    """책 하나를 dict로. 글자 "제목 / 저자"는 제목과 저자로 나눈다.
+
+    빌더 도구 카드가 books를 글자만 통과시켜서, 동명이서를 고른 뒤 저자를 넘길 길이 이것뿐이다.
+    """
+    if not isinstance(b, str):
+        return b
+    title, sep, author = b.partition(" / ")
+    if sep and title.strip() and author.strip():
+        return {"title": title.strip(), "author": author.strip()}
+    return {"title": b}
+
+
 def precheck_request(data: dict[str, Any]) -> None:
     """모델 검증 전에 자주 틀리는 입력을 한국어로 막는다."""
     books = data.get("books") or []
@@ -339,7 +352,7 @@ class TripService:
     def normalize(self, raw: dict[str, Any]):
         data = dict(raw)
         precheck_request(data)
-        data["books"] = [{"title": b} if isinstance(b, str) else b for b in data.get("books", [])]
+        data["books"] = [book_from_text(b) for b in data.get("books", [])]
         data["origin"] = self._origin(data.get("origin", ""))
         here = (data["origin"]["lat"], data["origin"]["lng"])
         data["constraints"] = [{**c, "library_id": self.library_ref(c["library_id"], here)}
@@ -368,7 +381,7 @@ class TripService:
     # ── 도구 ──
 
     def resolve(self, titles: list[Any]):
-        queries = [BookQuery(title=t) if isinstance(t, str) else BookQuery.model_validate(t) for t in titles]
+        queries = [BookQuery.model_validate(book_from_text(t)) for t in titles]
         return resolve_books(self.rt.client, queries)
 
     def plan(self, raw: dict[str, Any], radius_km: float | None = None) -> PlanResult:
