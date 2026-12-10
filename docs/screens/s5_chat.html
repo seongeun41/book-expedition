@@ -48,6 +48,7 @@ ul.items li span { display: block; font-size: 13px; color: var(--ink2); margin-t
 p.text { font-size: 14px; line-height: 1.5; }
 .foot { font-size: 11.5px; color: var(--ink3); line-height: 1.55; margin-top: 6px; }
 hr + .foot { margin-top: 0; }
+.link { font-size: 12px; color: var(--ink3); margin-top: 4px; word-break: break-all; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 0 2px; }
 .chip { font-size: 13px; color: var(--accent); background: #fff; padding: 7px 13px; border-radius: 16px;
   box-shadow: inset 0 0 0 .5px rgba(0,113,227,.35); }
@@ -55,27 +56,29 @@ hr + .foot { margin-top: 0; }
 </style></head>
 <body>
 <div class="phone">
-  <div class="bar">책 원정대<small>성남 공공도서관 19곳</small></div>
+  <div class="bar">책 원정대<small>경기도 공공도서관 283곳</small></div>
   <main>
     <div class="stamp">오늘</div>
-    <div class="me">판교역에서 걸어갈 수 있는 곳만요. 12월 23일 오전 10시, 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점.</div>
+    <div class="me">판교역에서 반경 1km 안, 걸어갈 수 있는 곳만요. 12월 23일 오전 10시, 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점.</div>
     <div class="who"><i class="dot"></i>책 원정대</div>
     <div class="card">
-<div class="meta">12월 23일 (수) 10:00 · 판교역 출발 · 반경 1km</div>
-<hr><div class="plan"><b><em>A안</em>가장 많이 빌리기</b><span>2권 · 이동 15분</span></div>
-<ol class="visits"><li><div class="row"><span class="lib">판교어린이도서관</span><span class="time">10:15 도착</span></div><div class="books">아몬드 · 불편한 편의점</div><div class="how">판교역에서 도보 15분</div></li></ol>
+<p class="text">안녕하세요! 요청하신 조건으로 짠 계획입니다.</p>
+<div class="meta">12월 23일 (수) 10:00 · 판교역 출발 · 반경 1km · 도보</div>
+<hr><div class="plan"><b><em>A안</em>가장 많이 빌리기</b><span>3권 · 이동 17분</span></div>
+<ol class="visits"><li><div class="row"><span class="lib">판교어린이도서관</span><span class="time">10:17 도착</span></div><div class="books">아몬드 · 긴긴밤 · 불편한 편의점</div><div class="how">판교역에서 도보 17분</div><div class="link">지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div></li></ol>
 <div class="note">반납 예정 1월 6일</div>
 <hr><div class="label">못 빌리는 책</div>
-<ul class="items"><li><b>구름빵</b><span>모두 대출 중 (판교어린이도서관)</span></li><li><b>어린 왕자</b><span>모두 대출 중 (판교어린이도서관)</span></li><li><b>긴긴밤</b><span>모두 대출 중 (판교어린이도서관)</span></li></ul>
-<hr><div class="label">반경 넓히기</div><p class="text">반경을 5km로 넓히면 3권을 더 빌릴 수 있습니다 (판교도서관).</p>
+<ul class="items"><li><b>구름빵</b><span>모두 대출 중 (판교어린이도서관)</span></li><li><b>어린 왕자</b><span>모두 대출 중 (판교어린이도서관)</span></li></ul>
+<hr><div class="label">반경 넓히기</div><p class="text">반경을 5km로 넓히면 2권을 더 빌릴 수 있습니다 (판교도서관).</p>
 <hr>
-<div class="foot">도보 시간은 직선거리 기반 추정입니다.</div>
-<div class="foot">대출 가능 여부는 12월 7일 기준(전날)입니다.</div>
-<div class="foot">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.</div>
+<div class="foot">도보 시간은 카카오맵 길찾기 결과입니다.</div>
+<div class="foot">대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.</div>
+<div class="foot">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.</div>
+<p class="text">반경을 5km로 넓혀서 다시 찾아볼까요?</p>
     </div>
     <div class="chips"><span class="chip">5km로 넓혀 줘</span><span class="chip">A안으로 할게요</span></div>
   </main>
 </div>
-<div class="caption">본문은 실제 실행 결과 그대로 · 스타일은 미리보기용<br>빠른 답장 버튼과 일정 등록은 빌더 연결 후 확정</div>
+<div class="caption">본문 글자는 실제 실행 결과 그대로 · 배치와 스타일은 미리보기용<br>위 버튼은 이어서 할 말의 예시 (실제 에이전트에서는 같은 문장을 입력)</div>
 <script>document.title = "H" + Math.ceil(document.documentElement.scrollHeight);</script>
 </body></html>

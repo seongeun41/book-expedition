@@ -1,0 +1,271 @@
+{
+  "message": "12월 19일 토요일 오후 2시에 정자역에서 출발해요. 안녕, 구름빵, 긴긴밤 빌리고 싶어요.",
+  "status": 200,
+  "elapsed_s": 8.2,
+  "response": {
+    "outputs": [
+      {
+        "inputs": {
+          "input_value": "12월 19일 토요일 오후 2시에 정자역에서 출발해요. 안녕, 구름빵, 긴긴밤 빌리고 싶어요."
+        },
+        "outputs": [
+          {
+            "results": {
+              "message": {
+                "text_key": "text",
+                "data": {
+                  "timestamp": "2026-12-10 00:24:46 UTC",
+                  "sender": "Machine",
+                  "sender_name": "AI",
+                  "session_id": "32e92508-8e87-4193-8a99-6337a8dc070f",
+                  "context_id": "",
+                  "text": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n   - 구름빵 · 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n   - 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요.",
+                  "files": [],
+                  "error": false,
+                  "edit": false,
+                  "properties": {
+                    "text_color": null,
+                    "background_color": null,
+                    "edited": false,
+                    "source": {
+                      "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                      "display_name": "Agent",
+                      "source": "claude-sonnet-5-5"
+                    },
+                    "icon": "Bot",
+                    "allow_markdown": false,
+                    "positive_feedback": null,
+                    "state": "complete",
+                    "targets": [],
+                    "usage": null,
+                    "build_duration": null,
+                    "attachment_text_limit": null,
+                    "attachment_workspace_files": null
+                  },
+                  "category": "message",
+                  "content_blocks": [
+                    {
+                      "title": "Agent Steps",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Input",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "12월 19일 토요일 오후 2시에 정자역에서 출발해요. 안녕, 구름빵, 긴긴밤 빌리고 싶어요."
+                        },
+                        {
+                          "type": "tool_use",
+                          "duration": 1,
+                          "header": {
+                            "title": "Executed **get_current_date**",
+                            "icon": "Hammer"
+                          },
+                          "name": "get_current_date",
+                          "tool_input": {
+                            "timezone": "Asia/Seoul"
+                          },
+                          "output": "Current date and time in Asia/Seoul: 2026-12-10 09:24:48 KST",
+                          "error": null
+                        },
+                        {
+                          "type": "tool_use",
+                          "duration": 349,
+                          "header": {
+                            "title": "Executed **plan_library_trip**",
+                            "icon": "Hammer"
+                          },
+                          "name": "plan_library_trip",
+                          "tool_input": {
+                            "books": [
+                              "안녕",
+                              "구름빵",
+                              "긴긴밤"
+                            ],
+                            "origin": "정자역",
+                            "date": "2026-12-19",
+                            "depart_at": "14:00"
+                          },
+                          "output": "{\"meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"book-expedition\", \"title\": \"책 원정대\", \"version\": \"\"}}, \"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"text\\\": \\\"12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\\\\n\\\\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\\\\n\\\\n1. 안녕 — 박은정 지음 · 보림 · 2017\\\\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\\\\n\\\\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\\\\n\\\\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\\\\n   - 구름빵 · 긴긴밤\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\\\\n\\\\n반납 예정 1월 2일\\\\n\\\\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\\\\n\\\\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\\\\n   - 긴긴밤\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\\\\n\\\\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\\\\n\\\\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\\\\n\\\\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\\\\n\\\\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\\n\\\",\\n  \\\"planset\\\": {\\n    \\\"request\\\": {\\n      \\\"books\\\": [\\n        {\\n          \\\"title\\\": \\\"안녕\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"구름빵\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"긴긴밤\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        }\\n      ],\\n      \\\"origin\\\": {\\n        \\\"source\\\": \\\"preset\\\",\\n        \\\"label\\\": \\\"정자역\\\",\\n        \\\"lat\\\": 37.3666515,\\n        \\\"lng\\\": 127.1084366\\n      },\\n      \\\"date\\\": \\\"2026-12-19\\\",\\n      \\\"depart_at\\\": \\\"14:00\\\",\\n      \\\"finish_by\\\": null,\\n      \\\"radius_km\\\": 3.0,\\n      \\\"max_libraries\\\": 2,\\n      \\\"max_travel_min\\\": 40,\\n      \\\"transport\\\": [\\n        \\\"walk\\\",\\n        \\\"transit\\\"\\n      ],\\n      \\\"cards\\\": 1,\\n      \\\"constraints\\\": [],\\n      \\\"visit_order\\\": []\\n    },\\n    \\\"plans\\\": [\\n      {\\n        \\\"plan_id\\\": \\\"A\\\",\\n        \\\"label\\\": \\\"가장 많이 빌리기\\\",\\n        \\\"signature\\\": \\\"09a013cfcb2a\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-gm\\\",\\n            \\\"library_name\\\": \\\"구미도서관\\\",\\n            \\\"arrive_at\\\": \\\"14:19\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 19,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n                \\\"isbn\\\": \\\"9788953575943\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 2,\\n        \\\"books_missing\\\": [],\\n        \\\"travel_min\\\": 19,\\n        \\\"reasons\\\": [\\n          \\\"구미도서관에서 2권\\\",\\n          \\\"이동 합계 19분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      },\\n      {\\n        \\\"plan_id\\\": \\\"C\\\",\\n        \\\"label\\\": \\\"가장 가까운 곳\\\",\\n        \\\"signature\\\": \\\"e9dd21023e66\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-bd\\\",\\n            \\\"library_name\\\": \\\"분당도서관\\\",\\n            \\\"arrive_at\\\": \\\"14:17\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 17,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 1,\\n        \\\"books_missing\\\": [\\n          \\\"w-c155ad5504\\\"\\n        ],\\n        \\\"travel_min\\\": 17,\\n        \\\"reasons\\\": [\\n          \\\"분당도서관에서 1권\\\",\\n          \\\"이동 합계 17분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      }\\n    ],\\n    \\\"missing\\\": [],\\n    \\\"excluded\\\": [],\\n    \\\"radius_suggestion\\\": null,\\n    \\\"disambiguation\\\": [\\n      {\\n        \\\"query\\\": \\\"안녕\\\",\\n        \\\"options\\\": [\\n          {\\n            \\\"work_id\\\": \\\"w-87fa4798a4\\\",\\n            \\\"title_norm\\\": \\\"안녕\\\",\\n            \\\"author_norm\\\": \\\"박은정\\\",\\n            \\\"isbns\\\": [\\n              \\\"9788943310981\\\"\\n            ],\\n            \\\"display\\\": {\\n              \\\"title\\\": \\\"안녕\\\",\\n              \\\"author\\\": \\\"박은정 지음\\\",\\n              \\\"publisher\\\": \\\"보림\\\",\\n              \\\"year\\\": \\\"2017\\\",\\n              \\\"cover\\\": \\\"http://image.aladin.co.kr/product/10930/55/cover/8943310986_1.jpg\\\"\\n            }\\n          },\\n          {\\n            \\\"work_id\\\": \\\"w-7ea0bb39bc\\\",\\n            \\\"title_norm\\\": \\\"안녕\\\",\\n            \\\"author_norm\\\": \\\"마리칸스타욘센\\\",\\n            \\\"isbns\\\": [\\n              \\\"9788962192889\\\"\\n            ],\\n            \\\"display\\\": {\\n              \\\"title\\\": \\\"안녕\\\",\\n              \\\"author\\\": \\\"그림: 마리 칸스타 욘센\\\",\\n              \\\"publisher\\\": \\\"책빛\\\",\\n              \\\"year\\\": \\\"2019\\\",\\n              \\\"cover\\\": \\\"https://image.aladin.co.kr/product/19322/88/cover/8962192888_1.jpg\\\"\\n            }\\n          }\\n        ]\\n      }\\n    ],\\n    \\\"data_as_of\\\": \\\"2026-12-09\\\",\\n    \\\"warnings\\\": [\\n      \\\"휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\"\\n    ],\\n    \\\"no_plan_reasons\\\": []\\n  },\\n  \\\"works\\\": {\\n    \\\"w-c155ad5504\\\": {\\n      \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n      \\\"title_norm\\\": \\\"구름빵\\\",\\n      \\\"author_norm\\\": \\\"백희나\\\",\\n      \\\"isbns\\\": [\\n        \\\"9788953527058\\\",\\n        \\\"9791170283836\\\",\\n        \\\"9788953575943\\\"\\n      ],\\n      \\\"display\\\": {\\n        \\\"title\\\": \\\"구름빵\\\",\\n        \\\"author\\\": \\\"글·그림: 백희나;빛그림: 김향수\\\",\\n        \\\"publisher\\\": \\\"한솔교육\\\",\\n        \\\"year\\\": \\\"2006\\\",\\n        \\\"cover\\\": \\\"https://bookthumb-phinf.pstatic.net/cover/014/731/01473196.jpg?type=m1&udate=20110816\\\"\\n      }\\n    },\\n    \\\"w-69129a\n...[truncated tool=plan_library_trip original_chars=14695 keep_chars=6000; request a smaller window/limit next time]",
+                          "error": null
+                        },
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Output",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n   - 구름빵 · 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n   - 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요."
+                        }
+                      ],
+                      "allow_markdown": true,
+                      "media_url": null
+                    }
+                  ],
+                  "id": "d94cbf66-3a6e-4378-98bd-5a586e229775",
+                  "agent_id": null,
+                  "duration": null
+                },
+                "default_value": "",
+                "text": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n   - 구름빵 · 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n   - 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요.",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "files": [],
+                "session_id": "32e92508-8e87-4193-8a99-6337a8dc070f",
+                "context_id": "",
+                "timestamp": "2026-12-10T00:24:46+00:00",
+                "agent_id": null,
+                "error": false,
+                "edit": false,
+                "properties": {
+                  "text_color": null,
+                  "background_color": null,
+                  "edited": false,
+                  "source": {
+                    "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                    "display_name": "Agent",
+                    "source": "claude-sonnet-5-5"
+                  },
+                  "icon": "Bot",
+                  "allow_markdown": false,
+                  "positive_feedback": null,
+                  "state": "complete",
+                  "targets": [],
+                  "usage": null,
+                  "build_duration": null,
+                  "attachment_text_limit": null,
+                  "attachment_workspace_files": null
+                },
+                "category": "message",
+                "content_blocks": [
+                  {
+                    "title": "Agent Steps",
+                    "contents": [
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Input",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "12월 19일 토요일 오후 2시에 정자역에서 출발해요. 안녕, 구름빵, 긴긴밤 빌리고 싶어요."
+                      },
+                      {
+                        "type": "tool_use",
+                        "duration": 1,
+                        "header": {
+                          "title": "Executed **get_current_date**",
+                          "icon": "Hammer"
+                        },
+                        "name": "get_current_date",
+                        "tool_input": {
+                          "timezone": "Asia/Seoul"
+                        },
+                        "output": "Current date and time in Asia/Seoul: 2026-12-10 09:24:48 KST",
+                        "error": null
+                      },
+                      {
+                        "type": "tool_use",
+                        "duration": 349,
+                        "header": {
+                          "title": "Executed **plan_library_trip**",
+                          "icon": "Hammer"
+                        },
+                        "name": "plan_library_trip",
+                        "tool_input": {
+                          "books": [
+                            "안녕",
+                            "구름빵",
+                            "긴긴밤"
+                          ],
+                          "origin": "정자역",
+                          "date": "2026-12-19",
+                          "depart_at": "14:00"
+                        },
+                        "output": "{\"meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"book-expedition\", \"title\": \"책 원정대\", \"version\": \"\"}}, \"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"text\\\": \\\"12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\\\\n\\\\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\\\\n\\\\n1. 안녕 — 박은정 지음 · 보림 · 2017\\\\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\\\\n\\\\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\\\\n\\\\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\\\\n   - 구름빵 · 긴긴밤\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\\\\n\\\\n반납 예정 1월 2일\\\\n\\\\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\\\\n\\\\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\\\\n   - 긴긴밤\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\\\\n\\\\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\\\\n\\\\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\\\\n\\\\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\\\\n\\\\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\\n\\\",\\n  \\\"planset\\\": {\\n    \\\"request\\\": {\\n      \\\"books\\\": [\\n        {\\n          \\\"title\\\": \\\"안녕\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"구름빵\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"긴긴밤\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        }\\n      ],\\n      \\\"origin\\\": {\\n        \\\"source\\\": \\\"preset\\\",\\n        \\\"label\\\": \\\"정자역\\\",\\n        \\\"lat\\\": 37.3666515,\\n        \\\"lng\\\": 127.1084366\\n      },\\n      \\\"date\\\": \\\"2026-12-19\\\",\\n      \\\"depart_at\\\": \\\"14:00\\\",\\n      \\\"finish_by\\\": null,\\n      \\\"radius_km\\\": 3.0,\\n      \\\"max_libraries\\\": 2,\\n      \\\"max_travel_min\\\": 40,\\n      \\\"transport\\\": [\\n        \\\"walk\\\",\\n        \\\"transit\\\"\\n      ],\\n      \\\"cards\\\": 1,\\n      \\\"constraints\\\": [],\\n      \\\"visit_order\\\": []\\n    },\\n    \\\"plans\\\": [\\n      {\\n        \\\"plan_id\\\": \\\"A\\\",\\n        \\\"label\\\": \\\"가장 많이 빌리기\\\",\\n        \\\"signature\\\": \\\"09a013cfcb2a\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-gm\\\",\\n            \\\"library_name\\\": \\\"구미도서관\\\",\\n            \\\"arrive_at\\\": \\\"14:19\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 19,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n                \\\"isbn\\\": \\\"9788953575943\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 2,\\n        \\\"books_missing\\\": [],\\n        \\\"travel_min\\\": 19,\\n        \\\"reasons\\\": [\\n          \\\"구미도서관에서 2권\\\",\\n          \\\"이동 합계 19분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      },\\n      {\\n        \\\"plan_id\\\": \\\"C\\\",\\n        \\\"label\\\": \\\"가장 가까운 곳\\\",\\n        \\\"signature\\\": \\\"e9dd21023e66\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-bd\\\",\\n            \\\"library_name\\\": \\\"분당도서관\\\",\\n            \\\"arrive_at\\\": \\\"14:17\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 17,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 1,\\n        \\\"books_missing\\\": [\\n          \\\"w-c155ad5504\\\"\\n        ],\\n        \\\"travel_min\\\": 17,\\n        \\\"reasons\\\": [\\n          \\\"분당도서관에서 1권\\\",\\n          \\\"이동 합계 17분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      }\\n    ],\\n    \\\"missing\\\": [],\\n    \\\"excluded\\\": [],\\n    \\\"radius_suggestion\\\": null,\\n    \\\"disambiguation\\\": [\\n      {\\n        \\\"query\\\": \\\"안녕\\\",\\n        \\\"options\\\": [\\n          {\\n            \\\"work_id\\\": \\\"w-87fa4798a4\\\",\\n            \\\"title_norm\\\": \\\"안녕\\\",\\n            \\\"author_norm\\\": \\\"박은정\\\",\\n            \\\"isbns\\\": [\\n              \\\"9788943310981\\\"\\n            ],\\n            \\\"display\\\": {\\n              \\\"title\\\": \\\"안녕\\\",\\n              \\\"author\\\": \\\"박은정 지음\\\",\\n              \\\"publisher\\\": \\\"보림\\\",\\n              \\\"year\\\": \\\"2017\\\",\\n              \\\"cover\\\": \\\"http://image.aladin.co.kr/product/10930/55/cover/8943310986_1.jpg\\\"\\n            }\\n          },\\n          {\\n            \\\"work_id\\\": \\\"w-7ea0bb39bc\\\",\\n            \\\"title_norm\\\": \\\"안녕\\\",\\n            \\\"author_norm\\\": \\\"마리칸스타욘센\\\",\\n            \\\"isbns\\\": [\\n              \\\"9788962192889\\\"\\n            ],\\n            \\\"display\\\": {\\n              \\\"title\\\": \\\"안녕\\\",\\n              \\\"author\\\": \\\"그림: 마리 칸스타 욘센\\\",\\n              \\\"publisher\\\": \\\"책빛\\\",\\n              \\\"year\\\": \\\"2019\\\",\\n              \\\"cover\\\": \\\"https://image.aladin.co.kr/product/19322/88/cover/8962192888_1.jpg\\\"\\n            }\\n          }\\n        ]\\n      }\\n    ],\\n    \\\"data_as_of\\\": \\\"2026-12-09\\\",\\n    \\\"warnings\\\": [\\n      \\\"휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\"\\n    ],\\n    \\\"no_plan_reasons\\\": []\\n  },\\n  \\\"works\\\": {\\n    \\\"w-c155ad5504\\\": {\\n      \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n      \\\"title_norm\\\": \\\"구름빵\\\",\\n      \\\"author_norm\\\": \\\"백희나\\\",\\n      \\\"isbns\\\": [\\n        \\\"9788953527058\\\",\\n        \\\"9791170283836\\\",\\n        \\\"9788953575943\\\"\\n      ],\\n      \\\"display\\\": {\\n        \\\"title\\\": \\\"구름빵\\\",\\n        \\\"author\\\": \\\"글·그림: 백희나;빛그림: 김향수\\\",\\n        \\\"publisher\\\": \\\"한솔교육\\\",\\n        \\\"year\\\": \\\"2006\\\",\\n        \\\"cover\\\": \\\"https://bookthumb-phinf.pstatic.net/cover/014/731/01473196.jpg?type=m1&udate=20110816\\\"\\n      }\\n    },\\n    \\\"w-69129a\n...[truncated tool=plan_library_trip original_chars=14695 keep_chars=6000; request a smaller window/limit next time]",
+                        "error": null
+                      },
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Output",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n   - 구름빵 · 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n   - 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요."
+                      }
+                    ],
+                    "allow_markdown": true,
+                    "media_url": null
+                  }
+                ],
+                "duration": null
+              }
+            },
+            "artifacts": {
+              "message": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n\n   - 구름빵 · 긴긴밤\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n\n   - 긴긴밤\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요.",
+              "sender": "Machine",
+              "sender_name": "AI",
+              "files": [],
+              "type": "object"
+            },
+            "outputs": {
+              "message": {
+                "message": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n   - 구름빵 · 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n   - 긴긴밤\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요.",
+                "type": "text"
+              }
+            },
+            "logs": {
+              "message": []
+            },
+            "messages": [
+              {
+                "message": "안녕하세요! 정자역 출발 계획이에요.\n\n12월 19일 (토) 14:00 · 정자역 출발 · 반경 3km\n\n'안녕'은 같은 제목의 책이 여러 권입니다. 번호로 골라 주세요.\n\n1. 안녕 — 박은정 지음 · 보림 · 2017\n\n2. 안녕 — 그림: 마리 칸스타 욘센 · 책빛 · 2019\n\nA안 · 가장 많이 빌리기 — 2권 · 이동 19분\n\n1. 구미도서관 · 14:19 도착 (정자역에서 대중교통 19분)\n\n   - 구름빵 · 긴긴밤\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/gm\n\n반납 예정 1월 2일\n\nC안 · 가장 가까운 곳 — 1권 · 이동 17분\n\n1. 분당도서관 · 14:17 도착 (정자역에서 대중교통 17분)\n\n   - 긴긴밤\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/bd\n\n반납 예정 1월 2일 · 이 안에서 빠지는 책: 구름빵\n\n대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\n'안녕'은 1번, 2번 중 어느 책인가요? 골라 주시면 그 책을 넣어 다시 계획을 짜 드릴게요.",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "session_id": "32e92508-8e87-4193-8a99-6337a8dc070f",
+                "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+                "files": [],
+                "type": "text"
+              }
+            ],
+            "component_display_name": "Chat Output",
+            "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+            "used_frozen_result": false
+          }
+        ]
+      }
+    ],
+    "session_id": "32e92508-8e87-4193-8a99-6337a8dc070f",
+    "guardrail": {
+      "blocked": false,
+      "input": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "input_text",
+        "fallback_used": false,
+        "latency_ms": 115.744,
+        "policy_version": 1,
+        "decision_id": "b366b30c8ea342b498361fb35068a463",
+        "categories": []
+      },
+      "output": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "output_text",
+        "fallback_used": false,
+        "latency_ms": 184.788,
+        "policy_version": 1,
+        "decision_id": "8d42f5ba023244c9bbeff70e3ebab536",
+        "categories": []
+      },
+      "policy_version": 1,
+      "policy_checksum": "6858a6f79286247a15eada7298d653f5690fc7e45afa98e27aea7ca8652d964e"
+    }
+  }
+}

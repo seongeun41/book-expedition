@@ -1,0 +1,275 @@
+{
+  "message": "12월 23일 수요일 오전 10시에 판교아지트에서 출발해요. 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점 빌리고 싶어요.",
+  "status": 200,
+  "elapsed_s": 7.9,
+  "response": {
+    "outputs": [
+      {
+        "inputs": {
+          "input_value": "12월 23일 수요일 오전 10시에 판교아지트에서 출발해요. 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점 빌리고 싶어요."
+        },
+        "outputs": [
+          {
+            "results": {
+              "message": {
+                "text_key": "text",
+                "data": {
+                  "timestamp": "2026-12-10 00:24:38 UTC",
+                  "sender": "Machine",
+                  "sender_name": "AI",
+                  "session_id": "57722661-2304-4b0c-ada6-1b7aa3116719",
+                  "context_id": "",
+                  "text": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?",
+                  "files": [],
+                  "error": false,
+                  "edit": false,
+                  "properties": {
+                    "text_color": null,
+                    "background_color": null,
+                    "edited": false,
+                    "source": {
+                      "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                      "display_name": "Agent",
+                      "source": "claude-sonnet-5-5"
+                    },
+                    "icon": "Bot",
+                    "allow_markdown": false,
+                    "positive_feedback": null,
+                    "state": "complete",
+                    "targets": [],
+                    "usage": null,
+                    "build_duration": null,
+                    "attachment_text_limit": null,
+                    "attachment_workspace_files": null
+                  },
+                  "category": "message",
+                  "content_blocks": [
+                    {
+                      "title": "Agent Steps",
+                      "contents": [
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Input",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "12월 23일 수요일 오전 10시에 판교아지트에서 출발해요. 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점 빌리고 싶어요."
+                        },
+                        {
+                          "type": "tool_use",
+                          "duration": 1,
+                          "header": {
+                            "title": "Executed **get_current_date**",
+                            "icon": "Hammer"
+                          },
+                          "name": "get_current_date",
+                          "tool_input": {
+                            "timezone": "Asia/Seoul"
+                          },
+                          "output": "Current date and time in Asia/Seoul: 2026-12-10 09:24:40 KST",
+                          "error": null
+                        },
+                        {
+                          "type": "tool_use",
+                          "duration": 309,
+                          "header": {
+                            "title": "Executed **plan_library_trip**",
+                            "icon": "Hammer"
+                          },
+                          "name": "plan_library_trip",
+                          "tool_input": {
+                            "books": [
+                              "구름빵",
+                              "어린 왕자",
+                              "아몬드",
+                              "긴긴밤",
+                              "불편한 편의점"
+                            ],
+                            "origin": "판교아지트",
+                            "date": "2026-12-23",
+                            "depart_at": "10:00"
+                          },
+                          "output": "{\"meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"book-expedition\", \"title\": \"책 원정대\", \"version\": \"\"}}, \"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"text\\\": \\\"12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\\\\n\\\\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\\\\n\\\\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\\\\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\\\\n\\\\n반납 예정 1월 6일\\\\n\\\\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\\\\n\\\\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\\\\n   - 아몬드 · 긴긴밤 · 불편한 편의점\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\\\\n\\\\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\\\\n\\\\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\\\\n\\\\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\\\\n\\\\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\\n\\\",\\n  \\\"planset\\\": {\\n    \\\"request\\\": {\\n      \\\"books\\\": [\\n        {\\n          \\\"title\\\": \\\"구름빵\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"어린 왕자\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"아몬드\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"긴긴밤\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"불편한 편의점\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        }\\n      ],\\n      \\\"origin\\\": {\\n        \\\"source\\\": \\\"preset\\\",\\n        \\\"label\\\": \\\"판교아지트\\\",\\n        \\\"lat\\\": 37.39542,\\n        \\\"lng\\\": 127.1103906\\n      },\\n      \\\"date\\\": \\\"2026-12-23\\\",\\n      \\\"depart_at\\\": \\\"10:00\\\",\\n      \\\"finish_by\\\": null,\\n      \\\"radius_km\\\": 3.0,\\n      \\\"max_libraries\\\": 2,\\n      \\\"max_travel_min\\\": 40,\\n      \\\"transport\\\": [\\n        \\\"walk\\\",\\n        \\\"transit\\\"\\n      ],\\n      \\\"cards\\\": 1,\\n      \\\"constraints\\\": [],\\n      \\\"visit_order\\\": []\\n    },\\n    \\\"plans\\\": [\\n      {\\n        \\\"plan_id\\\": \\\"A\\\",\\n        \\\"label\\\": \\\"가장 많이 빌리기\\\",\\n        \\\"signature\\\": \\\"9b93c596c277\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-pg\\\",\\n            \\\"library_name\\\": \\\"판교도서관\\\",\\n            \\\"arrive_at\\\": \\\"10:20\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 20,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n                \\\"isbn\\\": \\\"9788953527058\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-2102b8b9d2\\\",\\n                \\\"isbn\\\": \\\"9788957361955\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-cb1498fbda\\\",\\n                \\\"isbn\\\": \\\"9788936475642\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-a237cb9766\\\",\\n                \\\"isbn\\\": \\\"9791161571188\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 5,\\n        \\\"books_missing\\\": [],\\n        \\\"travel_min\\\": 20,\\n        \\\"reasons\\\": [\\n          \\\"판교도서관에서 5권\\\",\\n          \\\"이동 합계 20분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      },\\n      {\\n        \\\"plan_id\\\": \\\"C\\\",\\n        \\\"label\\\": \\\"가장 가까운 곳\\\",\\n        \\\"signature\\\": \\\"eae11790a4be\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-cpg\\\",\\n            \\\"library_name\\\": \\\"판교어린이도서관\\\",\\n            \\\"arrive_at\\\": \\\"10:17\\\",\\n            \\\"mode\\\": \\\"walk\\\",\\n            \\\"leg_min\\\": 17,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-cb1498fbda\\\",\\n                \\\"isbn\\\": \\\"9791198363503\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-a237cb9766\\\",\\n                \\\"isbn\\\": \\\"9791161571188\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 3,\\n        \\\"books_missing\\\": [\\n          \\\"w-c155ad5504\\\",\\n          \\\"w-2102b8b9d2\\\"\\n        ],\\n        \\\"travel_min\\\": 17,\\n        \\\"reasons\\\": [\\n          \\\"판교어린이도서관에서 3권\\\",\\n          \\\"이동 합계 17분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      }\\n    ],\\n    \\\"missing\\\": [],\\n    \\\"excluded\\\": [],\\n    \\\"radius_suggestion\\\": null,\\n    \\\"disambiguation\\\": null,\\n    \\\"data_as_of\\\": \\\"2026-12-09\\\",\\n    \\\"warnings\\\": [\\n      \\\"휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\"\\n    ],\\n    \\\"no_plan_reasons\\\": []\\n  },\\n  \\\"works\\\": {\\n    \\\"w-c155ad5504\\\": {\\n      \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n      \\\"title_norm\\\": \\\"구름빵\\\",\\n      \\\"author_norm\\\": \\\"백희나\\\",\\n      \\\"isbns\\\": [\\n        \\\"9788953527058\\\",\\n        \\\"9791170283836\\\",\\n        \\\"9788953575943\\\"\\n      ],\\n      \\\"display\\\": {\\n        \\\"title\\\": \\\"구름빵\\\",\\n        \\\"author\\\": \\\"글·그림: 백희나;빛그림: 김향수\\\",\\n        \\\"publisher\\\": \\\"한솔교육\\\",\\n        \\\"year\\\": \\\"2006\\\",\\n        \\\"cover\\\": \\\"https://bookthumb-phinf.pstatic.net/cover/014/731/01473196.jpg?type=m1&udate=20110816\\\"\\n      }\\n    },\\n    \\\"w-2102b8b9d2\\\": {\\n      \\\"work_id\\\": \\\"w-2102b8b9d2\\\",\\n      \\\"title_norm\\\": \\\"어린왕자\\\",\\n      \\\"author_norm\\\": \\\"앙투안마리로제드생택쥐페리\n...[truncated tool=plan_library_trip original_chars=15444 keep_chars=6000; request a smaller window/limit next time]",
+                          "error": null
+                        },
+                        {
+                          "type": "text",
+                          "duration": 1,
+                          "header": {
+                            "title": "Output",
+                            "icon": "MessageSquare"
+                          },
+                          "text": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?"
+                        }
+                      ],
+                      "allow_markdown": true,
+                      "media_url": null
+                    }
+                  ],
+                  "id": "f962c27b-330c-489e-a44f-1bf90005da04",
+                  "agent_id": null,
+                  "duration": null
+                },
+                "default_value": "",
+                "text": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "files": [],
+                "session_id": "57722661-2304-4b0c-ada6-1b7aa3116719",
+                "context_id": "",
+                "timestamp": "2026-12-10T00:24:38+00:00",
+                "agent_id": null,
+                "error": false,
+                "edit": false,
+                "properties": {
+                  "text_color": null,
+                  "background_color": null,
+                  "edited": false,
+                  "source": {
+                    "id": "Agent-c9c976d8-9ccd-42d4-b712-c27ed3fd1fbb",
+                    "display_name": "Agent",
+                    "source": "claude-sonnet-5-5"
+                  },
+                  "icon": "Bot",
+                  "allow_markdown": false,
+                  "positive_feedback": null,
+                  "state": "complete",
+                  "targets": [],
+                  "usage": null,
+                  "build_duration": null,
+                  "attachment_text_limit": null,
+                  "attachment_workspace_files": null
+                },
+                "category": "message",
+                "content_blocks": [
+                  {
+                    "title": "Agent Steps",
+                    "contents": [
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Input",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "12월 23일 수요일 오전 10시에 판교아지트에서 출발해요. 구름빵, 어린 왕자, 아몬드, 긴긴밤, 불편한 편의점 빌리고 싶어요."
+                      },
+                      {
+                        "type": "tool_use",
+                        "duration": 1,
+                        "header": {
+                          "title": "Executed **get_current_date**",
+                          "icon": "Hammer"
+                        },
+                        "name": "get_current_date",
+                        "tool_input": {
+                          "timezone": "Asia/Seoul"
+                        },
+                        "output": "Current date and time in Asia/Seoul: 2026-12-10 09:24:40 KST",
+                        "error": null
+                      },
+                      {
+                        "type": "tool_use",
+                        "duration": 309,
+                        "header": {
+                          "title": "Executed **plan_library_trip**",
+                          "icon": "Hammer"
+                        },
+                        "name": "plan_library_trip",
+                        "tool_input": {
+                          "books": [
+                            "구름빵",
+                            "어린 왕자",
+                            "아몬드",
+                            "긴긴밤",
+                            "불편한 편의점"
+                          ],
+                          "origin": "판교아지트",
+                          "date": "2026-12-23",
+                          "depart_at": "10:00"
+                        },
+                        "output": "{\"meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"book-expedition\", \"title\": \"책 원정대\", \"version\": \"\"}}, \"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"text\\\": \\\"12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\\\\n\\\\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\\\\n\\\\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\\\\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\\\\n\\\\n반납 예정 1월 6일\\\\n\\\\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\\\\n\\\\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\\\\n   - 아몬드 · 긴긴밤 · 불편한 편의점\\\\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\\\\n\\\\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\\\\n\\\\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\\\\n\\\\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\\\\n\\\\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\\n\\\",\\n  \\\"planset\\\": {\\n    \\\"request\\\": {\\n      \\\"books\\\": [\\n        {\\n          \\\"title\\\": \\\"구름빵\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"어린 왕자\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"아몬드\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"긴긴밤\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        },\\n        {\\n          \\\"title\\\": \\\"불편한 편의점\\\",\\n          \\\"author\\\": null,\\n          \\\"publisher\\\": null,\\n          \\\"isbn\\\": null,\\n          \\\"edition_policy\\\": \\\"any\\\"\\n        }\\n      ],\\n      \\\"origin\\\": {\\n        \\\"source\\\": \\\"preset\\\",\\n        \\\"label\\\": \\\"판교아지트\\\",\\n        \\\"lat\\\": 37.39542,\\n        \\\"lng\\\": 127.1103906\\n      },\\n      \\\"date\\\": \\\"2026-12-23\\\",\\n      \\\"depart_at\\\": \\\"10:00\\\",\\n      \\\"finish_by\\\": null,\\n      \\\"radius_km\\\": 3.0,\\n      \\\"max_libraries\\\": 2,\\n      \\\"max_travel_min\\\": 40,\\n      \\\"transport\\\": [\\n        \\\"walk\\\",\\n        \\\"transit\\\"\\n      ],\\n      \\\"cards\\\": 1,\\n      \\\"constraints\\\": [],\\n      \\\"visit_order\\\": []\\n    },\\n    \\\"plans\\\": [\\n      {\\n        \\\"plan_id\\\": \\\"A\\\",\\n        \\\"label\\\": \\\"가장 많이 빌리기\\\",\\n        \\\"signature\\\": \\\"9b93c596c277\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-pg\\\",\\n            \\\"library_name\\\": \\\"판교도서관\\\",\\n            \\\"arrive_at\\\": \\\"10:20\\\",\\n            \\\"mode\\\": \\\"transit\\\",\\n            \\\"leg_min\\\": 20,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n                \\\"isbn\\\": \\\"9788953527058\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-2102b8b9d2\\\",\\n                \\\"isbn\\\": \\\"9788957361955\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-cb1498fbda\\\",\\n                \\\"isbn\\\": \\\"9788936475642\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-a237cb9766\\\",\\n                \\\"isbn\\\": \\\"9791161571188\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 5,\\n        \\\"books_missing\\\": [],\\n        \\\"travel_min\\\": 20,\\n        \\\"reasons\\\": [\\n          \\\"판교도서관에서 5권\\\",\\n          \\\"이동 합계 20분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      },\\n      {\\n        \\\"plan_id\\\": \\\"C\\\",\\n        \\\"label\\\": \\\"가장 가까운 곳\\\",\\n        \\\"signature\\\": \\\"eae11790a4be\\\",\\n        \\\"visits\\\": [\\n          {\\n            \\\"library_id\\\": \\\"sn-cpg\\\",\\n            \\\"library_name\\\": \\\"판교어린이도서관\\\",\\n            \\\"arrive_at\\\": \\\"10:17\\\",\\n            \\\"mode\\\": \\\"walk\\\",\\n            \\\"leg_min\\\": 17,\\n            \\\"books\\\": [\\n              {\\n                \\\"work_id\\\": \\\"w-cb1498fbda\\\",\\n                \\\"isbn\\\": \\\"9791198363503\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-69129a8902\\\",\\n                \\\"isbn\\\": \\\"9788954677158\\\"\\n              },\\n              {\\n                \\\"work_id\\\": \\\"w-a237cb9766\\\",\\n                \\\"isbn\\\": \\\"9791161571188\\\"\\n              }\\n            ],\\n            \\\"leg_source\\\": \\\"kakao\\\",\\n            \\\"wait_min\\\": 0\\n          }\\n        ],\\n        \\\"books_got\\\": 3,\\n        \\\"books_missing\\\": [\\n          \\\"w-c155ad5504\\\",\\n          \\\"w-2102b8b9d2\\\"\\n        ],\\n        \\\"travel_min\\\": 17,\\n        \\\"reasons\\\": [\\n          \\\"판교어린이도서관에서 3권\\\",\\n          \\\"이동 합계 17분 (편도, 체류 제외)\\\"\\n        ],\\n        \\\"warnings\\\": [],\\n        \\\"radius_km\\\": 3.0\\n      }\\n    ],\\n    \\\"missing\\\": [],\\n    \\\"excluded\\\": [],\\n    \\\"radius_suggestion\\\": null,\\n    \\\"disambiguation\\\": null,\\n    \\\"data_as_of\\\": \\\"2026-12-09\\\",\\n    \\\"warnings\\\": [\\n      \\\"휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\\\"\\n    ],\\n    \\\"no_plan_reasons\\\": []\\n  },\\n  \\\"works\\\": {\\n    \\\"w-c155ad5504\\\": {\\n      \\\"work_id\\\": \\\"w-c155ad5504\\\",\\n      \\\"title_norm\\\": \\\"구름빵\\\",\\n      \\\"author_norm\\\": \\\"백희나\\\",\\n      \\\"isbns\\\": [\\n        \\\"9788953527058\\\",\\n        \\\"9791170283836\\\",\\n        \\\"9788953575943\\\"\\n      ],\\n      \\\"display\\\": {\\n        \\\"title\\\": \\\"구름빵\\\",\\n        \\\"author\\\": \\\"글·그림: 백희나;빛그림: 김향수\\\",\\n        \\\"publisher\\\": \\\"한솔교육\\\",\\n        \\\"year\\\": \\\"2006\\\",\\n        \\\"cover\\\": \\\"https://bookthumb-phinf.pstatic.net/cover/014/731/01473196.jpg?type=m1&udate=20110816\\\"\\n      }\\n    },\\n    \\\"w-2102b8b9d2\\\": {\\n      \\\"work_id\\\": \\\"w-2102b8b9d2\\\",\\n      \\\"title_norm\\\": \\\"어린왕자\\\",\\n      \\\"author_norm\\\": \\\"앙투안마리로제드생택쥐페리\n...[truncated tool=plan_library_trip original_chars=15444 keep_chars=6000; request a smaller window/limit next time]",
+                        "error": null
+                      },
+                      {
+                        "type": "text",
+                        "duration": 1,
+                        "header": {
+                          "title": "Output",
+                          "icon": "MessageSquare"
+                        },
+                        "text": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?"
+                      }
+                    ],
+                    "allow_markdown": true,
+                    "media_url": null
+                  }
+                ],
+                "duration": null
+              }
+            },
+            "artifacts": {
+              "message": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?",
+              "sender": "Machine",
+              "sender_name": "AI",
+              "files": [],
+              "type": "object"
+            },
+            "outputs": {
+              "message": {
+                "message": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?",
+                "type": "text"
+              }
+            },
+            "logs": {
+              "message": []
+            },
+            "messages": [
+              {
+                "message": "안녕하세요! 12월 23일(수) 계획입니다.\n\n12월 23일 (수) 10:00 · 판교아지트 출발 · 반경 3km\n\nA안 · 가장 많이 빌리기 — 5권 · 이동 20분\n\n1. 판교도서관 · 10:20 도착 (판교아지트에서 대중교통 20분)\n\n   - 구름빵 · 어린 왕자 · 아몬드 · 긴긴밤 · 불편한 편의점\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/pg\n\n반납 예정 1월 6일\n\nC안 · 가장 가까운 곳 — 3권 · 이동 17분\n\n1. 판교어린이도서관 · 10:17 도착 (판교아지트에서 도보 17분)\n\n   - 아몬드 · 긴긴밤 · 불편한 편의점\n\n   - 지금 대출 가능 확인: https://www.snlib.go.kr/cpg\n\n반납 예정 1월 6일 · 이 안에서 빠지는 책: 구름빵, 어린 왕자\n\n도보·대중교통 시간은 카카오맵 길찾기 결과입니다 (대중교통은 출발 시각과 무관한 기준 시간).\n\n대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.\n\n※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.\n\nA안과 C안 중 어느 쪽으로 할까요?",
+                "sender": "Machine",
+                "sender_name": "AI",
+                "session_id": "57722661-2304-4b0c-ada6-1b7aa3116719",
+                "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+                "files": [],
+                "type": "text"
+              }
+            ],
+            "component_display_name": "Chat Output",
+            "component_id": "ChatOutput-79037ef0-63ff-4a58-bb54-df5ecb3dda2d",
+            "used_frozen_result": false
+          }
+        ]
+      }
+    ],
+    "session_id": "57722661-2304-4b0c-ada6-1b7aa3116719",
+    "guardrail": {
+      "blocked": false,
+      "input": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "input_text",
+        "fallback_used": false,
+        "latency_ms": 129.588,
+        "policy_version": 1,
+        "decision_id": "fe775f41d0544afc89b3fe0edc5cc210",
+        "categories": []
+      },
+      "output": {
+        "status": "applied",
+        "action": "allow",
+        "model": "qwen-gen",
+        "route": "output_text",
+        "fallback_used": false,
+        "latency_ms": 185.24,
+        "policy_version": 1,
+        "decision_id": "e0d4583d0b7c44b283080bac7191df3c",
+        "categories": []
+      },
+      "policy_version": 1,
+      "policy_checksum": "6858a6f79286247a15eada7298d653f5690fc7e45afa98e27aea7ca8652d964e"
+    }
+  }
+}

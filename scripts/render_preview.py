@@ -80,6 +80,7 @@ ul.items li span { display: block; font-size: 13px; color: var(--ink2); margin-t
 p.text { font-size: 14px; line-height: 1.5; }
 .foot { font-size: 11.5px; color: var(--ink3); line-height: 1.55; margin-top: 6px; }
 hr + .foot { margin-top: 0; }
+.link { font-size: 12px; color: var(--ink3); margin-top: 4px; word-break: break-all; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 0 2px; }
 .chip { font-size: 13px; color: var(--accent); background: #fff; padding: 7px 13px; border-radius: 16px;
   box-shadow: inset 0 0 0 .5px rgba(0,113,227,.35); }
@@ -111,13 +112,18 @@ def render_answer(text: str) -> str:
     parts: list[str] = []
     for i, block in enumerate(_blocks(text)):
         first = block[0]
-        if i == 0:
+        if re.match(r"^\d+월 \d+일 \(.\) ", first):  # 계획 첫 줄 (에이전트 인사 뒤에 와도)
             parts.append(f'<div class="meta">{html.escape(first)}</div>')
+        elif i == 0:  # 에이전트 인사 등
+            parts.append(f'<p class="text">{html.escape(" ".join(block))}</p>')
         elif m := PLAN.match(first):
             parts.append(f'<hr><div class="plan"><b><em>{html.escape(m.group(1))}</em>{html.escape(m.group(2))}</b>'
                          f'<span>{html.escape(m.group(3))}</span></div>')
         elif first in LABELS:
             parts.append(f'<hr><div class="label">{html.escape(first)}</div>')
+            if block[1:]:  # 제목 바로 아래 붙은 항목 줄
+                parts.append('<ul class="items">' + "".join(
+                    f"<li>{_split_name(x[2:] if x.startswith('- ') else x)}</li>" for x in block[1:]) + "</ul>")
         elif re.match(r"^\d+\. ", first) and any(x.startswith("   - ") for x in block):
             items, cur = [], None
             for line in block:
@@ -127,10 +133,12 @@ def render_answer(text: str) -> str:
                     arrive, how = (m2.group(1), m2.group(2)) if m2 else (when, "")
                     cur = [f'<div class="row"><span class="lib">{html.escape(lib)}</span>'
                            f'<span class="time">{html.escape(arrive)}</span></div>', "",
-                           f'<div class="how">{html.escape(how)}</div>' if how else ""]
+                           f'<div class="how">{html.escape(how)}</div>' if how else "", ""]
                     items.append(cur)
+                elif cur is not None and line.strip()[2:].startswith("지금 대출 가능 확인"):
+                    cur[3] += f'<div class="link">{html.escape(line.strip()[2:])}</div>'  # 칸 맨 아래로
                 elif cur is not None:
-                    cur[1] = f'<div class="books">{html.escape(line.strip()[2:])}</div>'
+                    cur[1] += f'<div class="books">{html.escape(line.strip()[2:])}</div>'
             parts.append('<ol class="visits">' + "".join(f"<li>{''.join(x)}</li>" for x in items) + "</ol>")
         elif re.match(r"^\d+\. ", first):  # 동명이서 선택지
             parts.append('<ul class="items">' + "".join(f"<li>{_split_name(x)}</li>" for x in block) + "</ul>")
@@ -140,7 +148,7 @@ def render_answer(text: str) -> str:
             if not parts[-1].startswith('<div class="foot">'):
                 parts.append("<hr>")  # 각주 묶음 위에 가는 선 하나
             parts.append(f'<div class="foot">{html.escape(" ".join(block))}</div>')
-        elif first.startswith("반경을 "):  # 반경 넓히기 제안 — 따로 한 덩어리로
+        elif first.startswith("반경을 ") and "넓히면" in first:  # 반경 넓히기 제안 — 따로 한 덩어리로
             parts.append(f'<hr><div class="label">반경 넓히기</div><p class="text">{html.escape(" ".join(block))}</p>')
         elif first.startswith("반납 예정"):
             parts.append(f'<div class="note">{html.escape(" ".join(block))}</div>')
@@ -194,7 +202,7 @@ def page(sc: dict, text: str, say: str | None = None, chips: tuple[str, ...] = D
     <div class="chips">{chip_html}</div>
   </main>
 </div>
-<div class="caption">본문은 실제 실행 결과 그대로 · 스타일은 미리보기용<br>빠른 답장 버튼과 일정 등록은 빌더 연결 후 확정</div>
+<div class="caption">본문 글자는 실제 실행 결과 그대로 · 배치와 스타일은 미리보기용<br>위 버튼은 이어서 할 말의 예시 (실제 에이전트에서는 같은 문장을 입력)</div>
 <script>document.title = "H" + Math.ceil(document.documentElement.scrollHeight);</script>
 </body></html>
 """
@@ -247,6 +255,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--transport", help="transport (쉼표로 walk,bike,transit,car)")
     ap.add_argument("--say", help="사용자 말풍선 문장 (기본: 요청에서 만든 문장)")
     ap.add_argument("--suffix", default="", help="파일 이름 뒤에 붙일 말 (예: order_car)")
+    ap.add_argument("--text-file", type=pathlib.Path,
+                    help="본문을 이 파일 글자 그대로 쓴다 (운영 엔드포인트 응답 text). 주면 서버를 계산하지 않는다")
     args = ap.parse_args(argv)
     sdir = ROOT / "tests" / "scenarios" / ("live" if args.mode == "live" else "")
     args.out.mkdir(parents=True, exist_ok=True)
@@ -259,7 +269,10 @@ def main(argv: list[str] | None = None) -> int:
             req["visit_order"] = [x.strip() for x in args.order.split(",")]
         if args.transport:
             req["transport"] = [x.strip() for x in args.transport.split(",")]
-        text = TripService(rt).plan(req).text
+        if args.text_file:  # 운영 엔드포인트 응답 그대로 (에이전트의 인사·끝 질문 포함)
+            text = args.text_file.read_text(encoding="utf-8").strip()
+        else:
+            text = TripService(rt).plan(req).text
         stem = f"{sid}_chat" + ("" if args.mode == "live" else "_fixture") + (f"_{args.suffix}" if args.suffix else "")
         html_path, png_path = args.out / f"{stem}.html", args.out / f"{stem}.png"
         html_path.write_text(page(sc, text, args.say, FOLLOWUP_CHIPS if (args.order or args.transport)

@@ -48,6 +48,7 @@ ul.items li span { display: block; font-size: 13px; color: var(--ink2); margin-t
 p.text { font-size: 14px; line-height: 1.5; }
 .foot { font-size: 11.5px; color: var(--ink3); line-height: 1.55; margin-top: 6px; }
 hr + .foot { margin-top: 0; }
+.link { font-size: 12px; color: var(--ink3); margin-top: 4px; word-break: break-all; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 0 2px; }
 .chip { font-size: 13px; color: var(--accent); background: #fff; padding: 7px 13px; border-radius: 16px;
   box-shadow: inset 0 0 0 .5px rgba(0,113,227,.35); }
@@ -55,28 +56,30 @@ hr + .foot { margin-top: 0; }
 </style></head>
 <body>
 <div class="phone">
-  <div class="bar">책 원정대<small>성남 공공도서관 19곳</small></div>
+  <div class="bar">책 원정대<small>경기도 공공도서관 283곳</small></div>
   <main>
     <div class="stamp">오늘</div>
     <div class="me">판교어린이도서관 들렀다가 중앙도서관 갈게요. 자동차로요.</div>
     <div class="who"><i class="dot"></i>책 원정대</div>
     <div class="card">
+<p class="text">안녕하세요! 자동차 기준으로 다시 계획했어요.</p>
 <div class="meta">12월 18일 (금) 10:00 · 판교아지트 출발 · 반경 3km · 자동차</div>
-<hr><div class="plan"><b><em>A안</em>가장 많이 빌리기</b><span>4권 · 이동 19분</span></div>
-<ol class="visits"><li><div class="row"><span class="lib">판교어린이도서관</span><span class="time">10:06 도착</span></div><div class="books">아몬드 · 불편한 편의점</div><div class="how">판교아지트에서 자동차 6분</div></li><li><div class="row"><span class="lib">중앙도서관</span><span class="time">10:39 도착</span></div><div class="books">어린 왕자 · 긴긴밤</div><div class="how">판교어린이도서관에서 자동차 13분</div></li></ol>
+<hr><div class="plan"><b><em>A안</em>가장 많이 빌리기</b><span>4권 · 이동 18분</span></div>
+<ol class="visits"><li><div class="row"><span class="lib">판교어린이도서관</span><span class="time">10:05 도착</span></div><div class="books">아몬드 · 긴긴밤 · 불편한 편의점</div><div class="how">판교아지트에서 자동차 5분</div><div class="link">지금 대출 가능 확인: https://www.snlib.go.kr/cpg</div></li><li><div class="row"><span class="lib">중앙도서관(성남시)</span><span class="time">10:38 도착</span></div><div class="books">어린 왕자</div><div class="how">판교어린이도서관에서 자동차 13분</div><div class="link">지금 대출 가능 확인: https://www.snlib.go.kr/ct</div></li></ol>
 <div class="note">반납 예정 1월 1일 (휴관일 — 실제 반납일은 도서관에서 확인)</div>
 <hr><div class="label">못 빌리는 책</div>
 <ul class="items"><li><b>구름빵</b><span>휴관·휴실 도서관에만 있음 (판교도서관, 서현도서관)</span></li></ul>
 <hr><div class="label">이날 뺀 도서관</div>
 <ul class="items"><li><b>판교도서관</b><span>자료실 휴실 · 매주 금요일 · 경기데이터드림</span></li><li><b>서현도서관</b><span>정기 휴관 · 셋째 주 금요일 · 표준데이터</span></li></ul>
 <hr>
-<div class="foot">도서관마다 20분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다. 자동차 시간은 직선거리 기반 추정입니다.</div>
-<div class="foot">대출 가능 여부는 12월 7일 기준(전날)입니다.</div>
-<div class="foot">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.</div>
+<div class="foot">도서관마다 20분 머문 뒤 다음 곳으로 출발하는 것으로 계산했습니다. 자동차 시간은 카카오모빌리티 길찾기(출발 시각 기준 예상 교통) 결과입니다.</div>
+<div class="foot">대출 가능 여부는 12월 9일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요.</div>
+<div class="foot">※ 휴관·자료실 정보: 전국도서관표준데이터·경기데이터드림·도서관 정보나루(공공데이터에 없는 일부 도서관은 도서관 홈페이지) 기준 (확인일 2026-12-08). 임시 휴관은 반영되지 않으니 방문 전 도서관 공지를 확인하세요.</div>
+<p class="text">이 A안으로 확정할까요?</p>
     </div>
     <div class="chips"><span class="chip">A안으로 할게요</span><span class="chip">원래 순서로</span><span class="chip">대중교통으로</span></div>
   </main>
 </div>
-<div class="caption">본문은 실제 실행 결과 그대로 · 스타일은 미리보기용<br>빠른 답장 버튼과 일정 등록은 빌더 연결 후 확정</div>
+<div class="caption">본문 글자는 실제 실행 결과 그대로 · 배치와 스타일은 미리보기용<br>위 버튼은 이어서 할 말의 예시 (실제 에이전트에서는 같은 문장을 입력)</div>
 <script>document.title = "H" + Math.ceil(document.documentElement.scrollHeight);</script>
 </body></html>
