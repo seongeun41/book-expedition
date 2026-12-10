@@ -120,7 +120,7 @@ class MaxTravel:
 
     def check(self, cand, ctx):
         ok = cand.travel_min <= ctx.request.max_travel_min
-        return ok, "" if ok else f"이동 {cand.travel_min}분 > {ctx.request.max_travel_min}분"
+        return ok, "" if ok else f"이동이 {cand.travel_min}분으로 한도 {ctx.request.max_travel_min}분보다 깁니다"
 
 
 class FinishBy:
@@ -611,7 +611,9 @@ class Solver:
                 out.append(f"{name} 이날 빌릴 수 없습니다 — {why}.")
             elif lid not in useful:
                 out.append(f"{lb.name}에는 지금 빌릴 수 있는 책이 없습니다 (소장했어도 모두 대출 중).")
-        if not core.open_libs:
+        if not core.in_radius and not core.closed:
+            out.append(f"반경 {request.radius_km:g}km 안에 경기도 공공도서관이 없습니다.")
+        elif not core.open_libs:
             out.append(f"반경 {request.radius_km:g}km 안에 이날 대출할 수 있는 도서관이 없습니다.")
         elif not core.useful:
             out.append(f"반경 {request.radius_km:g}km 안 열린 도서관에 빌릴 수 있는 책이 없습니다.")

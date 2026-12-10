@@ -209,6 +209,11 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
     if req.transport != ["walk", "transit"]:  # 기본(도보+대중교통)이 아니면 고른 수단을 보여 준다
         head += " · " + "·".join(MODE_TEXT[m] for m in req.transport)
     out: list[str] = [head, ""]
+    d = ps.data_as_of
+    if d is not None and (req.date - d).days > 1:  # 오늘이 아닌 날: 그날 서가 상태는 모른다
+        out += [f"※ 미리 짜는 계획입니다. 대출 가능 여부는 {d.month}월 {d.day}일 기준이라, "
+                f"{req.date.month}월 {req.date.day}일에 책이 서가에 있을지는 알 수 없습니다. "
+                "휴관·자료실 시간은 그날 기준입니다.", ""]
 
     if ps.disambiguation:
         out += [format_disambiguation(ps.disambiguation), ""]
@@ -250,7 +255,8 @@ def format_planset(ps: PlanSet, works: dict[str, Work], libraries: dict[str, Lib
     out += _travel_notes(plans)
     if ps.data_as_of is not None:
         d = ps.data_as_of
-        out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다. 방문 전에 위 링크(도서관 홈페이지)에서 "
+        where = "위 링크(도서관 홈페이지)" if plans else "도서관 홈페이지"
+        out += [f"대출 가능 여부는 {d.month}월 {d.day}일 기준(전날)입니다. 방문 전에 {where}에서 "
                 "책 제목으로 지금 상태를 확인하세요.", ""]
     else:
         out += ["데이터 기준일 미확인: 대출 가능 여부는 방문 전에 도서관 홈페이지에서 확인하세요.", ""]

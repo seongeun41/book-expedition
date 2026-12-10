@@ -1,5 +1,5 @@
 """format.py 테스트 (T19). PlanSet을 직접 만들어 쓴다 (목업 id `sn-pg` 등)."""
-from datetime import date as Date
+from datetime import date as Date, timedelta
 
 from bookexp.format import (
     calendar_events,
@@ -332,3 +332,21 @@ def test_visit_has_homepage_link_for_checking_now():
     assert "   - 지금 대출 가능 확인: http://lib.example.go.kr/jg\n" in text  # scheme 없으면 http://
     assert "방문 전에 위 링크(도서관 홈페이지)에서 책 제목으로 지금 상태를 확인하세요." in text
     assert "지금 대출 가능 확인" not in format_planset(_planset(), WORKS, LIBS)  # 홈페이지 없으면 줄도 없음
+
+
+def test_future_date_says_shelf_state_unknown():
+    ps = _planset().model_copy(update={"data_as_of": DAY - timedelta(days=3)})
+    text = format_planset(ps, WORKS, LIBS)
+    assert "미리 짜는 계획입니다" in text.splitlines()[2]
+
+
+def test_today_has_no_future_notice():
+    ps = _planset().model_copy(update={"data_as_of": DAY - timedelta(days=1)})
+    assert "미리 짜는 계획" not in format_planset(ps, WORKS, LIBS)
+
+
+def test_no_plan_does_not_point_to_links_above():
+    ps = PlanSet(request=_request(), data_as_of=DAY - timedelta(days=1),
+                 no_plan_reasons=["반경 3km 안에 경기도 공공도서관이 없습니다."])
+    text = format_planset(ps, WORKS, LIBS)
+    assert "위 링크" not in text and "도서관 홈페이지에서" in text
