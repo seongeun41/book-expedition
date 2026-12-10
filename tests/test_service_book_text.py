@@ -17,3 +17,13 @@ def test_slash_without_spaces_is_part_of_title():
 def test_dict_passes_through():
     d = {"title": "안녕", "author": "박은정"}
     assert book_from_text(d) is d
+
+
+def test_missing_date_means_today():
+    from datetime import datetime
+
+    from bookexp.models import KST, normalize_request
+    now = datetime(2026, 12, 11, 14, 3, tzinfo=KST)
+    req = normalize_request({"books": [{"title": "구름빵"}],
+                             "origin": {"source": "preset", "label": "판교아지트", "lat": 37.39, "lng": 127.11}}, now)
+    assert str(req.date) == "2026-12-11" and req.depart_at == "14:10"

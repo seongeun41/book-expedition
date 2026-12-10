@@ -423,8 +423,10 @@ class TripService:
                   "route_legs": self.route_legs(p, req.origin)} for p in ps.plans]
         return PlanResult(planset=ps, works=works, text=text, share=share)
 
-    def library_status(self, library_id: str, day: str | date) -> DayStatus:
+    def library_status(self, library_id: str, day: str | date | None = None) -> DayStatus:
         lib = self.libs[self.library_ref(library_id)]
+        if not day:  # 날짜를 말하지 않으면 오늘
+            day = self.rt.clock().astimezone(KST).date()
         if not isinstance(day, date):
             try:
                 day = date.fromisoformat(day)

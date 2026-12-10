@@ -82,16 +82,18 @@ def _run(fn, *args, **kwargs):
 
 
 def _request(
-    books: list[Any], origin: Any, date: str, depart_at: str | None, finish_by: str | None, radius_km: float,
+    books: list[Any], origin: Any, date: str | None, depart_at: str | None, finish_by: str | None, radius_km: float,
     max_libraries: int, max_travel_min: int, transport: list[str] | None, cards: int,
     must_visit: list[str] | None, exclude: list[str] | None, visit_order: list[str] | None = None,
 ) -> dict[str, Any]:
     raw: dict[str, Any] = {
-        "books": books, "origin": origin, "date": date, "radius_km": radius_km,
+        "books": books, "origin": origin, "radius_km": radius_km,
         "max_libraries": max_libraries, "max_travel_min": max_travel_min, "cards": cards,
         "constraints": [{"type": "must_visit", "library_id": x} for x in must_visit or []]
         + [{"type": "exclude", "library_id": x} for x in exclude or []],
     }
+    if date:  # 없으면 오늘
+        raw["date"] = date
     if depart_at:
         raw["depart_at"] = depart_at
     if finish_by:
@@ -118,7 +120,7 @@ def resolve_books(titles: list[str]) -> dict[str, Any]:
 def plan_library_trip(
     books: list[str | dict],
     origin: str | dict,
-    date: str,
+    date: str | None = None,
     depart_at: str | None = None,
     finish_by: str | None = None,
     radius_km: float = 3.0,
@@ -133,7 +135,7 @@ def plan_library_trip(
     """읽고 싶은 책(최대 8권)과 출발지·날짜로 도서관 방문 계획 A/B/C를 만든다.
 
     books: 제목 문자열 또는 {title, author?, isbn?}. origin: 장소 이름(예: "수원역", "판교아지트" — 서버가 카카오 장소
-    검색으로 좌표를 찾는다) 또는 현재 위치 {source: "current", label, lat, lng}. date: YYYY-MM-DD. depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
+    검색으로 좌표를 찾는다) 또는 현재 위치 {source: "current", label, lat, lng}. date: YYYY-MM-DD(생략 시 오늘). depart_at: HH:MM(생략 시 오늘이면 지금, 아니면 10:00).
     transport: 쓸 수 있는 이동 수단 목록 walk·bike·transit·car (기본 walk+transit, 구간마다 가장 빠른 것).
     visit_order: 이 도서관들을 이 순서로 들른다 (id 또는 이름, 예: ["중앙도서관", "판교어린이도서관"]).
     must_visit·exclude도 id 또는 이름.
@@ -150,8 +152,8 @@ def plan_library_trip(
 def expand_radius(
     books: list[str | dict],
     origin: str | dict,
-    date: str,
     radius_km: float,
+    date: str | None = None,
     depart_at: str | None = None,
     finish_by: str | None = None,
     max_libraries: int = 2,
@@ -169,10 +171,10 @@ def expand_radius(
 
 
 @mcp.tool(title="도서관 운영 상태")
-def get_library_status(library_id: str, date: str) -> dict[str, Any]:
+def get_library_status(library_id: str, date: str | None = None) -> dict[str, Any]:
     """그날 그 도서관에서 대출이 되는지(정기 휴관·자료실 휴실)와 대출 가능 시간, 근거를 돌려준다.
 
-    library_id: 도서관 id 또는 이름(예: "판교도서관", "중앙"). date: YYYY-MM-DD.
+    library_id: 도서관 id 또는 이름(예: "판교도서관", "중앙"). date: YYYY-MM-DD(생략 시 오늘).
     """
     def go():
         svc = get_service()

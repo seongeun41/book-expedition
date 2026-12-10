@@ -129,13 +129,15 @@ def normalize_request(raw: dict[str, Any], now: datetime) -> BookRequest:
     """입력 dict를 확정된 `BookRequest`로 바꾼다.
 
     - `depart_at`이 없으면: 날짜가 오늘이면 현재 시각을 10분 단위로 올림, 아니면 10:00.
-    - 날짜는 오늘 ~ 오늘+30일.
+    - `date`가 없으면 오늘. 날짜는 오늘 ~ 오늘+30일.
     `now`는 호출자가 주입한다 (테스트 고정, 솔버는 시각을 보지 않음).
     """
     now = now.astimezone(KST) if now.tzinfo else now.replace(tzinfo=KST)
     data = dict(raw)
-    day = Date.fromisoformat(str(data["date"])) if not isinstance(data.get("date"), Date) else data["date"]
     today = now.date()
+    if not data.get("date"):  # 날짜를 말하지 않으면 오늘 (서비스의 기본: 오늘·지금)
+        data["date"] = today
+    day = Date.fromisoformat(str(data["date"])) if not isinstance(data.get("date"), Date) else data["date"]
     if not today <= day <= today + timedelta(days=MAX_DAYS_AHEAD):
         raise ValueError(f"날짜는 오늘({today})부터 {MAX_DAYS_AHEAD}일 안이어야 합니다: {day}")
     if not data.get("depart_at"):
