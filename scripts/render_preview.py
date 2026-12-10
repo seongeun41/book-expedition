@@ -173,9 +173,9 @@ def user_message(req: dict) -> str:
 WIDTH = 470  # 캡처 폭 (휴대폰 390 + 테두리·여백)
 
 
-DEFAULT_CHIPS = ("A안으로 할게요", "판교도서관은 왜 안 돼요?", "자동차로 갈게요")
-RADIUS_CHIPS = ("5km로 넓혀 줘", "A안으로 할게요")
-FOLLOWUP_CHIPS = ("A안으로 할게요", "원래 순서로", "대중교통으로")
+DEFAULT_CHIPS = ("A안으로", "판교도서관은 왜 안 돼?", "차로 갈게")
+RADIUS_CHIPS = ("5km로 넓혀 줘", "A안으로")
+FOLLOWUP_CHIPS = ("이걸로", "원래 순서로", "대중교통으로")
 
 
 def scope_label(libraries) -> str:
